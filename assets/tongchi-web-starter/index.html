@@ -1,0 +1,247 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>运单管理 · 同驰规则验证</title>
+<script>const demoParams=new URLSearchParams(location.search);if(window.parent===window||demoParams.get('embedded')!=='1'){demoParams.delete('embedded');demoParams.set('page','shipments');location.replace('framework.html?'+demoParams)}const variant=demoParams.get('layout');const toolsVariant=demoParams.get('tools');if(['search','none'].includes(toolsVariant))document.documentElement.dataset.tools=toolsVariant;if(['tree','list'].includes(variant))document.documentElement.dataset.layout=variant;</script>
+<link rel="stylesheet" href="shipment-overlays.css"><style>
+:root{font:14px/22px system-ui,sans-serif;color:#1f1f1f;background:#f7f8fa;--primary:#3370ff;--line:rgba(0,0,0,.06);--muted:#595959}
+*{box-sizing:border-box}body{margin:0}button,input,select,textarea{font:inherit}button,input,select,textarea{border:1px solid #d9d9d9;border-radius:4px;background:white;color:inherit;min-height:32px;padding:4px 12px}button{cursor:pointer;white-space:nowrap}button:disabled{background:#f5f5f5;color:#8c8c8c;cursor:default}button.primary{background:var(--primary);border-color:var(--primary);color:white}button.link{border:0;background:transparent;color:#2152d9;padding-inline:4px}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--primary);outline-offset:2px}a{color:#2152d9}h2,h3,p{margin:0}[hidden]{display:none!important}
+.work{height:100dvh;display:flex;flex-direction:column;min-height:0;overflow:hidden}.query{flex:none;background:white;margin:0 0 8px;padding:12px 0;overflow:auto;container:query-area / inline-size}.query form{--query-column:100%;display:flex;flex-wrap:wrap;align-items:center;row-gap:12px}.shipment-query-item{display:grid;grid-template-columns:112px minmax(0,1fr);align-items:center;flex:0 0 var(--query-column);min-width:350px;padding-inline:12px}.query-actions{display:flex;justify-content:flex-end;gap:8px;flex:0 0 min(160px,100%);margin-inline-start:auto;padding-inline:12px}.query-actions[data-follow]{margin-inline-start:0}.query-actions button{padding-inline:0;flex:1 1 64px;min-width:0}.query input,.query select{width:100%;min-width:0;height:32px}.shipment-query-item label{text-align:right;padding-right:8px;margin:0}@container query-area (min-width:700px){.query form{--query-column:50%}}@container query-area (min-width:1050px){.query form{--query-column:33.333333%}}@container query-area (min-width:1400px){.query form{--query-column:25%}}.shipment-query-item label{text-align:right}.query input,.query select{width:100%}
+.results{background:white;display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}.toolbar,.pagination{flex:none;padding:8px 12px;display:flex;align-items:center;flex-wrap:wrap;gap:8px}.toolbar{justify-content:space-between}.group{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.picked{background:#eef4ff;color:#2152d9;padding:5px 10px;border-radius:4px}.table-tools{display:flex;align-items:center;gap:8px}.toolbar-search{width:min(200px,44vw)}.toolbar-search .ant-input-affix-wrapper{padding-block:0;padding-inline:11px 5px;min-height:32px}.toolbar-search .ant-input{min-height:0;padding:0;border:0}.search-icons{display:flex;align-items:center}.search-icons .ant-btn{color:#8c8c8c;width:26px;height:28px;min-height:28px;padding:0}.table-tools .table-tool{width:32px;height:32px;padding:0;color:#8c8c8c}.table-tools .table-tool .anticon{font-size:17px}.table-tools .table-tool.ant-btn:not(:disabled):hover,.table-tools .table-tool.ant-btn:focus-visible,.table-tools .table-tool.ant-btn[aria-expanded=true]{color:#1f1f1f;background:#f2f2f2}.table-column-popover{padding:0!important}.column-panel{width:min(320px,calc(100vw - 24px));color:#1f1f1f}.column-panel-head,.column-panel-row,.column-panel-footer{display:flex;align-items:center;min-height:40px;border-bottom:1px solid var(--line)}.column-panel-head{padding:8px 16px;font-weight:600}.column-panel-items{max-height:min(50vh,320px);overflow:auto}.column-panel-row{gap:6px;padding:3px 10px}.column-panel-row .ant-checkbox-wrapper{flex:1}.column-panel-row .ant-btn{color:#8c8c8c}.column-panel-row .column-grip{cursor:grab}.column-panel-row .column-pin[aria-pressed=true]{color:#3370ff;background:#edf3ff}.column-panel-footer{padding:10px 16px;gap:8px;border:0}.column-panel-footer .ant-btn:first-child{margin-right:auto}.functional-confirm .ant-modal-container{padding:24px;border-radius:10px}.functional-confirm .functional-title{display:flex;align-items:center;gap:14px}.functional-title .anticon{color:#f28830;font-size:22px}.functional-confirm .ant-modal-body{padding-left:36px;margin-top:10px}.functional-confirm .ant-modal-footer{margin-top:22px}.results:fullscreen,.results.table-expanded{background:#fff;height:100dvh;overflow:hidden}.results.table-expanded{position:fixed;inset:0;z-index:900}.tag{border-radius:4px;background:#edf7ed;color:#236b22;padding:2px 8px}.pagination{justify-content:flex-end}
+.work-area{display:flex;flex-direction:column;flex:1;min-height:0;min-width:0}
+.split-layout{display:flex;flex:1;min-height:0;min-width:0;gap:8px}
+#splitNav{--split-nav-width:240px;position:relative;background:white;width:clamp(200px,min(var(--split-nav-width),calc(100% - 420px)),260px);flex:none;min-height:0}
+.split-layout.navigation-collapsed #splitNav{width:1px}
+.split-nav-inner{height:100%;display:flex;flex-direction:column;min-height:0}
+.split-nav-handle.ant-btn{position:absolute;z-index:4;top:50%;right:-8px;transform:translateY(-50%);width:16px;height:52px;min-height:0;padding:0;background:#f0f2f5;color:#595959;border-radius:0 8px 8px 0}
+.split-nav-tools{display:flex;align-items:center;gap:6px;padding:12px 12px 8px}
+.split-nav-tools>.ant-input-affix-wrapper{min-width:0;flex:1;height:32px;min-height:32px;max-height:32px;padding-block:0;box-sizing:border-box}
+.split-nav-tools .ant-input{min-height:0;padding:0}.split-nav-tools .ant-input-suffix>.anticon{color:#8c8c8c}
+.split-tree-toggle.ant-btn{height:32px;min-width:32px;padding:0 4px;font-size:10px;line-height:12px}
+.split-nav-content{flex:1;min-height:0;overflow:auto;padding:0 8px 8px}
+.split-nav-content:has(.split-nav-empty){display:grid;place-items:center}.split-nav-empty.ant-empty{margin:0;padding:8px}.split-nav-empty .ant-empty-image{height:auto;margin-bottom:8px}.split-nav-empty img{width:140px;max-width:100%;height:auto}.scope-sort{padding:0;border:0;background:transparent;font-weight:600}.split-nav-content .ant-tree-treenode{min-height:32px}
+.split-nav-content .ant-tree-treenode:hover{background:#f5f7fa}
+.split-nav-content .ant-list .ant-list-item{padding:0;border:0}
+.split-nav-content .ant-list .ant-btn{justify-content:flex-start;width:100%;display:flex;text-align:left}
+.split-product-name{min-width:0;overflow:hidden;text-overflow:ellipsis}.split-product-code{margin-left:auto;color:#595959;font-size:12px}.split-nav-content .ant-list .ant-btn[aria-pressed=true]{color:#2152d9;background:#eef4ff}
+
+html[data-tools="search"] .results>.toolbar{justify-content:flex-end}
+html[data-tools="search"] .results>.toolbar>.group,html[data-tools="none"] .results>.toolbar{display:none}
+.scope-sort span{color:#8c8c8c}.scope-sort span.is-active{color:var(--primary)}.shipment-status-column-filter .ant-select{width:72px;margin-inline-start:4px;font-weight:400}
+.column-resize{position:absolute;inset-block:0;inset-inline-end:0;width:8px;cursor:col-resize;touch-action:none}
+.column-resize:hover,.column-resize:focus-visible{box-shadow:inset -2px 0 var(--primary);outline:none}
+
+.shipment-table{flex:1;min-height:0;margin-inline:12px;overflow:hidden;container-type:inline-size}
+.shipment-table .ant-table-thead>tr>th{height:48px;padding:8px;text-align:left}
+.shipment-table .ant-table-tbody>tr>td{height:48px;padding:8px}
+.results[data-density="comfortable"] .shipment-table .ant-table-tbody>tr>td{height:56px}
+.results[data-density="spacious"] .shipment-table .ant-table-tbody>tr>td{height:64px}
+.shipment-table .ant-table-tbody>tr.ant-table-placeholder>td{height:var(--shipment-body-height);padding:0;border-bottom:0}
+.shipment-table .ant-table-placeholder .ant-table-expanded-row-fixed{width:100cqw!important;margin:0;padding:0}
+.shipment-table .ant-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;margin:0;padding:8px}
+.shipment-table .ant-empty-image{height:min(160px,max(24px,calc(var(--shipment-body-height) - 88px)));margin:0}
+.shipment-table .ant-empty-image img{width:248px;max-width:100%;object-fit:contain}
+.shipment-table .ant-empty-footer{margin:0}
+.shipment-table .ant-table-cell :is(.scope-sort,.ant-btn-link){height:30px;min-height:0;padding:0}
+</style><link rel="stylesheet" href="table-header.css"><link rel="stylesheet" href="message.css"></head><body>
+<main class="work">
+<div id="workspace"><div class="work-area" id="rightWork">
+<section class="query" aria-label="查询区"></section>
+<section class="results" aria-label="运单结果">
+<div class="toolbar"><div class="group"><div id="antComponents"></div><span id="batchSlot"></span><span class="picked" id="picked" aria-live="polite" hidden></span></div>
+<div id="tableTools"></div></div>
+<div class="shipment-table" id="shipmentTable" role="region" tabindex="-1" aria-label="运单表格"></div>
+<div class="pagination" id="pagination" hidden></div>
+</section></div></div></main>
+
+<script>
+const splitMode=document.documentElement.dataset.layout;
+const area=document.getElementById('workspace');
+area.className=splitMode?'split-layout':'work-area';
+if(splitMode){
+ const left=document.createElement('aside');
+ left.id='splitNav';
+ left.setAttribute('aria-label',splitMode==='tree'?'线路分类':'商品列表');
+ area.prepend(left);
+}
+</script>
+<script src="ant-components.js"></script>
+<script>
+const el=id=>document.getElementById(id);
+const esc=s=>String(s??'-').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const productCodes=['SKU-1001','SKU-1002','SKU-1003'];
+let records=Array.from({length:220},(_,i)=>({id:'YD-'+String(1024+i),product:productCodes[Math.floor(i/3)%3],status:i%4?'运输中':'已签收',carrier:['同驰物流','华东承运','城际配送'][i%3],origin:['上海','杭州','苏州'][i%3],destination:['南京','宁波','合肥'][i%3],contact:i%5?'配送中心':null}));
+let state={status:'',carrier:'',keyword:'',page:1,size:50,sort:[],columnFilters:{}};const selected=new Set();
+let visible=[];
+let scope='all';
+const routeOrigins={SH:'上海',HZ:'杭州',SZ:'苏州'};
+window.changeShipmentScope=(mode,key)=>{scope=key;state.page=1;selected.clear();render()};
+function withinScope(record){
+ if(scope==='all')return true;
+ if(splitMode==='list')return record.product===scope;
+ if(scope==='0000'||scope==='east')return Object.values(routeOrigins).includes(record.origin);
+ return record.origin===routeOrigins[scope];
+}
+const shipmentColumnWidths={
+ status:{label:'运单状态',initial:180,min:150},
+ carrier:{label:'承运商',initial:170,min:110},
+ origin:{label:'始发地',initial:140,min:96},
+ destination:{label:'目的地',initial:140,min:96}
+};
+const shipmentWidthStorageKey='shipment-demo-column-widths';
+const preferredWidths={};
+try{Object.assign(preferredWidths,JSON.parse(localStorage.getItem(shipmentWidthStorageKey)||'{}'))}catch{}
+function columnWidth(key){
+ const {initial,min}=shipmentColumnWidths[key];
+ return Math.max(min,Number.isFinite(preferredWidths[key])?preferredWidths[key]:initial);
+}
+const shipmentSettingsKey='shipment-demo-column-settings';
+let columnPrefs=[];
+try{
+  const stored=JSON.parse(localStorage.getItem(shipmentSettingsKey)||'[]');
+  if(Array.isArray(stored)){
+    const keys=new Set(Object.keys(shipmentColumnWidths));
+    columnPrefs=stored.flatMap(entry=>{
+      if(!entry||!keys.delete(entry.key))return [];
+      return [{key:entry.key,visible:entry.visible!==false,pin:['left','right'].includes(entry.pin)?entry.pin:null}];
+    });
+  }
+}catch{}
+window.getShipmentColumnPreferences=()=>columnPrefs;
+window.applyShipmentColumns=columns=>{
+  columnPrefs=columns.map(({key,visible,pin})=>({key,visible,pin}));
+  try{localStorage.setItem(shipmentSettingsKey,JSON.stringify(columnPrefs))}catch{}
+  publishShipmentTable();
+};
+window.resizeShipmentColumn=(key,width)=>{
+  preferredWidths[key]=Math.max(shipmentColumnWidths[key].min,Math.round(width));
+  publishShipmentTable();
+};
+window.saveShipmentWidths=()=>{try{localStorage.setItem(shipmentWidthStorageKey,JSON.stringify(preferredWidths))}catch{}};
+function filterRows(){
+  const result=records.filter(r=>withinScope(r)&&(!state.status||r.status===state.status)&&r.carrier.includes(state.carrier)&&[r.id,r.carrier].some(x=>x.toLowerCase().includes(state.keyword.toLowerCase()))&&Object.entries(state.columnFilters).every(([key,value])=>r[key]===value));
+  if(state.sort.length)result.sort((a,b)=>{
+    for(const {key,direction} of state.sort){
+      const comparison=a[key].localeCompare(b[key],'zh-CN',{numeric:true});
+      if(comparison)return direction==='ascending'?comparison:-comparison;
+    }
+    return 0;
+  });
+  return result;
+}
+window.sortShipmentColumn=key=>{
+  const index=state.sort.findIndex(item=>item.key===key);
+  if(index<0)state.sort.unshift({key,direction:'ascending'});
+  else if(state.sort[index].direction==='ascending')state.sort[index].direction='descending';
+  else state.sort.splice(index,1);
+  state.page=1;render();
+};
+window.filterShipmentStatusColumn=value=>{
+  if(value)state.columnFilters.status=value;
+  else delete state.columnFilters.status;
+  state.page=1;render();
+};
+const checkedRows=()=>records.filter(r=>selected.has(r.id));
+const deletableRows=()=>checkedRows().filter(row=>row.status!=='已签收');
+const eligible=()=>deletableRows().length>0;
+function announce(message,type='success'){window.demoAnt.notify(message,type)}
+function publishShipmentTable(){
+  const prefs=new Map(columnPrefs.map(column=>[column.key,column]));
+  const keys=[...new Set([...prefs.keys(),...Object.keys(shipmentColumnWidths)])];
+  window.shipmentTableData={
+    rows:visible,statusFilter:state.columnFilters.status||'',selected:[...selected],sort:state.sort.map(item=>({...item})),
+    searching:!!(state.keyword||state.status||state.carrier||Object.keys(state.columnFilters).length),
+    columns:keys.map(key=>({key,...shipmentColumnWidths[key],width:columnWidth(key),...prefs.get(key)})),
+  };
+  document.dispatchEvent(new Event('shipment-table'));
+}
+function selection(){
+  el('picked').textContent='已选 '+selected.size+' 条';el('picked').hidden=!selected.size;
+  document.dispatchEvent(new CustomEvent('batch-eligibility',{detail:eligible()}));
+  publishShipmentTable();
+}
+window.selectShipments=keys=>{selected.clear();for(const key of keys)selected.add(key);selection()};
+function render(){
+const found=filterRows();
+const paginated=found.length>=50;
+const pages=paginated?Math.ceil(found.length/state.size):1;
+state.page=Math.min(pages,state.page);
+visible=paginated?found.slice((state.page-1)*state.size,state.page*state.size):found;
+el('pagination').hidden=!paginated;
+window.shipmentPagination={total:found.length,page:state.page,size:state.size};
+document.dispatchEvent(new Event('shipment-pagination'));
+selection();
+}
+window.applyShipmentQuery=({status,carrier})=>{Object.assign(state,{status,carrier:carrier.trim(),page:1});render()};
+function reset(){
+  document.dispatchEvent(new Event('reset-shipment-query'));
+  document.dispatchEvent(new Event('reset-toolbar-search'));
+  Object.assign(state,{carrier:'',status:'',keyword:'',page:1});render();
+}
+window.resetShipmentQuery=reset;
+window.clearShipmentFilters=()=>{
+  state.columnFilters={};
+  reset();
+  requestAnimationFrame(()=>el('carrier')?.focus());
+};
+window.searchShipments=value=>{state.keyword=value.trim();state.page=1;render()};
+window.changeShipmentPage=(page,size)=>{state.page=size===state.size?page:1;state.size=size;render()};
+window.openBatchDelete=()=>{
+  const targets=new Set(deletableRows().map(row=>row.id));
+  if(!targets.size)return;
+  const skipped=selected.size-targets.size;
+  demoAnt.confirm({title:'批量删除',text:'确认删除 '+targets.size+' 条运单？'+(skipped?'另有 '+skipped+' 条已签收运单将保留。':''),ok:'确认删除',danger:true,onOk(){
+    const allowed=new Set(deletableRows().filter(row=>targets.has(row.id)).map(row=>row.id));
+    records=records.filter(row=>!allowed.has(row.id));
+    for(const id of allowed)selected.delete(id);
+    const skippedCount=skipped+targets.size-allowed.size;
+    demoAnt.confirm(null);
+    render();
+    announce('已删除 '+allowed.size+' 条，跳过 '+skippedCount+' 条，失败 0 条',skippedCount?'warning':'success');
+  }});
+};
+window.exportShipments=()=>{
+  const rows=(selected.size?checkedRows():filterRows()).map(({id,status,carrier})=>({id,status,carrier}));
+  window.parent.postMessage({type:'shipment-export',rows},'*');
+};
+window.validateShipmentImport=rows=>{
+  const known=new Set(records.map(row=>row.id));
+  return rows.map(({key,id,status,carrier})=>{
+    id=id.trim();carrier=carrier.trim();
+    const error=!id?'请填写运单编号':known.has(id)?'运单编号已存在':
+      !['运输中','已签收'].includes(status)?'请选择有效状态':!carrier?'请填写承运商':'';
+    if(!error)known.add(id);
+    return {key,id,status,carrier,error};
+  });
+};
+window.commitShipmentImport=rows=>{
+  const checked=window.validateShipmentImport(rows);
+  const accepted=checked.filter(row=>!row.error);
+  if(accepted.length){
+    const product=splitMode==='list'&&scope!=='all'?scope:productCodes[0];
+    records.unshift(...accepted.map(({id,status,carrier})=>({id,status,carrier,product})));
+    render();
+  }
+  const failed=checked.length-accepted.length;
+  announce('成功导入 '+accepted.length+' 条'+(failed?'，失败 '+failed+' 条':''),failed?(accepted.length?'warning':'error'):'success');
+  return checked.map(row=>({...row,imported:!row.error,importFailed:Boolean(row.error)}));
+};
+const defs=[['id','运单编号'],['carrier','承运商'],['origin','始发地'],['destination','目的地'],['contact','联系人'],['remark','备注']];
+window.openShipmentCreate=()=>demoAnt.create({fields:defs,save(values){
+  const clean=Object.fromEntries(Object.entries(values).map(([key,val])=>[key,String(val??'').trim()]));
+  if(records.some(r=>r.id===clean.id))return '运单编号已存在';
+  records.unshift({...clean,status:'运输中',product:splitMode==='list'&&scope!=='all'?scope:productCodes[0]});render();announce('运单已新增');
+}});
+const photoPaths=['credential-1.svg','credential-2.svg'];
+function field(label,value){return `<div class="data"><span>${esc(label)}：</span><div>${esc(value)}</div></div>`}
+window.showShipmentDetail=(id,trigger)=>{
+  const r=records.find(x=>x.id===id);if(!r)return;
+  const groups=[['basic','基本信息'],['routing','运输信息'],['media','运单附件']];
+  let html=`<section id="detail-basic"><h3>基本信息</h3><div class="fields">${field('运单编号',r.id)}${field('状态',r.status)}${field('承运商',r.carrier)}${field('联系人',r.contact)}</div></section><section id="detail-routing"><h3>运输信息</h3><div class="fields">${field('始发地',r.origin)}${field('目的地',r.destination)}${field('备注',r.remark||null)}</div></section>`;
+  if(r.id==='YD-1025'){
+    for(let i=1;i<=18;i++){const key='tracking-'+i,label='转运节点 '+i;
+      groups.splice(groups.length-1,0,[key,label]);html+=`<section id="detail-${key}"><h3>${label}</h3><div class="fields">${field('节点','中转分拨站 '+i)}${field('状态','已扫描')}${field('承运商',r.carrier)}${field('操作记录','运单交接完成')}</div></section>`;
+    }
+  }
+  demoAnt.detail({title:r.id+' · 运单详情',html,groups,photos:photoPaths,trigger,anchorEligible:r.id==='YD-1025'});
+}
+render();
+</script></body></html>

@@ -1,0 +1,15 @@
+.inspection-plans{display:flex;flex-direction:column;gap:8px;height:100%;min-height:0}
+.inspection-table{position:relative;flex:1;min-height:0}
+.inspection-table.is-empty .ant-table-placeholder{display:none}
+.inspection-empty{position:absolute;inset:48px 0 0;display:grid;place-items:center}
+.inspection-empty .ant-empty-image{height:min(160px,22vh)}
+.inspection-picker{position:relative}
+.inspection-picker .ant-select{width:100%;padding-inline-end:32px}
+.inspection-picker .selector-field-trigger{position:absolute;inset-inline-end:0;top:0}
+.inspection-section-title{position:relative;font-size:14px;line-height:22px;padding-inline-start:11px;margin:16px 0 12px}
+.inspection-section-title::before{content:"";position:absolute;inset-inline-start:0;top:3px;width:3px;height:16px;background:#3370ff}
+.inspection-check-table{margin-top:12px}
+.inspection-section-title:first-child{margin-top:0}
+.inspection-table{margin-inline:12px}
+.inspection-table .ant-table-tbody>tr>td{height:48px;padding:8px}
+.inspection-editor .ant-form-item{margin-bottom:12px}

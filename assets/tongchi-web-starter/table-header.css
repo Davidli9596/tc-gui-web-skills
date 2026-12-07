@@ -1,0 +1,24 @@
+/* Shared by the native and Ant Design tables in all demos. */
+:root{--tc-table-header-height:48px}
+
+.scroll thead>tr>th,
+.ant-table-wrapper .ant-table .ant-table-thead>tr>th,
+.ant-table-wrapper .ant-table .ant-table-thead>tr>td{
+  box-sizing:border-box;
+  height:var(--tc-table-header-height);
+  padding:8px;
+  line-height:22px;
+  white-space:nowrap;
+}
+
+/* Keep the separator inside the native header's measured height. */
+.scroll thead>tr>th{
+  border-bottom:0;
+  box-shadow:inset 0 -1px var(--line);
+}
+
+/* Align the first action label with the operation column heading. */
+th.tc-table-actions,td.tc-table-actions{text-align:left}
+.tc-table-actions .ant-btn.ant-btn-link{padding-inline:0;border-inline:0}
+.ant-table-wrapper .ant-table .ant-table-tbody>tr>td.tc-table-actions{padding-inline:8px}
+.tc-table-actions .link{padding-inline:0;border-inline:0}

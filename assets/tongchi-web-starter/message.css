@@ -1,0 +1,27 @@
+/* Use the same status surface for Ant Design Message in every Demo. */
+.ant-message .ant-message-notice{
+  --tc-message-accent:#3370ff;
+  --tc-message-surface:#eef5ff;
+}
+.ant-message .ant-message-notice-success{
+  --tc-message-accent:#31cc29;
+  --tc-message-surface:#effbed;
+}
+.ant-message .ant-message-notice-warning{
+  --tc-message-accent:#f28830;
+  --tc-message-surface:#fff7ed;
+}
+.ant-message .ant-message-notice-error{
+  --tc-message-accent:#ff4d4f;
+  --tc-message-surface:#fff1f0;
+}
+.ant-message .ant-message-notice{
+  background:var(--tc-message-surface);
+  border:1px solid var(--tc-message-accent);
+  border-radius:8px;
+  color:#1f1f1f;
+  box-shadow:0 2px 8px #0000000f;
+}
+.ant-message .ant-message-notice .ant-message-notice-icon.anticon, .ant-message .ant-message-notice .ant-message-notice-icon .anticon{
+  color:var(--tc-message-accent);
+}

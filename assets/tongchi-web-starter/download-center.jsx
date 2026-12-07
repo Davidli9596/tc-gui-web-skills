@@ -1,0 +1,112 @@
+import React,{useEffect,useRef,useState} from 'react';
+import {Alert,Button,Empty,List,Pagination,Progress,message} from 'antd';
+import {CloseCircleOutlined,DownloadOutlined,FileExcelFilled,LoadingOutlined} from '@ant-design/icons';
+import Drawer from './shared-drawer';
+
+export function useExportDownloads({validityMs,failFirstExport=false}={}){
+ const [jobs,setJobs]=useState([]);
+ const nextId=useRef(0);
+ const tasks=useRef(new Map());
+ function cancel(id){tasks.current.get(id)?.abort();setJobs(current=>current.filter(job=>job.id!==id))}
+ useEffect(()=>{
+  if(!validityMs)return;
+  const timer=setInterval(()=>{
+   setJobs(current=>current.some(job=>job.file&&job.expiresAt<=Date.now())?
+     current.map(job=>job.file&&job.expiresAt<=Date.now()?{...job,file:null,expired:true}:job):current);
+  },250);
+  return ()=>clearInterval(timer);
+ },[validityMs]);
+ async function exportShipments(rows){
+  const id=++nextId.current;
+  const task=new AbortController();
+  tasks.current.set(id,task);
+  const update=values=>setJobs(current=>current.map(job=>job.id===id?{...job,...values}:job));
+  setJobs(current=>[{id,name:'运单.csv',progress:0,rows},...current]);
+  try{
+   const csv=['\uFEFF运单编号,状态,承运商'];
+   const batchSize=Math.max(1,Math.ceil(rows.length/5));
+   const pause=()=>new Promise(resolve=>setTimeout(resolve,240));
+   await pause();
+   if(failFirstExport&&id===1)throw new Error('演示导出服务暂时不可用');
+   for(let offset=0;offset<rows.length;offset+=batchSize){
+    if(task.signal.aborted)return;
+    const batch=rows.slice(offset,offset+batchSize);
+    csv.push(...batch.map(row=>[row.id,row.status,row.carrier]
+      .map(value=>'"'+String(value).replaceAll('"','""')+'"').join(',')));
+    update({progress:Math.min(99,Math.floor((offset+batch.length)/rows.length*100))});
+    await pause();
+   }
+   if(task.signal.aborted)return;
+   update({completedAt:new Date(),expiresAt:validityMs?Date.now()+validityMs:undefined,progress:100,file:new Blob([csv.join('\n')],{type:'text/csv;charset=utf-8'})});
+  }catch(error){update({failed:error.message||'生成文件失败'})}
+  finally{tasks.current.delete(id)}
+ }
+ return {jobs,exportShipments,cancel};
+}
+
+function download(job){
+ const url=URL.createObjectURL(job.file);
+ const link=document.createElement('a');
+ link.href=url;
+ link.download=job.name;
+ link.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+const pageSize=4;
+const dateFormat=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai',dateStyle:'short',timeStyle:'medium'});
+function fileSize(bytes){
+ return bytes<1024?`${bytes} B`:bytes<1024*1024?`${(bytes/1024).toFixed(1)} KB`:`${(bytes/1024/1024).toFixed(1)} MB`;
+}
+
+export default function DownloadCenter({open,onClose,jobs=[],onCancelJob,onRetryExport,failFirstDownload=false}){
+ const [page,setPage]=useState(1);
+ const [downloading,setDownloading]=useState(null);
+ const [failedDownload,setFailedDownload]=useState(null);
+ const downloadAttempted=useRef(false);
+ const [feedback,holder]=message.useMessage();
+ const current=Math.min(page,Math.max(1,Math.ceil(jobs.length/pageSize)));
+ async function handleDownload(job){
+  setDownloading(job.id);
+  try{
+   if(job.expiresAt&&job.expiresAt<=Date.now()){feedback.warning('文件已过期');return}
+   if(failFirstDownload&&!downloadAttempted.current){
+    downloadAttempted.current=true;
+    throw new Error('演示下载失败');
+   }
+   download(job);
+   setFailedDownload(null);
+   await new Promise(resolve=>setTimeout(resolve,240));
+   feedback.success({content:`「${job.name}」已交给浏览器下载`,duration:3});
+  }catch{setFailedDownload(job.id);feedback.error('下载失败，请重试')}
+  finally{setDownloading(null)}
+ }
+ return <Drawer title="导出记录" open={open} size="min(680px,100vw)" onClose={onClose}
+   styles={{body:{display:'flex',flexDirection:'column',minHeight:0,padding:0}}}>
+  {holder}
+  <Alert className="download-record-notice" type="warning" showIcon banner
+    title="请及时下载文件。下载后可在浏览器下载栏查看。"/>
+  <div className="download-record-body">
+   {jobs.length?<List split={false} dataSource={jobs.slice((current-1)*pageSize,current*pageSize)}
+    renderItem={job=><List.Item className="download-record-card" key={job.id}>
+     <span className="download-record-icon"><FileExcelFilled aria-hidden="true"/></span>
+     <div className="download-record-meta">
+      <strong title={job.name}>{job.name}</strong>
+      {job.failed?<span role="status">导出失败 · {job.failed}</span>:job.expired?
+       <span role="status">已过期</span>:job.file?
+       <time dateTime={job.completedAt.toISOString()}>{dateFormat.format(job.completedAt)}</time>:
+       <Progress size="small" percent={job.progress} aria-label="导出中"
+         strokeColor={{from:'#1677ff',to:'#52c41a'}}/>}
+     </div>
+     <div className="download-record-actions">
+      {job.file?<><span className="download-record-size">文件大小：{fileSize(job.file.size)}</span>
+       {downloading===job.id?<span className="download-record-processing" role="status"><LoadingOutlined/> 下载处理中…</span>:
+        <Button aria-label={failedDownload===job.id?'重试下载':'下载'} type="primary" icon={<DownloadOutlined/>} disabled={downloading!==null} onClick={()=>handleDownload(job)}>{failedDownload===job.id?'重试下载':'下载'}</Button>}
+       </>:(job.failed||job.expired)?onRetryExport&&<Button onClick={()=>{setPage(1);onRetryExport(job.rows)}}>重新导出</Button>:<Button aria-label="取消" icon={<CloseCircleOutlined/>} onClick={()=>onCancelJob(job.id)}>取消</Button>}
+     </div>
+    </List.Item>}/>:<Empty image="empty-list.svg" description={<span role="status">暂无下载记录</span>}/>}
+  </div>
+  {jobs.length>0&&<Pagination className="download-record-pagination" size="small" current={current}
+    total={jobs.length} pageSize={pageSize} showSizeChanger={false} onChange={setPage}/>}
+ </Drawer>;
+}

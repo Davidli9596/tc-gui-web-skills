@@ -1,0 +1,80 @@
+const assert=require('node:assert/strict');
+const {pathToFileURL}=require('node:url');
+const {chromium}=require('playwright-core');
+(async()=>{
+ const browser=await chromium.launch({channel:'chrome',headless:true});
+ try{
+  const page=await browser.newPage({viewport:{width:1440,height:1024}});
+  const errors=[];page.on('pageerror',error=>errors.push(error.message));
+  page.setDefaultTimeout(6000);
+  await page.goto(pathToFileURL(require('node:path').join(__dirname,'skill-check.html')).href);
+  const scene=page.locator('.inspection-plans');
+  await page.getByRole('button',{name:'菜单导航'}).waitFor();
+  await page.getByRole('navigation',{name:'系统页签'}).waitFor();
+  await scene.getByText('共 56 条').waitFor();
+  await scene.locator('.ant-pagination-item-2').click();
+  await scene.getByRole('button',{name:'XC-1051'}).waitFor();
+  await scene.getByLabel('方案名称').fill('无匹配的名称');
+  await scene.getByRole('button',{name:'查询',exact:true}).click();
+  await scene.getByText('无搜索结果',{exact:true}).waitFor();
+  assert.equal(await scene.locator('.plan-pagination').count(),0);
+  await scene.getByRole('button',{name:'清空筛选'}).click();
+  await scene.getByText('共 56 条').waitFor();
+  const entry=scene.getByRole('button',{name:'新增',exact:true});
+  await entry.click();
+  const editor=page.getByRole('dialog',{name:'新增巡检方案'});
+  await editor.getByRole('button',{name:'提交',exact:true}).click();
+  await editor.getByText('请输入方案名称',{exact:true}).waitFor();
+  assert(await editor.getByLabel('方案名称').evaluate(el=>el===document.activeElement));
+  await editor.getByLabel('方案名称').fill('盲测门店巡检');
+  const date=editor.getByLabel('生效日期');
+  await date.fill('2026-12-21');await date.press('Enter');
+  await editor.getByRole('button',{name:'打开选择检查项'}).click();
+  const picker=page.locator('.selector-modal');
+  await picker.getByRole('row').filter({hasText:'消防通道畅通'}).getByRole('checkbox').check();
+  await picker.getByRole('button',{name:'确定',exact:true}).click();
+  await editor.getByText('消防通道畅通',{exact:true}).first().waitFor();
+  await editor.getByRole('button',{name:'取消',exact:true}).click();
+  const warning=page.getByRole('dialog',{name:'操作确认'});
+  await warning.getByRole('button',{name:'取消',exact:true}).click();
+  assert.equal(await editor.getByLabel('方案名称').inputValue(),'盲测门店巡检');
+  await editor.getByRole('button',{name:'提交',exact:true}).click();
+  await scene.getByText('盲测门店巡检',{exact:true}).waitFor();
+  await page.getByText('新增成功',{exact:true}).waitFor();
+  await editor.waitFor({state:'hidden'});
+  assert(await entry.evaluate(el=>el===document.activeElement));
+  const row=scene.getByRole('row').filter({hasText:'盲测门店巡检'});
+  const detailButton=row.getByRole('button',{name:'XC-1057'});
+  await detailButton.click();
+  const detail=page.getByRole('dialog',{name:'巡检方案详情'});
+  await detail.getByText('消防通道畅通',{exact:true}).waitFor();
+  await detail.locator('.ant-drawer-footer').getByRole('button',{name:'关闭',exact:true}).click();
+  await detail.waitFor({state:'hidden'});
+  assert(await detailButton.evaluate(el=>el===document.activeElement));
+  await page.setViewportSize({width:640,height:820});
+  await entry.click();
+  assert.equal((await editor.boundingBox()).width,640);
+  async function checkLayout(dialog){
+    const value=await dialog.locator('.inspection-picker').boundingBox();
+    const table=await dialog.locator('.inspection-check-table').boundingBox();
+    assert(Math.abs(table.x-value.x)<1);
+    assert(Math.abs(table.width-value.width)<1);
+    assert.equal(table.y-value.y-value.height,12);
+    assert.deepEqual(await dialog.locator('.ant-drawer-body').evaluate(el=>{
+      const style=getComputedStyle(el);
+      return [style.paddingTop,style.paddingRight,style.paddingBottom,style.paddingLeft];
+    }),['20px','20px','20px','20px']);
+    assert.deepEqual(await dialog.locator('.inspection-section-title').evaluateAll(headings=>headings.map(h=>getComputedStyle(h,'::before').height)),['16px','16px']);
+  }
+  await checkLayout(editor);
+  await editor.locator('.ant-drawer-close').click();
+  await page.setViewportSize({width:1440,height:1024});
+  await row.getByRole('button',{name:'编辑'}).click();
+  const edit=page.getByRole('dialog',{name:'编辑巡检方案'});
+  await edit.locator('.inspection-check-table').getByText('消防通道畅通',{exact:true}).waitFor();
+  await checkLayout(edit);
+
+  assert.deepEqual(errors,[]);
+  console.log('PASS: shared shell, pagination, query and empty, validation focus, reusable picker, unsaved confirmation, save/message, detail return, narrow drawer');
+ }finally{await browser.close()}
+})().catch(error=>{console.error(error);process.exitCode=1});
