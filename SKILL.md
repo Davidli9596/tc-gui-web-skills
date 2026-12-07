@@ -1,0 +1,72 @@
+---
+name: tc-gui-web-skills
+description: 按共享 GUI 规范和页面模式设计或检查 Web 端框架、列表、详情、对话框、抽屉和交互反馈。
+---
+
+# Web GUI 规则 Skill
+
+本 Skill 面向同驰软件 Web React 项目。优先复用匹配场景的业务组件，其次采用项目中的 Ant Design，最后按全局样式自定义，图标优先复用 Ant Design Icons，缺口按同族规则扩展业务图标，品牌视觉采用同驰软件视觉基础 0.5.2-alpha 默认亮色主题。页面模式和触发规则逐步填充。遇到待填充项时指出缺口，并沿用项目已有约定。
+
+## 每次使用前检查更新
+
+开始使用本 Skill 时，先运行 `python3 <本 Skill 绝对路径>/scripts/update.py`，再读取本包的规则文件。脚本使用已配置的 GitHub 仓库和现有 Git 凭据，比较远端发布标签与本地 `VERSION`。远端版本更新时，脚本先下载、核验并替换本地 Skill；收到 `UPDATED` 后，重新读取更新后的 `SKILL.md`，再继续当前任务。收到 `CURRENT` 时直接继续。
+
+GitHub 未配置、网络或权限受限时，说明更新检查结果并使用本地版本。收到 `UPDATE_BUSY` 时，等待正在执行的更新完成后重试一次。仓库配置、打标签及推送方式见[发布与更新](references/release.md)。
+
+## 复杂业务组件
+
+新增复杂业务组件时，沿用已确认的共用交互规则，并按业务配置字段、权限和选择模式。组件允许展示停用记录时，标注「已停用」、保留可检索性、禁用选择，并在全选时跳过。无权限记录的可见范围由业务权限规则决定。
+
+涉及选择时，复用[业务组件专项](references/tongchi/component-guidelines.md)。涉及分页、空状态或未保存退出时，按对应的共享规范执行。
+
+## 共享 Schema
+
+- [基础样式](schemas/base-style.schema.md)
+- [同驰流程状态标签与状态章](schemas/workflow-status.schema.md)
+- [通用组件库](schemas/components.schema.md)
+- [新增与编辑表单](schemas/form.schema.md)
+- [Icon 风格](schemas/icon-style.schema.md)
+- [同驰 Web 通用空状态](schemas/empty-state.schema.md) · 表格、内容区、浮层、异常页需要空态时读取
+
+## 规则模块
+
+- [框架层](modules/framework/pattern.schema.md) · [Dilemma](modules/framework/dilemma.md)
+- [列表层](modules/content-list/pattern.schema.md) · [Dilemma](modules/content-list/dilemma.md)
+- [详情层](modules/content-detail/pattern.schema.md) · [Dilemma](modules/content-detail/dilemma.md)
+- [临时层](modules/overlay/pattern.schema.md) · [Dilemma](modules/overlay/dilemma.md)
+
+## 匹配顺序
+
+| 任务 | 读取与组合 |
+| --- | --- |
+| 新建整页 | 读取框架；主体查询多条记录时读列表，主体独立呈现单条记录时读详情；主体未明确时标明待定内容 |
+| 现有页面局部调整 | 保留现有框架，读取本次改动涉及的规则 |
+| 新增、编辑、查看详情 | 先按[跨模块承载规则](references/tongchi/popup-navigation-guidelines.md)选对话框、抽屉或系统内页签，再读取对应模块；详情内容同时读取详情规范 |
+| 业务选择器 | 读取[业务组件专项](references/tongchi/component-guidelines.md)，涉及表格或退出确认时再读对应模块 |
+| 字段校验、全局反馈 | 字段错误按 Form；操作反馈和确认按[消息专项](references/tongchi/message-guidelines.md)选型 |
+
+接到任务后先读取[总入口 design.md](references/tongchi/design.md)，根据文档目录和上表读取本任务所需的专项，再应用已确认的规则。当前包条款覆盖同范围的历史冲突，尤其是分页显隐、快速搜索、跨页选择、批量操作、标题区、空态和普通对话框高度。历史 G03 高度单位与 XL／XXL 分档以临时层模式 Schema 为准。项目实例、历史观测和[待确认记录](references/tongchi/pending-decisions.md)用于核对。
+
+- [空态与详情样板索引](references/design-examples/index.md)
+
+## 跨模块组合与共用能力
+
+先识别用户所在的业务页面及触发动作，再沿动作补齐关联模块。已有工作区的业务页接入其现有的顶部导航、侧栏和系统页签。业务模块负责业务数据、权限与动作，框架负责共用入口和跨页签状态，临时层负责浮层承载，消息专项负责反馈。各入口调用同一共用组件及其状态来源。
+
+| 业务路径 | 模块如何联动 |
+| --- | --- |
+| 列表导入 | 列表打开[框架层抽屉](modules/overlay/pattern.schema.md#框架层承载) → [导入模块](modules/content-list/pattern.schema.md)处理模板、上传与记录 → 业务校验并写入 → 刷新列表并复用全局反馈 |
+| 列表导出 | 列表确定导出范围和权限 → 提交任务给[框架下载中心](references/tongchi/framework-guidelines.md#框架下载中心) → 共用抽屉显示进度、取消、完成与下载 → 操作反馈按[消息专项](references/tongchi/message-guidelines.md) |
+| 列表查看或审批 | 列表传递记录标识和来源 → 按[跳转规则](references/tongchi/popup-navigation-guidelines.md)打开详情抽屉或系统内页签 → 返回后按列表专项恢复筛选、页码与焦点 |
+| 表单调用业务选择器 | [表单](schemas/form.schema.md)传入值和业务条件 → [业务组件](references/tongchi/component-guidelines.md)管理临时选择 → 确定后回填表单，退出保护沿用[全局确认](modules/overlay/pattern.schema.md) |
+
+### 传递上下文与保留状态
+
+- 入口传递当前动作需要的上下文。导出传导出范围，并通过任务标识关联进度和结果。详情传记录标识及来源。表单传当前值和业务条件，接收选择器确认的结果。共用状态由对应模块统一维护。
+- 切换页签时，框架继续维护下载任务，未提交表单留在原页签。返回列表时恢复有效筛选、页码与焦点。来源记录失效时，将焦点回到仍可用的列表位置。
+- 按完整路径验收一条成功路径和一条退出或异常路径。导出验证切换页签后下载和取消后移除任务。选择器验证确认回填和未保存退出。列表详情验证正常返回及来源失效后仍可继续操作。
+
+
+## 内容归属
+
+同驰基础样式维护团队视觉令牌，组件与图标 Schema 指向 Ant Design 官方规范。实现时复用项目现有的 Ant Design 主题配置；缺少令牌映射时标明待确认。模块的页面模式 Schema 维护区域结构与组件摆放。Dilemma 维护触发条件、模式变体、响应式行为与兜底。模块引用共享定义。
