@@ -1,10 +1,10 @@
 {
   "name": "tc-gui-web-starter",
-  "version": "0.5.4-alpha.7",
+  "version": "0.5.4-alpha.8",
   "private": true,
   "scripts": {
     "build": "esbuild components.jsx --bundle --minify --format=iife --legal-comments=eof --loader:.csv=dataurl --outfile=ant-components.js",
-    "test": "node acceptance.cjs",
+    "test": "node verify-project.cjs skill-check.html ant-table ant-btn ant-select --standard-list --detail-style --edit && node acceptance.cjs",
     "verify:project": "node verify-project.cjs"
   },
   "dependencies": {

@@ -1,4 +1,4 @@
-.inspection-plans{display:flex;flex-direction:column;gap:8px;height:100%;min-height:0}
+.inspection-plans{display:flex;flex-direction:column;gap:8px;height:100%;min-height:0;padding-top:12px}
 .inspection-table{position:relative;flex:1;min-height:0}
 .inspection-table.is-empty .ant-table-placeholder{display:none}
 .inspection-empty{position:absolute;inset:48px 0 0;display:grid;place-items:center}
@@ -13,3 +13,9 @@
 .inspection-table{margin-inline:12px}
 .inspection-table .ant-table-tbody>tr>td{height:48px;padding:8px}
 .inspection-editor .ant-form-item{margin-bottom:12px}
+.inspection-result .plan-toolbar{flex-wrap:wrap}
+.inspection-result[data-density=comfortable] .inspection-table .ant-table-tbody>tr>td{height:56px}
+.inspection-result[data-density=spacious] .inspection-table .ant-table-tbody>tr>td{height:64px}
+.inspection-result.table-expanded{position:fixed;inset:0;z-index:1000}
+.inspection-detail-fields .ant-descriptions-item-label{color:rgba(0,0,0,.6);font-weight:400}
+.inspection-detail-fields .ant-descriptions-item-content{color:#000;font-weight:400}

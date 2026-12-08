@@ -6,6 +6,7 @@ import UnsavedConfirm from './unsaved-confirm';
 import DateField from './date-field';
 import {Picker} from './selector-demo';
 import {QueryButtons} from './price-plans';
+import TableTools from './table-tools';
 
 const statuses=['已启用','已停用'];
 const options=statuses.map(value=>({value}));
@@ -29,11 +30,19 @@ export default function InspectionPlans(){
   const [records,setRecords]=useState(initial);
   const [filters,setFilters]=useState({});
   const [page,setPage]=useState(1);
+  const [keyword,setKeyword]=useState('');
+  const [columnPreferences,setColumnPreferences]=useState(null);
   const next=useRef(1057);
   const [drawer,setDrawer]=useState(null);
   const [height,setHeight]=useState(240);
-  const tableFrame=useRef(null);
-  const matches=records.filter(row=>(!filters.name||row.name.includes(filters.name))&&(!filters.status||row.status===filters.status));
+  const tableFrame=useRef(null),result=useRef(null);
+  const matchesFilter=row=>(!filters.name||row.name.includes(filters.name))&&(!filters.status||row.status===filters.status)&&
+    (!keyword||[row.id,row.name,row.date,row.status].some(value=>value.toLowerCase().includes(keyword)));
+  const matches=records.filter(matchesFilter);
+  function resetQuery(){
+    queryForm.resetFields();setFilters({});setKeyword('');setPage(1);
+    document.dispatchEvent(new Event('reset-toolbar-search'));
+  }
   const paginated=matches.length>=50;
   const rows=paginated?matches.slice((page-1)*pageSize,page*pageSize):matches;
   useLayoutEffect(()=>{
@@ -54,38 +63,46 @@ export default function InspectionPlans(){
     if(records.some(row=>row.name===name&&row.id!==drawer.record?.id))return '方案名称已存在';
     const record={...values,name,id:drawer.record?.id??'XC-'+next.current++};
     setRecords(current=>drawer.record?current.map(row=>row.id===record.id?record:row):[record,...current]);
-    const nextCount=records.filter(row=>row.id!==record.id&&(!filters.name||row.name.includes(filters.name))&&(!filters.status||row.status===filters.status)).length+
-      Number((!filters.name||record.name.includes(filters.name))&&(!filters.status||record.status===filters.status));
+    const nextCount=records.filter(row=>row.id!==record.id&&matchesFilter(row)).length+Number(matchesFilter(record));
     setPage(current=>Math.min(current,Math.max(1,Math.ceil(nextCount/pageSize))));
     close();window.demoAnt.notify(drawer.record?'保存成功':'新增成功','success');
   }
-  const columns=[
-    {title:'方案编号',dataIndex:'id',width:130,render:(id,row)=><Button type="link" data-tc-detail-trigger onClick={event=>open('detail',row,event.currentTarget)}>{id}</Button>},
+  const businessColumns=[
+    {title:'方案编号',dataIndex:'id',width:130,render:(id,row)=><Button type="link" size="small" data-tc-detail-trigger onClick={event=>open('detail',row,event.currentTarget)}>{id}</Button>},
     {title:'方案名称',dataIndex:'name',ellipsis:true},
     {title:'生效日期',dataIndex:'date',width:136},
-    {title:'检查项',width:96,render:(_,row)=>row.checks.length+' 项'},
-    {title:'状态',dataIndex:'status',width:100,render:value=><Tag color={value==='已启用'?'success':'default'}>{value}</Tag>},
-    {title:'操作',width:100,fixed:'right',render:(_,row)=><Button type="link" onClick={event=>open('edit',row,event.currentTarget)}>编辑</Button>}
+    {title:'检查项',key:'checks',width:96,render:(_,row)=>row.checks.length+' 项'},
+    {title:'状态',dataIndex:'status',width:100,render:value=><Tag color={value==='已启用'?'success':'default'}>{value}</Tag>}
   ];
+  const columnKey=column=>column.dataIndex??column.key;
+  const byKey=new Map(businessColumns.map(column=>[columnKey(column),column]));
+  const visible=columnPreferences?columnPreferences.filter(column=>column.visible)
+    .map(({key,pin})=>({...byKey.get(key),fixed:pin||undefined})):businessColumns;
+  const actions={title:'操作',key:'actions',className:'tc-table-actions',width:80,fixed:'right',
+    render:(_,row)=><Button type="link" size="small" onClick={event=>open('edit',row,event.currentTarget)}>编辑</Button>};
+  const columns=[...visible,...(visible.every(column=>column.fixed)?[{key:'spacer',title:''}]:[]),actions];
   return <main className="inspection-plans">
     <section className="plan-query" aria-label="查询区">
       <Form form={queryForm} name="inspection-query" layout="horizontal" className="plan-filter-form" onFinish={values=>{setFilters({...values,name:values.name?.trim()});setPage(1)}}>
         <Form.Item label="方案名称" name="name"><Input placeholder="请输入方案名称"/></Form.Item>
         <Form.Item label="方案状态" name="status"><Select allowClear options={options} placeholder="全部"/></Form.Item>
-        <QueryButtons onReset={()=>{queryForm.resetFields();setFilters({});setPage(1)}}/>
+        <QueryButtons onReset={resetQuery}/>
       </Form>
     </section>
-    <section className="plan-result" aria-label="巡检方案结果">
-      <div className="plan-toolbar"><Button type="primary" icon={<PlusOutlined aria-hidden="true"/>} onClick={event=>open('new',null,event.currentTarget)}>新增</Button></div>
+    <section className="plan-result inspection-result" aria-label="巡检方案结果" ref={result}>
+      <div className="plan-toolbar"><Button type="primary" icon={<PlusOutlined aria-hidden="true"/>} onClick={event=>open('new',null,event.currentTarget)}>新增</Button>
+        <TableTools targetRef={result} columns={businessColumns.map(column=>[columnKey(column),column.title])}
+          onSearch={value=>{setKeyword(value.trim().toLowerCase());setPage(1)}} onColumns={setColumnPreferences}/>
+      </div>
       <div className={'inspection-table'+(!rows.length?' is-empty':'')} ref={tableFrame} tabIndex={-1}>
         <Table rowKey="id" columns={columns} dataSource={rows} pagination={false} scroll={{x:730,y:height}} locale={{emptyText:<span/>}}/>
-        {!rows.length&&<div className="inspection-empty"><Empty image="no-results.svg" description="无搜索结果"><Button type="link" onClick={()=>{queryForm.resetFields();setFilters({});setPage(1)}}>清空筛选</Button></Empty></div>}
+        {!rows.length&&<div className="inspection-empty"><Empty image="no-results.svg" description="无搜索结果"><Button type="link" onClick={resetQuery}>清空筛选</Button></Empty></div>}
       </div>
       {paginated&&<Pagination className="plan-pagination" current={page} pageSize={pageSize} total={matches.length} showSizeChanger={false} showTotal={total=>`共 ${total} 条`} onChange={setPage}/>}
     </section>
     {drawer?.mode==='detail'&&<ReadOnlyDetailDrawer title="巡检方案详情" open size="min(760px, 100vw)" onClose={close}
       styles={{body:{padding:20}}} mask={{closable:false}}>
-      <Descriptions column={{xs:1,sm:2}} items={[{key:'name',label:'方案名称',children:drawer.record.name},{key:'date',label:'生效日期',children:drawer.record.date},{key:'status',label:'状态',children:drawer.record.status},{key:'remark',label:'备注',children:drawer.record.remark||'-'}]}/>
+      <Descriptions className="inspection-detail-fields" column={{xs:1,sm:2}} items={[{key:'name',label:'方案名称',children:drawer.record.name},{key:'date',label:'生效日期',children:drawer.record.date},{key:'status',label:'状态',children:drawer.record.status},{key:'remark',label:'备注',children:drawer.record.remark||'-'}]}/>
       <h3 className="inspection-section-title">检查项</h3>
       <Table size="small" rowKey="key" columns={checkColumns} dataSource={drawer.record.checks} pagination={false}/>
     </ReadOnlyDetailDrawer>}
