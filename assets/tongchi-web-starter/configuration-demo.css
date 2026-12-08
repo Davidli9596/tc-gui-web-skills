@@ -129,3 +129,58 @@ button.workflow-group-chip{cursor:pointer}
 .plan-price-field .ant-table table{min-width:400px}
 
 .system-tabs-viewport::-webkit-scrollbar{display:none;width:0;height:0}
+
+/* The actions share the final field's row, including when all field columns are filled. */
+.tc-query-grid {
+ display: grid;
+ grid-template-columns: minmax(350px, 1fr) 132px;
+ align-items: center;
+ gap: 12px;
+ min-width: 518px;
+ padding-inline: 12px;
+}
+.tc-query-grid > .ant-form-item { grid-column: 1 / -1; min-width: 0; margin: 0; }
+.tc-query-grid > .ant-form-item:nth-last-child(2) { grid-column: 1; }
+.tc-query-grid .ant-form-item-row { flex-wrap: nowrap; }
+.tc-query-grid .ant-form-item-label { flex: 0 0 112px; text-align: right; }
+.tc-query-grid .ant-form-item-control { min-width: 0; }
+.tc-query-grid .ant-select { width: 100%; }
+.tc-query-grid-actions { display: flex; gap: 8px; justify-content: flex-end; white-space: nowrap; }
+.tc-query-grid-actions > .ant-btn { flex: none; }
+.ant-table-tbody > tr.tc-row-delete-pending > td { background: var(--ant-color-error-bg, #fff1f0) !important; transition: none; }
+
+@container plan-query (width >= 736px) and (width < 1098px) {
+ .tc-query-grid { grid-template-columns: repeat(2, minmax(350px, 1fr)); }
+ .tc-query-grid > .ant-form-item,
+ .tc-query-grid > .ant-form-item:nth-last-child(2) { grid-column: auto; }
+ .tc-query-grid > .ant-form-item:nth-last-child(2):nth-child(2n) { grid-column: 1; }
+ .tc-query-grid-actions { justify-content: flex-start; }
+ .tc-query-grid-actions:nth-child(n+3) { grid-column: -2 / -1; justify-content: flex-end; }
+}
+
+@container plan-query (width >= 1098px) and (width < 1460px) {
+ .tc-query-grid { grid-template-columns: repeat(3, minmax(350px, 1fr)); }
+ .tc-query-grid > .ant-form-item,
+ .tc-query-grid > .ant-form-item:nth-last-child(2) { grid-column: auto; }
+ .tc-query-grid > .ant-form-item:nth-last-child(2):nth-child(3n) { grid-column: 1; }
+ .tc-query-grid-actions { justify-content: flex-start; }
+ .tc-query-grid-actions:nth-child(n+4) { grid-column: -2 / -1; justify-content: flex-end; }
+}
+
+@container plan-query (width >= 1460px) and (width < 1822px) {
+ .tc-query-grid { grid-template-columns: repeat(4, minmax(350px, 1fr)); }
+ .tc-query-grid > .ant-form-item,
+ .tc-query-grid > .ant-form-item:nth-last-child(2) { grid-column: auto; }
+ .tc-query-grid > .ant-form-item:nth-last-child(2):nth-child(4n) { grid-column: 1; }
+ .tc-query-grid-actions { justify-content: flex-start; }
+ .tc-query-grid-actions:nth-child(n+5) { grid-column: -2 / -1; justify-content: flex-end; }
+}
+
+@container plan-query (width >= 1822px) {
+ .tc-query-grid { grid-template-columns: repeat(5, minmax(350px, 1fr)); }
+ .tc-query-grid > .ant-form-item,
+ .tc-query-grid > .ant-form-item:nth-last-child(2) { grid-column: auto; }
+ .tc-query-grid > .ant-form-item:nth-last-child(2):nth-child(5n) { grid-column: 1; }
+ .tc-query-grid-actions { justify-content: flex-start; }
+ .tc-query-grid-actions:nth-child(n+6) { grid-column: -2 / -1; justify-content: flex-end; }
+}
