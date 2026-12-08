@@ -31,10 +31,21 @@ async function assertStandardList(view) {
   const metrics = await query.evaluate(el => {
     const result = el.nextElementSibling;
     const content = el.closest('.frame-content');
-    const widths = [...el.querySelectorAll('.ant-form-item-control-input-content')].map(node => node.getBoundingClientRect().width);
+    const fields = [...el.querySelectorAll('.ant-form-item-control-input-content')].flatMap(slot => {
+      const control = slot.querySelector(':scope > :is(.ant-input, .ant-input-affix-wrapper, .ant-select, .ant-picker, .ant-input-number, .ant-input-number-affix-wrapper, .ant-input-number-group-wrapper)');
+      if (!control?.getClientRects().length) return [];
+      const slotRect = slot.getBoundingClientRect();
+      const bounds = control.getBoundingClientRect();
+      return { width: bounds.width, slotWidth: slotRect.width };
+    });
+    const widths = fields.map(field => field.slotWidth);
+    const first = el.querySelector('.ant-form-item');
     const area = el.getBoundingClientRect();
     const outer = content.getBoundingClientRect();
     return {
+      fields,
+      paddingTop: parseFloat(getComputedStyle(el).paddingTop),
+      firstFieldTop: first?.getBoundingClientRect().top - area.top,
       gap: result.getBoundingClientRect().top - area.bottom,
       left: area.left - outer.left,
       right: outer.right - area.right,
@@ -46,6 +57,16 @@ async function assertStandardList(view) {
   for (const edge of ['left', 'right', 'top']) {
     assert(Math.abs(metrics[edge] - 12) < 1, `Expected 12 px of workspace padding at ${edge}`);
   }
+  assert(Math.abs(metrics.paddingTop - 12) < 1 && Math.abs(metrics.firstFieldTop - 12) < 1,
+    'Expected 12 px from the query panel top to the first field');
+  assert(metrics.fields.length && metrics.fields.every(({ width, slotWidth }) => width > 32 && Math.abs(width - slotWidth) < 1),
+    'Query Input, Select, DatePicker and InputNumber must fill their value slots');
+  await assertComponent(query.getByRole('button', { name: '查询', exact: true }), 'ant-btn');
+  await assertComponent(query.getByRole('button', { name: '重置', exact: true }), 'ant-btn');
+  assert(await query.getByRole('button', { name: '查询', exact: true }).evaluate(button => button.classList.contains('ant-btn-primary')),
+    'Query should use the Ant Design primary button');
+  assert(await query.getByRole('button', { name: '重置', exact: true }).evaluate(button => button.classList.contains('ant-btn-default')),
+    'Reset should use the Ant Design default button');
   assert(metrics.spread === null || metrics.spread < 1, 'Query value areas must have equal widths');
   const table = view.locator('.plan-result .ant-table').first();
   assert.equal((await table.locator('.ant-table-thead th').first().boundingBox()).height, 48);
