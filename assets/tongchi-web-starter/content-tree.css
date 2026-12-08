@@ -1,0 +1,11 @@
+.tc-content-tree{display:flex;flex-direction:column;height:100%;min-height:0}
+.tc-content-tree-tools{display:flex;align-items:center;gap:8px;padding:12px 12px 8px;flex:none}
+.tc-content-tree-tools .ant-input-affix-wrapper{height:32px;min-width:0;flex:1}
+.tc-content-tree-tools .ant-input-suffix>.anticon{color:#8c8c8c}
+.tc-content-tree-toggle.ant-btn{height:32px;min-width:32px;padding-inline:4px;font-size:12px;line-height:12px}
+.tc-content-tree-body{min-height:0;flex:1;overflow:auto;padding:0 12px 8px}
+.tc-content-tree-body:has(>.ant-empty){display:grid;place-items:center}
+.tc-content-tree-body>.ant-empty .ant-empty-image{height:90px}
+.tc-content-tree .ant-tree .ant-tree-treenode{height:32px;min-height:32px;padding-block:0;margin-block:0}
+.tc-content-tree .ant-tree .ant-tree-node-content-wrapper{height:32px;line-height:32px;min-width:0}
+.tc-content-tree .ant-tree-title{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

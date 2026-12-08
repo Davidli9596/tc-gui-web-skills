@@ -1,3 +1,4 @@
+@import url("./content-tree.css");
 .frame-demo,.frame-body,.frame-workspace,.frame-routes,.frame-routes-right{min-width:0;min-height:0}
 .frame-demo{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 .frame-top{height:48px;flex:none;display:flex;align-items:center;gap:8px;padding:0 12px;background:#fff;border-bottom:1px solid #f0f0f0}
@@ -16,8 +17,6 @@
 .frame-content{flex:1;min-height:0;padding:12px}
 .frame-routes{height:100%;display:flex;gap:8px}
 .frame-route-tree{position:relative;flex:none;background:#fff;border-radius:4px}
-.frame-route-tree-title{padding:12px 12px 8px;font-weight:600}
-.frame-route-tree .ant-tree{margin-inline:8px;max-height:calc(100% - 44px);overflow:auto}
 .frame-tree-handle.ant-btn{position:absolute;right:-8px;top:50%;transform:translateY(-50%);z-index:2;height:48px;width:16px;min-width:16px;padding:0;background:#edf0f3;color:#595959;border-radius:0 8px 8px 0}
 .frame-routes-right{flex:1;display:flex;flex-direction:column;gap:8px}
 .frame-route-query{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:none;padding:12px;background:white}

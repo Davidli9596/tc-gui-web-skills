@@ -12,6 +12,7 @@ import ProductChanges from './product-changes';
 import FrameworkDemo from './framework-demo';
 import ShipmentImport from './shipment-import';
 import TableTools from './table-tools';
+import ContentTree from './content-tree';
 import eventsDownload from './运单事件.csv';
 import {DownloadOutlined, LeftOutlined, PlusOutlined, RightOutlined, SearchOutlined, UploadOutlined} from '@ant-design/icons';
 
@@ -192,7 +193,6 @@ const branches=[{key:'all',title:'全部',children:[
     ]}
   ]}
 ]}];
-const treeBranches=['all','0000','east'];
 const products=[
   {key:'all',title:'全部商品'},
   {key:'SKU-1001',title:'标准周转箱',code:'SKU-1001'},
@@ -202,38 +202,29 @@ const products=[
 function SplitNavigator({mode}){
   const tree=mode==='tree';
   const [selected,setSelected]=useState('all');
-  const [expanded,setExpanded]=useState(treeBranches);
   const [search,setSearch]=useState('');
   const [collapsed,setCollapsed]=useState(false);
   const query=search.trim().toLowerCase();
   const matches=item=>[item.key,item.title,item.code??''].some(value=>value.toLowerCase().includes(query));
-  function filter(items){return items.flatMap(item=>{
-    if(matches(item))return [item];
-    const children=item.children?filter(item.children):[];
-    return children.length?[{...item,children}]:[];
-  })}
   function pick(key){if(!key||key===selected)return;setSelected(key);window.changeShipmentScope(mode,key);}
   function toggle(){document.querySelector('.split-layout').classList.toggle('navigation-collapsed',!collapsed);setCollapsed(!collapsed);}
-  const fullyExpanded=treeBranches.every(key=>expanded.includes(key));
-  const items=tree?filter(branches):products.filter(matches);
+  const items=products.filter(matches);
   return <div className="split-nav-inner">
     <Tooltip title={collapsed?'展开左侧栏':'收起左侧栏'}>
       <Button className="split-nav-handle" type="text" size="small" onClick={toggle} aria-label={collapsed?'展开左侧栏':'收起左侧栏'} icon={collapsed?<RightOutlined/>:<LeftOutlined/>}/>
     </Tooltip>
-    {!collapsed&&<>
+    {!collapsed&&(tree?<ContentTree nodes={branches} selectedKey={selected} onSelect={pick} searchLabel="搜索线路"/>:<>
       <div className="split-nav-tools">
-        <Input aria-label={tree?'搜索线路':'搜索商品'} placeholder={tree?'请输入代码或名称':'搜索商品名称或编码'} value={search} allowClear suffix={<SearchOutlined/>}
-          onChange={e=>{setSearch(e.target.value);if(tree&&e.target.value)setExpanded(treeBranches);}}/>
-        {tree&&<Button className="split-tree-toggle" aria-label={fullyExpanded?'收起全部':'展开全部'} onClick={()=>setExpanded(fullyExpanded?[]:treeBranches)}><span>展开<br/>收起</span></Button>}
+        <Input aria-label="搜索商品" placeholder="搜索商品名称或编码" value={search} allowClear suffix={<SearchOutlined/>}
+          onChange={e=>setSearch(e.target.value)}/>
       </div>
       <div className="split-nav-content">
         {!items.length?<Empty className="split-nav-empty" image="no-results.svg" description={<span role="status">无搜索结果</span>}/>
-          :tree?<Tree blockNode treeData={items} selectedKeys={[selected]} expandedKeys={expanded} onExpand={setExpanded} onSelect={keys=>pick(keys[0])}/>
           :<List dataSource={items} renderItem={item=><List.Item><Button type="text" aria-pressed={item.key===selected} onClick={()=>pick(item.key)}>
             <span className="split-product-name">{item.title}</span>{item.code&&<span className="split-product-code">{item.code}</span>}
           </Button></List.Item>}/>}
       </div>
-    </>}
+    </>)}
   </div>
 }
 function BatchDelete(){

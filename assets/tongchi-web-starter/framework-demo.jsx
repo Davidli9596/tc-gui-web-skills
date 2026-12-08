@@ -1,6 +1,7 @@
 import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {Button,ConfigProvider,DatePicker,Dropdown,Empty,Form,Input,Menu,Modal,Pagination,Popover,Select,Switch,Table,Tabs,Tag,Tooltip,Tree} from 'antd';
 import Drawer from './shared-drawer';
+import ContentTree from './content-tree';
 import DownloadCenter,{useExportDownloads} from './download-center';
 import {AppstoreFilled,BellFilled,CalendarOutlined,CarryOutFilled,CloseOutlined,DatabaseOutlined,DownloadOutlined,DownOutlined,ExclamationCircleFilled,FileTextOutlined,FolderOutlined,LogoutOutlined,ReloadOutlined,RightOutlined,MenuFoldOutlined,MenuUnfoldOutlined,MoreOutlined,SearchOutlined,StarFilled,StarOutlined,SkinOutlined,UnorderedListOutlined,UserOutlined} from '@ant-design/icons';
 import InspectionPlans from './inspection-plans';
@@ -613,19 +614,17 @@ const routes=[
  {code:'110101',city:'上海',type:'当日达',status:'启用'},{code:'110102',city:'杭州',type:'次日达',status:'启用'},
  {code:'110103',city:'苏州',type:'当日达',status:'停用'},{code:'110104',city:'上海',type:'次日达',status:'启用'}
 ];
-const routeMenu=[{key:'all',title:'全部线路',children:[{key:'east',title:'华东线路',children:['上海','杭州','苏州'].map(city=>({key:city,title:city+'线路'}))}]}];
+const routeMenu=[{key:'all',title:'全部线路',children:[{key:'east',title:'华东线路',children:['上海','杭州','苏州'].map(city=>({key:city,title:city+'线路',searchText:routes.filter(route=>route.city===city).map(route=>route.code).join(' ')}))}]}];
 function RoutesPreview(){
  const [scope,setScope]=useState('all');
  const [collapsed,setCollapsed]=useState(false);
  const [term,setTerm]=useState('');
  const [filter,setFilter]=useState('');
- const [activeMenu,setActiveMenu]=useState(['all','east']);
  const cols=[{title:'线路编码',dataIndex:'code'},{title:'线路名称',dataIndex:'city',render:city=>city+'线路'},{title:'配送方式',dataIndex:'type'},
   {title:'状态',dataIndex:'status',render:value=><Tag color={value==='启用'?'green':'default'}>{value}</Tag>}];
  return <div className="frame-routes">
   <aside className="frame-route-tree" aria-label="业务线路树" style={{width:collapsed?1:220}}>
-   {!collapsed&&<><div className="frame-route-tree-title">业务线路树</div><Tree blockNode expandedKeys={activeMenu} onExpand={setActiveMenu} treeData={routeMenu}
-      selectedKeys={[scope]} onSelect={keys=>keys[0]&&setScope(keys[0])}/></>}
+   {!collapsed&&<ContentTree nodes={routeMenu} selectedKey={scope} onSelect={setScope} searchLabel="搜索线路"/>}
    <Button type="text" className="frame-tree-handle" aria-label={collapsed?'展开业务线路树':'收起业务线路树'} onClick={()=>setCollapsed(!collapsed)}>{collapsed?'›':'‹'}</Button>
   </aside>
   <div className="frame-routes-right">

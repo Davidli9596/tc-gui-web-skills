@@ -84,7 +84,7 @@ button.workflow-group-chip{cursor:pointer}
 
 .workflow-tab-panel{display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;min-width:0}
 .system-tabs{height:40px;flex:none;display:flex;align-items:center;gap:4px;padding:8px 8px 0;background:#f7f8fa}
-.system-tabs-viewport{flex:1;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;height:32px}
+.system-tabs-viewport{flex:1;min-width:0;overflow:hidden;scrollbar-width:none;height:32px}
 .system-tabs-track{display:flex;gap:8px;width:max-content;height:32px;align-items:center}
 .system-tab{display:flex;align-items:center;flex:none;height:32px;min-width:64px;max-width:200px;border-radius:4px;background:#f0f0f0;color:#1f1f1f}
 .system-tab.active{background:white;color:#3370ff}
@@ -127,3 +127,5 @@ button.workflow-group-chip{cursor:pointer}
 .plan-price-field>.ant-form-item-row>.ant-form-item-control{min-width:0}
 .plan-price-field .ant-table-wrapper{overflow-x:auto}
 .plan-price-field .ant-table table{min-width:400px}
+
+.system-tabs-viewport::-webkit-scrollbar{display:none;width:0;height:0}
