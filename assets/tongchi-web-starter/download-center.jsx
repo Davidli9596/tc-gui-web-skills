@@ -3,6 +3,8 @@ import {Alert,Button,Empty,List,Pagination,Progress,message} from 'antd';
 import {CloseCircleOutlined,DownloadOutlined,FileExcelFilled,LoadingOutlined} from '@ant-design/icons';
 import Drawer from './shared-drawer';
 
+const shipmentExport={name:"运单.csv",columns:[["id","运单编号"],["status","状态"],["carrier","承运商"]]};
+
 export function useExportDownloads({validityMs,failFirstExport=false}={}){
  const [jobs,setJobs]=useState([]);
  const nextId=useRef(0);
@@ -16,14 +18,14 @@ export function useExportDownloads({validityMs,failFirstExport=false}={}){
   },250);
   return ()=>clearInterval(timer);
  },[validityMs]);
- async function exportShipments(rows){
+ async function exportShipments(rows,spec=shipmentExport){
   const id=++nextId.current;
   const task=new AbortController();
   tasks.current.set(id,task);
   const update=values=>setJobs(current=>current.map(job=>job.id===id?{...job,...values}:job));
-  setJobs(current=>[{id,name:'运单.csv',progress:0,rows},...current]);
+  setJobs(current=>[{id,name:spec.name,progress:0,rows,spec},...current]);
   try{
-   const csv=['\uFEFF运单编号,状态,承运商'];
+   const csv=['\uFEFF'+spec.columns.map(([,title])=>title).join(',')];
    const batchSize=Math.max(1,Math.ceil(rows.length/5));
    const pause=()=>new Promise(resolve=>setTimeout(resolve,240));
    await pause();
@@ -31,7 +33,7 @@ export function useExportDownloads({validityMs,failFirstExport=false}={}){
    for(let offset=0;offset<rows.length;offset+=batchSize){
     if(task.signal.aborted)return;
     const batch=rows.slice(offset,offset+batchSize);
-    csv.push(...batch.map(row=>[row.id,row.status,row.carrier]
+    csv.push(...batch.map(row=>spec.columns.map(([field])=>row[field]??'')
       .map(value=>'"'+String(value).replaceAll('"','""')+'"').join(',')));
     update({progress:Math.min(99,Math.floor((offset+batch.length)/rows.length*100))});
     await pause();
@@ -102,7 +104,7 @@ export default function DownloadCenter({open,onClose,jobs=[],onCancelJob,onRetry
       {job.file?<><span className="download-record-size">文件大小：{fileSize(job.file.size)}</span>
        {downloading===job.id?<span className="download-record-processing" role="status"><LoadingOutlined/> 下载处理中…</span>:
         <Button aria-label={failedDownload===job.id?'重试下载':'下载'} type="primary" icon={<DownloadOutlined/>} disabled={downloading!==null} onClick={()=>handleDownload(job)}>{failedDownload===job.id?'重试下载':'下载'}</Button>}
-       </>:(job.failed||job.expired)?onRetryExport&&<Button onClick={()=>{setPage(1);onRetryExport(job.rows)}}>重新导出</Button>:<Button aria-label="取消" icon={<CloseCircleOutlined/>} onClick={()=>onCancelJob(job.id)}>取消</Button>}
+       </>:(job.failed||job.expired)?onRetryExport&&<Button onClick={()=>{setPage(1);onRetryExport(job.rows,job.spec)}}>重新导出</Button>:<Button aria-label="取消" icon={<CloseCircleOutlined/>} onClick={()=>onCancelJob(job.id)}>取消</Button>}
      </div>
     </List.Item>}/>:<Empty image="empty-list.svg" description={<span role="status">暂无下载记录</span>}/>}
   </div>

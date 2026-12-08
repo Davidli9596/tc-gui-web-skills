@@ -3,9 +3,8 @@ import {Button,DatePicker,Empty,Input,Pagination,Progress,Select,Space,Table,Tag
 import {ArrowLeftOutlined,CloudUploadOutlined,CloseCircleFilled,ExclamationCircleFilled,FileExcelFilled,FileTextFilled} from '@ant-design/icons';
 import Drawer from './shared-drawer';
 import UnsavedConfirm from './unsaved-confirm';
-import {checkWorkbookFile,downloadWorkbookTemplate,readWorkbook,workbookHeaders} from './shipment-workbook';
+import {checkWorkbookFile,downloadWorkbookTemplate,readWorkbook,shipmentWorkbook} from './shipment-workbook';
 
-const statuses=['运输中','已签收'];
 const pageSize=10;
 const statusColors={'已导入':'success','部分导入':'warning','导入失败':'error'};
 
@@ -20,6 +19,7 @@ const getHistory=()=>history;
 
 export default function ShipmentImport({config,onClose}){
   const records=useSyncExternalStore(subscribeHistory,getHistory);
+  const {workbook=shipmentWorkbook,scope='shipments'}=config;
   const [record,setRecord]=useState(null);
   const [uploading,setUploading]=useState(null);
   const [uploadError,setUploadError]=useState(null);
@@ -35,7 +35,7 @@ export default function ShipmentImport({config,onClose}){
   const readerRef=useRef(null);
   const fileInput=useRef(null);
   const hasFilter=Boolean(filter.name||filter.start||filter.end);
-  const filtered=records.filter(entry=>entry.name.toLowerCase().includes(filter.name||'')&&
+  const filtered=records.filter(entry=>entry.scope===scope&&entry.name.toLowerCase().includes(filter.name||'')&&
     (!filter.start||entry.date>=filter.start)&&(!filter.end||entry.date<=filter.end));
 
   function store(entry){
@@ -68,10 +68,10 @@ export default function ShipmentImport({config,onClose}){
       });
       if(!buffer||readerRef.current!==job)return Upload.LIST_IGNORE;
       setUploading({name:file.name,percent:95});
-      const parsed=readWorkbook(buffer,file.name);
+      const parsed=readWorkbook(buffer,file.name,workbook);
       const rows=await config.validate(parsed);
       if(readerRef.current===job){
-        store({id:++nextId,name:file.name,date:Date.now(),status:'未导入',rows});
+        store({id:++nextId,scope,name:file.name,date:Date.now(),status:'未导入',rows});
         resetSearch();
         window.demoAnt.notify('上传成功，可在导入记录查询','success');
       }
@@ -139,9 +139,9 @@ export default function ShipmentImport({config,onClose}){
           rowClassName={row=>[row.error?'shipment-import-invalid':'',activeRow===row.key?'shipment-import-active':''].join(' ')} columns={[
             {title:'序号',dataIndex:'key',width:65},
             {title:'导入状态',width:105,render:(_,row)=><Tag color={row.imported?'success':row.error||row.importFailed?'error':'default'}>{row.imported?'已导入':row.importFailed?'导入失败':row.error?'校验失败':'未导入'}</Tag>},
-            ...['id','status','carrier'].map((field,index)=>({title:workbookHeaders[index],dataIndex:field,render:(value,row)=>row.imported?value:field==='status'
-              ?<Select disabled={saving} aria-label={workbookHeaders[index]} style={{width:116}} value={value||undefined} options={[...new Set([...statuses,value].filter(Boolean))].map(status=>({value:status}))} onChange={next=>edit(row.key,field,next)}/>
-              :<Input disabled={saving} aria-label={workbookHeaders[index]} value={value} onChange={event=>edit(row.key,field,event.target.value)}/>})),
+            ...workbook.columns.map(({field,title,options,width})=>({title,dataIndex:field,width,render:(value,row)=>row.imported?value:options
+              ?<Select disabled={saving} aria-label={title} style={{width:'100%'}} value={value||undefined} options={[...new Set([...options,value].filter(Boolean))].map(option=>({value:option}))} onChange={next=>edit(row.key,field,next)}/>
+              :<Input disabled={saving} aria-label={title} value={value} onChange={event=>edit(row.key,field,event.target.value)}/>})),
           ]}/></div>
         <Pagination className="shipment-import-pages" current={rowPage} pageSize={pageSize} total={record.rows.length}
           showSizeChanger={false} showTotal={total=>`共计 ${total} 条数据`} onChange={setRowPage}/>
@@ -150,7 +150,7 @@ export default function ShipmentImport({config,onClose}){
       <section className="shipment-import-upload">
         <h3>导入</h3>
         <div className="shipment-import-template">上传前请先按 Excel 模板中的格式编辑内容
-          <Button type="link" icon={<FileExcelFilled/>} onClick={downloadWorkbookTemplate}>下载Excel模板</Button>
+          <Button type="link" icon={<FileExcelFilled/>} onClick={()=>downloadWorkbookTemplate(workbook)}>下载Excel模板</Button>
         </div>
         <input type="file" accept=".xls,.xlsx" hidden ref={fileInput} onChange={event=>{
           const [file]=event.target.files;event.target.value='';if(file)upload(file);
