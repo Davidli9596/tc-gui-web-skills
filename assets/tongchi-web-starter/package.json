@@ -1,10 +1,11 @@
 {
   "name": "tc-gui-web-starter",
-  "version": "0.5.4-alpha.4",
+  "version": "0.5.4-alpha.5",
   "private": true,
   "scripts": {
     "build": "esbuild components.jsx --bundle --minify --format=iife --legal-comments=eof --loader:.csv=dataurl --outfile=ant-components.js",
-    "test": "node acceptance.cjs"
+    "test": "node acceptance.cjs",
+    "verify:project": "node verify-project.cjs"
   },
   "dependencies": {
     "@ant-design/icons": "6.3.4",
