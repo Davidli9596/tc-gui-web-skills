@@ -1,7 +1,7 @@
 import React,{useLayoutEffect,useRef,useState} from 'react';
 import {Button,Descriptions,Empty,Form,Input,Pagination,Select,Table,Tag,Tooltip} from 'antd';
 import {PlusOutlined} from '@ant-design/icons';
-import Drawer from './shared-drawer';
+import Drawer, {ReadOnlyDetailDrawer} from './shared-drawer';
 import UnsavedConfirm from './unsaved-confirm';
 import DateField from './date-field';
 import {Picker} from './selector-demo';
@@ -60,7 +60,7 @@ export default function InspectionPlans(){
     close();window.demoAnt.notify(drawer.record?'保存成功':'新增成功','success');
   }
   const columns=[
-    {title:'方案编号',dataIndex:'id',width:130,render:(id,row)=><Button type="link" onClick={event=>open('detail',row,event.currentTarget)}>{id}</Button>},
+    {title:'方案编号',dataIndex:'id',width:130,render:(id,row)=><Button type="link" data-tc-detail-trigger onClick={event=>open('detail',row,event.currentTarget)}>{id}</Button>},
     {title:'方案名称',dataIndex:'name',ellipsis:true},
     {title:'生效日期',dataIndex:'date',width:136},
     {title:'检查项',width:96,render:(_,row)=>row.checks.length+' 项'},
@@ -83,12 +83,12 @@ export default function InspectionPlans(){
       </div>
       {paginated&&<Pagination className="plan-pagination" current={page} pageSize={pageSize} total={matches.length} showSizeChanger={false} showTotal={total=>`共 ${total} 条`} onChange={setPage}/>}
     </section>
-    {drawer?.mode==='detail'&&<Drawer title="巡检方案详情" open size="min(760px, 100vw)" onClose={close} footer={<Button onClick={close}>关闭</Button>}
-      styles={{body:{padding:20},footer:{textAlign:'right'}}} mask={{closable:false}}>
+    {drawer?.mode==='detail'&&<ReadOnlyDetailDrawer title="巡检方案详情" open size="min(760px, 100vw)" onClose={close}
+      styles={{body:{padding:20}}} mask={{closable:false}}>
       <Descriptions column={{xs:1,sm:2}} items={[{key:'name',label:'方案名称',children:drawer.record.name},{key:'date',label:'生效日期',children:drawer.record.date},{key:'status',label:'状态',children:drawer.record.status},{key:'remark',label:'备注',children:drawer.record.remark||'-'}]}/>
       <h3 className="inspection-section-title">检查项</h3>
       <Table size="small" rowKey="key" columns={checkColumns} dataSource={drawer.record.checks} pagination={false}/>
-    </Drawer>}
+    </ReadOnlyDetailDrawer>}
     {drawer&&drawer.mode!=='detail'&&<InspectionEditor record={drawer.record} close={close} save={save}/>}
   </main>;
 }

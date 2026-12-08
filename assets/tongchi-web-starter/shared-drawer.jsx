@@ -7,3 +7,7 @@ export default function Drawer({styles, ...props}){
  return <AntDrawer {...props} closable={{placement:'end'}}
    styles={{...styles,header:{...styles?.header,...headerLayout}}}/>;
 }
+
+export function ReadOnlyDetailDrawer({children, ...props}){
+ return <Drawer {...props} footer={null}>{children}</Drawer>;
+}

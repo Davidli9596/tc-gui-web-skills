@@ -19,7 +19,7 @@
 
 ## 整页交付前检查
 
-在项目目录运行 `npm run verify:project -- <实际交付入口> <关键 Ant Design 组件 CSS 类 ...>`。入口可以是本地 HTML 或已启动的 HTTP 页面。普通列表默认检查 `ant-table ant-btn`；其他业务页面选择其实际控件，例如 `ant-form ant-select`。脚本检查项目声明的 React 与 Ant Design 依赖、实际可见的框架层（顶栏、侧栏、菜单和系统页签），以及业务区中由 React 渲染的控件。另核对业务源码确实调用共享组件或从 `antd` 导入组件。CSS 与运行时检查共同作为验收证据。
+在项目目录运行 `npm run verify:project -- <实际交付入口> <关键 Ant Design 组件 CSS 类 ...>`。入口可以是本地 HTML 或已启动的 HTTP 页面。普通列表默认检查 `ant-table ant-btn`；其他业务页面选择其实际控件，例如 `ant-form ant-select`。脚本检查 React 和 Ant Design 依赖、共享框架的运行时组件身份，以及业务控件的 Ant Design 组件身份。验收含下拉和只读详情的页面时追加 `--select --detail`。只读详情的入口使用 `data-tc-detail-trigger`。检查会实际打开下拉和详情，核实共享抽屉及默认按钮布局。复用样板入口中的组件身份检查代码。
 
 通过巡检样板测试只证明样板可运行。实际业务入口必须单独验证框架层、业务交互和模态承载。可视化工具只支持静态原型时，明确标为原型并说明 React 和 Ant Design 的验证限制。
 

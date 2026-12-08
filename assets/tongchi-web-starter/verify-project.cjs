@@ -4,8 +4,15 @@ const { resolve } = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright-core');
 
-const [entry = 'skill-check.html', ...componentClasses] = process.argv.slice(2);
+const [entry = 'skill-check.html', ...options] = process.argv.slice(2);
+const componentClasses = options.filter(option => !option.startsWith('--'));
 const requiredComponents = componentClasses.length ? componentClasses : ['ant-table', 'ant-btn'];
+
+async function assertComponent(locator, component) {
+  await locator.waitFor({ state: 'visible', timeout: 5000 });
+  assert(await locator.evaluate((element, name) => window.tcComponentMounted?.(element, name) === true, component),
+    `Expected the installed shared component: ${component}`);
+}
 
 async function verify() {
   const manifest = JSON.parse(readFileSync('package.json', 'utf8'));
@@ -23,15 +30,33 @@ async function verify() {
     }
     await page.getByRole('button', { name: '菜单导航' }).waitFor({ timeout: 5000 });
     await page.getByRole('navigation', { name: '系统页签' }).waitFor({ timeout: 5000 });
+    await assertComponent(page.locator('.eos-frame').first(), 'eos-frame');
     const activeView = page.locator('.frame-view:not([hidden])').first();
+    const view = await activeView.locator('iframe').count() ? activeView.frameLocator('iframe') : activeView;
+    assert.equal(await view.locator('select:visible').count(), 0, 'Visible native select must use Ant Design Select');
     for (const component of requiredComponents) {
       assert(/^ant-[a-z-]+$/.test(component), `Expected an Ant Design component class, got ${component}`);
-      const selector = '.' + component;
-      const view = await activeView.locator('iframe').count() ? activeView.frameLocator('iframe') : activeView;
-      const rendered = view.locator(selector).first();
-      await rendered.waitFor({ state: 'visible', timeout: 5000 });
-      assert(await rendered.evaluate(el => Object.keys(el).some(key => key.startsWith('__reactFiber$'))),
-        `${component} is styled markup without a React component`);
+      await assertComponent(view.locator('.' + component + ':visible').first(), component);
+    }
+    const select = view.locator('.ant-select:visible').first();
+    if (options.includes('--select') || await select.count()) {
+      await assertComponent(select, 'ant-select');
+      await select.getByRole('combobox').click();
+      const pageOrFrame = await activeView.locator('iframe').count() ? activeView.frameLocator('iframe') : page;
+      await pageOrFrame.locator('.ant-select-dropdown:visible').first().waitFor();
+      await page.keyboard.press('Escape');
+    }
+    const detailTrigger = view.locator('[data-tc-detail-trigger]:visible').first();
+    if (options.includes('--detail') || await detailTrigger.count()) {
+      await detailTrigger.click();
+      const drawer = page.locator('.ant-drawer:visible').last();
+      await assertComponent(drawer, 'ant-drawer');
+      assert.equal(await drawer.locator('.ant-drawer-footer').count(), 0, 'Read-only detail should have no footer');
+      assert.equal(await drawer.locator('.ant-drawer-body').getByRole('button', { name: /^(编辑|保存|提交|关闭)$/ }).count(), 0,
+        'Read-only detail should have no business or close button in its body');
+      const close = drawer.locator('.ant-drawer-header .ant-drawer-close');
+      await close.click();
+      await drawer.waitFor({ state: 'hidden' });
     }
     assert.deepEqual(errors, []);
     console.log('PASS: rendered Tongchi framework and React-rendered Ant Design controls in the deliverable');

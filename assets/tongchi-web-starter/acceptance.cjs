@@ -48,7 +48,7 @@ const {chromium}=require('playwright-core');
   await detailButton.click();
   const detail=page.getByRole('dialog',{name:'巡检方案详情'});
   await detail.getByText('消防通道畅通',{exact:true}).waitFor();
-  await detail.locator('.ant-drawer-footer').getByRole('button',{name:'关闭',exact:true}).click();
+  await detail.locator('.ant-drawer-close').click();
   await detail.waitFor({state:'hidden'});
   assert(await detailButton.evaluate(el=>el===document.activeElement));
   await page.setViewportSize({width:640,height:820});

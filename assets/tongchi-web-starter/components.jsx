@@ -2,8 +2,8 @@ import UnsavedConfirm from './unsaved-confirm';
 import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {createPortal} from 'react-dom';
-import {Button, ConfigProvider, Empty, Form, Input, List, Modal, Pagination, Select, Table, Tabs, Tag, Tooltip, Tree, message} from 'antd';
-import Drawer from './shared-drawer';
+import {Drawer as AntDrawer, DatePicker, Button, ConfigProvider, Empty, Form, Input, List, Modal, Pagination, Select, Table, Tabs, Tag, Tooltip, Tree, message} from 'antd';
+import {ReadOnlyDetailDrawer} from './shared-drawer';
 import zhCN from 'antd/locale/zh_CN';
 import SelectorDemo from './selector-demo';
 import PricePlans from './price-plans';
@@ -14,6 +14,23 @@ import ShipmentImport from './shipment-import';
 import TableTools from './table-tools';
 import eventsDownload from './运单事件.csv';
 import {DownloadOutlined, LeftOutlined, PlusOutlined, RightOutlined, SearchOutlined, UploadOutlined} from '@ant-design/icons';
+
+
+// Inspect component ancestry in the acceptance browser using the imported component references.
+const acceptanceComponents={
+  'eos-frame':FrameworkDemo,'ant-btn':Button,'ant-select':Select,'ant-input':Input,
+  'ant-form':Form,'ant-table':Table,'ant-drawer':AntDrawer,'ant-modal':Modal,
+  'ant-picker':DatePicker,'ant-pagination':Pagination,'ant-tree':Tree
+};
+window.tcComponentMounted=(element,component)=>{
+  const expected=acceptanceComponents[component];
+  if(!expected)return false;
+  const fiberKey=Object.keys(element).find(key=>key.startsWith('__reactFiber$'));
+  for(let fiber=element[fiberKey];fiber;fiber=fiber.return){
+    if(fiber.type===expected||fiber.elementType===expected)return true;
+  }
+  return false;
+};
 
 const subscribers=new Set();
 let model={};
@@ -115,9 +132,8 @@ function DetailDrawer({config}){
       (source||document.getElementById('shipmentTable'))?.focus({preventScroll:true});
     });
   };
-  return <Drawer title={config.title} open={true} onClose={close}
-    footer={<Button onClick={close}>关闭</Button>}
-    styles={{body:{padding:0,overflow:'hidden'},footer:{display:'flex',justifyContent:'flex-end'}}}
+  return <ReadOnlyDetailDrawer title={config.title} open={true} onClose={close}
+    styles={{body:{padding:0,overflow:'hidden'}}}
     mask={{closable:false}} size="min(880px, 100vw)" rootClassName="antd-demo-drawer">
     <div className="antd-detail-viewport" ref={pane} onClick={action}>
       <div className={'antd-detail-layout'+(hasAnchor?' with-anchors':'')}>
@@ -158,7 +174,7 @@ function DetailDrawer({config}){
         </article>
       </div>
     </div>
-  </Drawer>;
+  </ReadOnlyDetailDrawer>;
 }
 function Preview({config}){
   const [photo,setPhoto]=useState(config.start);
