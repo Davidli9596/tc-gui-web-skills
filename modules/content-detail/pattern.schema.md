@@ -36,7 +36,7 @@
 
 ## 详情字段与模块间距
 
-只读详情抽屉和页签统一使用左标签、右值。标签在等宽列内右对齐，值左对齐，标签与值固定间隔 8 px。相邻详情模块间距固定 12 px。模块内部标题与内容、字段网格及附件缩略图之间使用 12 px。Ant Design Descriptions 使用共享样式 `tc-detail-fields`，连续详情模块使用 `tc-detail-module`。抽屉标题区及其与正文的间距见[侧边抽屉通用规则](../overlay/pattern.schema.md#侧边抽屉通用对齐)。
+只读详情抽屉和页签统一使用左标签、右值。标签在等宽列内右对齐，值左对齐，标签与值固定间隔 8 px。相邻详情模块间距固定 12 px。模块内部标题与内容、字段网格及附件缩略图之间使用 12 px。Ant Design Descriptions 使用共享样式 `tc-detail-fields`，将标签正文和冒号放入 `tc-detail-label-text`，关闭组件默认冒号。相邻模块优先使用 `tc-detail-stack` 的 12 px 间距。验收时测量可见文字边缘及各组边界。抽屉标题区及其与正文的间距见[侧边抽屉通用规则](../overlay/pattern.schema.md#侧边抽屉通用对齐)。
 
 流程单据的标题区可使用[同驰状态章](../../schemas/workflow-status.schema.md)，与可读状态标签同步。
 
