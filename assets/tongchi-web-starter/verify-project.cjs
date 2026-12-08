@@ -14,6 +14,64 @@ async function assertComponent(locator, component) {
     `Expected the installed shared component: ${component}`);
 }
 
+async function assertStandardList(view) {
+  const query = view.getByRole('region', { name: '查询区', exact: true });
+  const toolbar = view.locator('.plan-result .plan-toolbar');
+  assert.equal(await query.getByRole('heading').count(), 0, 'Query area should not contain a title');
+  assert.equal(await query.getByRole('button', { name: /新增|导入|导出/ }).count(), 0, 'Move business actions to the result toolbar');
+  assert.equal(await query.locator('.ant-btn .anticon').count(), 0, 'Query actions should use text labels');
+  for (const name of ['搜索当前结果', '全屏', '行密度', '列设置']) {
+    await toolbar.getByLabel(name, { exact: true }).waitFor();
+  }
+  const search = await toolbar.getByLabel('搜索当前结果').boundingBox();
+  const full = await toolbar.getByLabel('全屏', { exact: true }).boundingBox();
+  const density = await toolbar.getByLabel('行密度', { exact: true }).boundingBox();
+  const settings = await toolbar.getByLabel('列设置', { exact: true }).boundingBox();
+  assert(search.x < full.x && full.x < density.x && density.x < settings.x, 'Incorrect toolbar order');
+  const metrics = await query.evaluate(el => {
+    const result = el.nextElementSibling;
+    const content = el.closest('.frame-content');
+    const widths = [...el.querySelectorAll('.ant-form-item-control-input-content')].map(node => node.getBoundingClientRect().width);
+    const area = el.getBoundingClientRect();
+    const outer = content.getBoundingClientRect();
+    return {
+      gap: result.getBoundingClientRect().top - area.bottom,
+      left: area.left - outer.left,
+      right: outer.right - area.right,
+      top: area.top - outer.top,
+      spread: widths.length ? Math.max(...widths) - Math.min(...widths) : null
+    };
+  });
+  assert(Math.abs(metrics.gap - 8) < 1, 'Expected 8 px between query and results');
+  for (const edge of ['left', 'right', 'top']) {
+    assert(Math.abs(metrics[edge] - 12) < 1, `Expected 12 px of workspace padding at ${edge}`);
+  }
+  assert(metrics.spread === null || metrics.spread < 1, 'Query value areas must have equal widths');
+  const table = view.locator('.plan-result .ant-table').first();
+  assert.equal((await table.locator('.ant-table-thead th').first().boundingBox()).height, 48);
+  const firstRow = table.locator('.ant-table-tbody tr[data-row-key]').first();
+  assert(await firstRow.count(), 'Populate at least one ordinary row to verify default density');
+  assert.equal((await firstRow.boundingBox()).height, 48, 'Expected a 48 px single-line text row');
+  assert.equal(await table.locator('.tc-table-actions .anticon').count(), 0, 'Use text-only row actions');
+}
+
+async function assertEditLayout(page, view) {
+  await view.getByRole('button', { name: '编辑', exact: true }).first().click();
+  const dialog = page.getByRole('dialog', { name: /编辑/ }).last();
+  const form = dialog.locator('.ant-form-horizontal').first();
+  await assertComponent(form, 'ant-form');
+  const pairs = await form.locator('.ant-form-item').evaluateAll(items => items.flatMap(item => {
+    const label = item.querySelector('.ant-form-item-label');
+    const field = item.querySelector('.ant-form-item-control');
+    if (!label?.getClientRects().length || !field?.getClientRects().length) return [];
+    const l = label.getBoundingClientRect(), f = field.getBoundingClientRect();
+    return [l.right <= f.left + 1 && l.top < f.bottom && f.top < l.bottom];
+  }));
+  assert(pairs.length && pairs.every(Boolean), 'Editor labels must be to the left of their controls');
+  await dialog.getByRole('button', { name: '取消', exact: true }).click();
+  await dialog.waitFor({ state: 'hidden' });
+}
+
 async function verify() {
   const manifest = JSON.parse(readFileSync('package.json', 'utf8'));
   for (const dependency of ['react', 'react-dom', 'antd', '@ant-design/icons']) {
@@ -22,6 +80,7 @@ async function verify() {
   const browser = await chromium.launch({ channel: 'chrome', headless: true });
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 1024 } });
+    page.setDefaultTimeout(6500);
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(/^https?:\/\//.test(entry) ? entry : pathToFileURL(resolve(entry)).href);
@@ -38,6 +97,7 @@ async function verify() {
       assert(/^ant-[a-z-]+$/.test(component), `Expected an Ant Design component class, got ${component}`);
       await assertComponent(view.locator('.' + component + ':visible').first(), component);
     }
+    if (options.includes('--standard-list')) await assertStandardList(view);
     const select = view.locator('.ant-select:visible').first();
     if (options.includes('--select') || await select.count()) {
       await assertComponent(select, 'ant-select');
@@ -47,17 +107,27 @@ async function verify() {
       await page.keyboard.press('Escape');
     }
     const detailTrigger = view.locator('[data-tc-detail-trigger]:visible').first();
-    if (options.includes('--detail') || await detailTrigger.count()) {
+    if (options.includes('--detail') || options.includes('--detail-style') || await detailTrigger.count()) {
       await detailTrigger.click();
       const drawer = page.locator('.ant-drawer:visible').last();
       await assertComponent(drawer, 'ant-drawer');
       assert.equal(await drawer.locator('.ant-drawer-footer').count(), 0, 'Read-only detail should have no footer');
       assert.equal(await drawer.locator('.ant-drawer-body').getByRole('button', { name: /^(编辑|保存|提交|关闭)$/ }).count(), 0,
         'Read-only detail should have no business or close button in its body');
-      const close = drawer.locator('.ant-drawer-header .ant-drawer-close');
-      await close.click();
-      await drawer.waitFor({ state: 'hidden' });
+      if (options.includes('--detail-style')) {
+        const metrics = await drawer.locator('.ant-drawer-body').evaluate(body => {
+          const key = body.querySelector('dt, .ant-descriptions-item-label');
+          const value = body.querySelector('dd, .ant-descriptions-item-content');
+          const style = el => el ? getComputedStyle(el) : {};
+          return [style(body).padding, style(key).color, style(key).fontWeight, style(value).color, style(value).fontWeight];
+        });
+        assert.deepEqual(metrics, ['20px', 'rgba(0, 0, 0, 0.6)', '400', 'rgb(0, 0, 0)', '400']);
+      }
+      const title = await drawer.locator('.ant-drawer-title').innerText();
+      await drawer.locator('.ant-drawer-header .ant-drawer-close').click();
+      await page.getByRole('dialog', { name: title, exact: true }).waitFor({ state: 'hidden' });
     }
+    if (options.includes('--edit')) await assertEditLayout(page, view);
     assert.deepEqual(errors, []);
     console.log('PASS: rendered Tongchi framework and React-rendered Ant Design controls in the deliverable');
   } finally {
