@@ -31,21 +31,25 @@ async function assertStandardList(view) {
   const metrics = await query.evaluate(el => {
     const result = el.nextElementSibling;
     const content = el.closest('.frame-content');
-    const fields = [...el.querySelectorAll('.ant-form-item-control-input-content')].flatMap(slot => {
-      const control = slot.querySelector(':scope > :is(.ant-input, .ant-input-affix-wrapper, .ant-select, .ant-picker, .ant-input-number, .ant-input-number-affix-wrapper, .ant-input-number-group-wrapper)');
-      if (!control?.getClientRects().length) return [];
+    const items = [...el.querySelectorAll('.ant-form-item')].filter(item =>
+      item.getClientRects().length && item.querySelector('.ant-form-item-label'));
+    const fields = items.map(item => {
+      const label = item.querySelector('.ant-form-item-label');
+      const slot = item.querySelector('.ant-form-item-control-input-content');
+      const control = slot?.querySelector(':is(.ant-input, .ant-input-affix-wrapper, .ant-select, .ant-picker, .ant-input-number, .ant-input-number-affix-wrapper, .ant-input-number-group-wrapper)');
+      if (!control?.getClientRects().length) return { name: label.textContent.trim() };
       const slotRect = slot.getBoundingClientRect();
       const bounds = control.getBoundingClientRect();
-      return { width: bounds.width, slotWidth: slotRect.width };
+      return { name: label.textContent.trim(), width: bounds.width, slotWidth: slotRect.width,
+        height: bounds.height, inset: bounds.left - slotRect.left, top: bounds.top };
     });
     const widths = fields.map(field => field.slotWidth);
-    const first = el.querySelector('.ant-form-item');
     const area = el.getBoundingClientRect();
     const outer = content.getBoundingClientRect();
     return {
       fields,
       paddingTop: parseFloat(getComputedStyle(el).paddingTop),
-      firstFieldTop: first?.getBoundingClientRect().top - area.top,
+      firstFieldTop: Math.min(...fields.map(field => field.top)) - area.top,
       gap: result.getBoundingClientRect().top - area.bottom,
       left: area.left - outer.left,
       right: outer.right - area.right,
@@ -57,10 +61,14 @@ async function assertStandardList(view) {
   for (const edge of ['left', 'right', 'top']) {
     assert(Math.abs(metrics[edge] - 12) < 1, `Expected 12 px of workspace padding at ${edge}`);
   }
+  assert(metrics.fields.length, 'Populate at least one labelled query field');
+  for (const { name, width, slotWidth, height, inset } of metrics.fields) {
+    assert(width > 32 && Math.abs(width - slotWidth) < 1 && Math.abs(inset) < 1,
+      `Query control "${name}" must fill its value slot`);
+    assert(Math.abs(height - 32) < 1, `Query control "${name}" must be 32 px high`);
+  }
   assert(Math.abs(metrics.paddingTop - 12) < 1 && Math.abs(metrics.firstFieldTop - 12) < 1,
-    'Expected 12 px from the query panel top to the first field');
-  assert(metrics.fields.length && metrics.fields.every(({ width, slotWidth }) => width > 32 && Math.abs(width - slotWidth) < 1),
-    'Query Input, Select, DatePicker and InputNumber must fill their value slots');
+    'Expected 12 px from the query panel top to the first control');
   await assertComponent(query.getByRole('button', { name: '查询', exact: true }), 'ant-btn');
   await assertComponent(query.getByRole('button', { name: '重置', exact: true }), 'ant-btn');
   assert(await query.getByRole('button', { name: '查询', exact: true }).evaluate(button => button.classList.contains('ant-btn-primary')),
