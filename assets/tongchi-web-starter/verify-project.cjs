@@ -37,6 +37,23 @@ async function assertQueryActions(query) {
     'Query and Reset must align at 32 px height with an 8 px gap');
 }
 
+async function assertTableInset(view) {
+  const table = view.locator('.plan-result .ant-table-wrapper').first();
+  await table.waitFor();
+  const edges = await table.evaluate(wrapper => {
+    const bounds = wrapper.closest('.plan-result').getBoundingClientRect();
+    const viewport = wrapper.querySelector('.ant-table-container') ?? wrapper;
+    const header = viewport.querySelector('.ant-table-header') ?? viewport;
+    const body = viewport.querySelector('.ant-table-body') ?? viewport;
+    return [viewport, header, body].map(node => {
+      const rect = node.getBoundingClientRect();
+      return [rect.left - bounds.left, bounds.right - rect.right];
+    });
+  });
+  assert(edges.every(pair => pair.every(distance => Math.abs(distance - 12) < 1)),
+    `Expected table viewport, header and body to be 12 px from both result edges. Measured ${JSON.stringify(edges)}`);
+}
+
 async function assertStandardList(view) {
   const query = view.getByRole('region', { name: '查询区', exact: true });
   const toolbar = view.locator('.plan-result .plan-toolbar');
@@ -155,6 +172,7 @@ async function verify() {
       assert(/^ant-[a-z-]+$/.test(component), `Expected an Ant Design component class, got ${component}`);
       await assertComponent(view.locator('.' + component + ':visible').first(), component);
     }
+    if (options.includes('--standard-list') || options.includes('--table-inset')) await assertTableInset(view);
     if (options.includes('--standard-list')) await assertStandardList(view);
     if (options.includes('--query-actions')) await assertQueryActions(view.getByRole('region', {name:'查询区', exact:true}));
     if(options.includes('--selection')){
