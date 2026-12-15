@@ -1,3 +1,4 @@
+import {version as starterVersion} from './starter-version.json';
 import ListPagination from './list-pagination';
 import {QueryButtons} from './query-form';
 import UnsavedConfirm from './unsaved-confirm';
@@ -25,6 +26,7 @@ const acceptanceComponents={
   'ant-form':Form,'ant-table':Table,'ant-drawer':AntDrawer,'ant-modal':Modal,
   'ant-picker':DatePicker,'ant-pagination':Pagination,'ant-tree':Tree
 };
+window.tcStarterVersion=starterVersion;
 window.tcComponentMounted=(element,component)=>{
   const expected=acceptanceComponents[component];
   if(!expected)return false;

@@ -17,6 +17,12 @@
 
 `skill-check.html` 是桌面和窄屏的固定巡检验收入口。运行预编译样板无需安装依赖。修改样板源码时，在样板目录安装 `package.json` 中声明的依赖，运行 `npm run build` 重新打包。浏览器验收可使用本机 Google Chrome，并在样板目录运行 `npm test`。
 
+## 已有 Demo 迁移
+
+1. 从实际预览入口追溯源码、样式和运行包。以安装包的 `VERSION` 为目标版本，检查页面加载的公共运行包。
+2. 用当前样板补齐适用的公共实现，保留业务逻辑和数据。按目标工程的构建入口重新生成运行包。
+3. 使用当前 Skill 包内的 `verify-project.cjs` 验收最终 URL 或 HTML。传 `--skill-version=<当前 VERSION>`，常规列表传 `--standard-list`。运行版本由样板的 `starter-version.json` 随构建写入公共运行包。迁移公共实现时一并迁移该文件，业务工程自己的版本可独立维护。版本检查读取实际页面加载的运行包，样式和交互仍以浏览器检查为准。
+
 ## 整页交付前检查
 
 在项目目录运行 `npm run verify:project -- <实际交付入口> <关键 Ant Design 组件 CSS 类 ...>`。入口可以是本地 HTML 或已启动的 HTTP 页面。普通列表默认检查 `ant-table ant-btn`；其他业务页面选择其实际控件，例如 `ant-form ant-select`。脚本检查 React 和 Ant Design 依赖、共享框架的运行时组件身份，以及业务控件的 Ant Design 组件身份。验收含下拉和只读详情的页面时追加 `--select --detail`。只读详情的入口使用 `data-tc-detail-trigger`。检查会实际打开下拉和详情，核实共享抽屉及默认按钮布局。复用样板入口中的组件身份检查代码。

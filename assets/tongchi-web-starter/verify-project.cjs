@@ -163,6 +163,11 @@ async function verify() {
     await page.getByRole('button', { name: '菜单导航' }).waitFor({ timeout: 5000 });
     await page.getByRole('navigation', { name: '系统页签' }).waitFor({ timeout: 5000 });
     await assertComponent(page.locator('.eos-frame').first(), 'eos-frame');
+    const loadedVersion=await page.evaluate(()=>window.tcStarterVersion);
+    const requiredVersion=expected('skill-version')||require('./starter-version.json').version;
+    assert.equal(loadedVersion,requiredVersion,
+      `Expected the delivered page to load Tongchi ${requiredVersion}; actual bundle: ${loadedVersion||'unversioned'}`);
+
     const activeView = page.locator('.frame-view:not([hidden])').first();
     const workspaceEdges=await activeView.evaluate(element=>{
       const content=element.closest('.frame-content').getBoundingClientRect();
@@ -192,6 +197,9 @@ async function verify() {
       assert(/^ant-[a-z-]+$/.test(component), `Expected an Ant Design component class, got ${component}`);
       await assertComponent(view.locator('.' + component + ':visible').first(), component);
     }
+    const mountedVersion=await view.locator('.'+requiredComponents[0]+':visible').first().evaluate(
+      element=>element.ownerDocument.defaultView.tcStarterVersion);
+    assert.equal(mountedVersion,requiredVersion,'The actual business view must load the same Tongchi runtime as its shell');
     if (options.includes('--standard-list') || options.includes('--table-inset')) await assertTableInset(view);
     if (options.includes('--standard-list')) await assertStandardList(view);
     if (options.includes('--query-actions')) await assertQueryActions(view.getByRole('region', {name:'查询区', exact:true}));
