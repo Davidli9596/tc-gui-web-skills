@@ -1,6 +1,7 @@
 import React,{useLayoutEffect,useRef,useState} from 'react';
-import {Button,Descriptions,Empty,Form,Input,Modal,Pagination,Popconfirm,Select,Space,Table,Tag} from 'antd';
+import {Button,Descriptions,Empty,Form,Input,Modal,Pagination,Select,Space,Table,Tag} from 'antd';
 import {DownloadOutlined,PlusOutlined,UploadOutlined} from '@ant-design/icons';
+import ConfirmBubble from './confirm-bubble';
 import SelectionCount from './selection-count';
 import QueryForm from './query-form';
 import TableTools from './table-tools';
@@ -62,10 +63,10 @@ export default function Customers({onExport}){
  const columns=preferences?preferences.filter(item=>item.visible).map(({key,pin})=>({...dataColumns.find(c=>c.dataIndex===key),fixed:pin||undefined})):dataColumns;
  const actions={title:'操作',key:'actions',width:112,fixed:'right',className:'tc-table-actions',render:(_,row)=><Space size={8}>
   <Button type="link" size="small" onClick={()=>setEditing(row)}>编辑</Button>
-  <Popconfirm title="是否确认删除？" placement="topRight" open={deleteId===row.id} onOpenChange={open=>setDeleteId(open?row.id:null)} okText="删除" cancelText="取消" okButtonProps={{danger:true}}
+  <ConfirmBubble title="是否确认删除？" placement="topRight" open={deleteId===row.id} onOpenChange={open=>setDeleteId(open?row.id:null)} okText="删除" cancelText="取消" okButtonProps={{danger:true}}
    onConfirm={()=>{setRecords(old=>old.filter(item=>item.id!==row.id));setSelected(old=>old.filter(key=>key!==row.id));setDeleteId(null)}}>
    <Button type="link" size="small" danger>删除</Button>
-  </Popconfirm>
+  </ConfirmBubble>
  </Space>};
  return <main className="inspection-plans">
   <QueryForm form={query} name="crm-query" fields={fields} onQuery={values=>{setFilters(values);setPage(1)}} onReset={reset}/>

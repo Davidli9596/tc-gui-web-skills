@@ -97,3 +97,7 @@ body{margin:0;background:#f7f8fa;color:#1f1f1f;font:14px system-ui,sans-serif}
 .selector-picked-meta{display:block;color:#595959;overflow-wrap:anywhere}
 .selector-permission-label{display:flex;gap:12px;justify-content:space-between}
 .selector-permission-label small{color:#8c8c8c;overflow-wrap:anywhere}
+
+.selector-results > .plan-query{flex:none;padding:0 0 12px;overflow-x:auto}
+.selector-results > .plan-query .tc-query-grid{padding-inline:0}
+.selector-brand-logo{display:block;width:28px;height:28px;object-fit:contain}

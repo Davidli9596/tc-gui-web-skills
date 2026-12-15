@@ -1,6 +1,9 @@
+import QueryForm from './query-form';
+import ConfirmBubble from './confirm-bubble';
+import brandLogos from './selector-brand-logos';
 import UnsavedConfirm from './unsaved-confirm';
 import React,{useState} from 'react';
-import {Button,ConfigProvider,Dropdown,Input,Modal,Pagination,Popconfirm,Select,Segmented,Space,Table,Tag,Tooltip,Tree} from 'antd';
+import {Button,ConfigProvider,Dropdown,Form,Input,Modal,Pagination,Select,Segmented,Space,Table,Tag,Tooltip,Tree} from 'antd';
 import {SearchOutlined,SwapOutlined,FullscreenOutlined,FullscreenExitOutlined,CloseCircleOutlined,ExclamationCircleFilled} from '@ant-design/icons';
 import zhCN from 'antd/locale/zh_CN';
 
@@ -58,7 +61,7 @@ Object.assign(scenarios.brand,{
  filters:[byCodeName('商品品牌'),{key:'supplierCode',label:'供应商代码',select:true}],
  fields:[['sequence','序号'],['logo','品牌LOGO'],['key','品牌编码'],['name','品牌名称'],['supplier','供应商名称']],
 });
-mapRows(scenarios.brand,(_,index)=>({sequence:index+1,logo:'',supplierCode:index%2?'0000600007':'0000600006',
+mapRows(scenarios.brand,(_,index)=>({sequence:index+1,logo:brandLogos[index],supplierCode:index%2?'0000600007':'0000600006',
  supplier:index%2?'0000600007 华东鲜食供应链管理有限公司':'0000600006 内蒙古伊利实业集团股份有限公司'}));
 Object.assign(scenarios.supplier,{
  selectedTitle:'已选供应商',display:row=>row.key+' '+row.name,
@@ -183,7 +186,7 @@ export function Picker({kind,initial,navigate,commit,canSwitch=true}){
  const {title,width,rows,result,categoryTree,single,root,scopes,categoryTitle,scopeLabel,selectedTitle,pickedWidth=220,categoryWidth=260}=scenario;
  const [picked,setPicked]=useState(initial.map(row=>row.key));
  const [query,setQuery]=useState('');
- const [draft,setDraft]=useState({});
+ const [queryForm]=Form.useForm();
  const [submitted,setSubmitted]=useState({});
  const [fullscreen,setFullscreen]=useState(false);
  const [scope,setScope]=useState('全部');
@@ -205,6 +208,9 @@ export function Picker({kind,initial,navigate,commit,canSwitch=true}){
   (result==='tree'?(row.name+row.key).toLowerCase().includes(query.trim().toLowerCase()):
     filters.every(filter=>filterMatch(row,filter,submitted[filter.key]))));
  const scopeNames=[...new Set(rows.flatMap(row=>row[scopeMode]||[]))];
+ const pageSize=50;
+ const paginated=matches.length>pageSize;
+ const tableRows=paginated?matches.slice((page-1)*pageSize,page*pageSize):matches;
  const tableFields=scenario.modeFields?.[scopeMode]||scenario.fields;
  const renderName=row=><>{scenario.treeHierarchy||scenario.showCodeInName?displayRow(scenario,row):row.name}{row.disabled&&<Tag className="selector-status-tag">已停用</Tag>}</>;
  const treeLeaves=matches.map(row=>({key:row.key,title:kind==='permission'?<span className="selector-permission-label">{row.name}<small>{row.key}</small></span>:renderName(row),disabled:row.disabled}));
@@ -247,32 +253,32 @@ export function Picker({kind,initial,navigate,commit,canSwitch=true}){
        [{title:categoryTitle||(scopes?'全部门店':'全部类目'),key:'全部',children:scopeNames.map(name=>({key:name,title:name}))}]}/></aside>}
     <section className="selector-results">
      {result==='tree'?<Input allowClear suffix={<SearchOutlined/>} placeholder={scenario.treePlaceholder||(scenario.treeHierarchy?'请输入编码或名称':'请输入名称或编码')} value={query} onChange={event=>{setQuery(event.target.value);setPage(1)}}/>:
-       <form className="selector-query" onSubmit={event=>{event.preventDefault();setSubmitted(draft);setPage(1)}}>
+       <>
         {categoryTree&&<Button className="selector-category-trigger" aria-controls="selector-categories"
           aria-expanded={categoriesOpen} onClick={()=>setCategoriesOpen(open=>!open)}>分类</Button>}
-        {filters.map(filter=><label key={filter.key}>{filter.label}{filter.select?
-         <Select aria-label={filter.label} allowClear placeholder="请选择" value={draft[filter.key]} mode={filter.multiple?'multiple':undefined} options={(filter.options||[...new Set(rows.map(row=>row[filter.key]).filter(Boolean))]).map(value=>({value}))}
-          onChange={value=>setDraft(current=>({...current,[filter.key]:value}))}/>:
-         <Input aria-label={filter.label||filter.placeholder} allowClear placeholder={filter.placeholder} value={draft[filter.key]||''}
-          onChange={event=>setDraft(current=>({...current,[filter.key]:event.target.value}))}/>}</label>)}
-        <Button type="primary" htmlType="submit">查询</Button><Button onClick={()=>{setDraft({});setSubmitted({});setPage(1)}}>重置</Button>
-       </form>}
+        <QueryForm form={queryForm} name={`selector-${kind}`} fields={filters.map(filter=>({
+          key:filter.key,label:filter.label||undefined,render:()=>filter.select?
+            <Select aria-label={filter.label} allowClear placeholder="请选择" mode={filter.multiple?'multiple':undefined}
+              options={(filter.options||[...new Set(rows.map(row=>row[filter.key]).filter(Boolean))]).map(value=>({value}))}/>:
+            <Input aria-label={filter.label||filter.placeholder} allowClear placeholder={filter.placeholder||'请输入'+filter.label}/>,
+         }))} onQuery={values=>{setSubmitted(values);setPage(1)}} onReset={()=>{setSubmitted({});setPage(1)}}/>
+       </>}
      {result==='tree'?<div className="selector-tree">{matches.length?<Tree blockNode checkable={!single} checkStrictly={scenario.treeHierarchy&&!scenario.cascade} selectable={!!single} defaultExpandAll checkedKeys={picked} selectedKeys={picked}
        onSelect={keys=>{if(single)setPicked(keys)}}
        onCheck={keys=>setPicked(current=>[...current.filter(key=>!matches.some(row=>row.key===key)),...(Array.isArray(keys)?keys:keys.checked).filter(key=>key!=='all'&&(!scenario.leafOnly||rows.some(row=>row.key===key&&row.level===3)))])}
        treeData={scenario.hideRoot?candidateTree:[{key:'all',title:root||(scenario.treeHierarchy?'全部':'全部类目'),disableCheckbox:scenario.treeHierarchy&&!scenario.cascade,selectable:false,children:candidateTree}]}/>:<SelectorEmpty search={!!query.trim()}/>}</div>:
-      <><div className={'selector-table-scroll'+(!matches.length?' is-empty':'')}><Table size="small" rowKey="key" dataSource={matches.slice((page-1)*6,page*6)}
+      <><div className={'selector-table-scroll'+(!matches.length?' is-empty':'')}><Table size="small" rowKey="key" dataSource={tableRows}
        locale={{emptyText:<SelectorEmpty search={Object.values(submitted).some(Boolean)||scope!=='全部'}/>}}
        scroll={tableFields?{x:'max-content'}:undefined}
-       columns={tableFields?tableFields.map(([dataIndex,title])=>({title,dataIndex,render:dataIndex==='name'?(_,row)=>renderName(row):scenario.showPickedStatus&&dataIndex==='status'?value=><Tag>{value}</Tag>:undefined})):[{title:'编码',dataIndex:'key'},{title:'名称',dataIndex:'name',render:(_,row)=>renderName(row)},...(categoryTree?[{title:scopeLabel||(scopes?'当前分组':'类目'),dataIndex:scopeMode}]:[])]}
+       columns={tableFields?tableFields.map(([dataIndex,title])=>({title,dataIndex,render:dataIndex==='name'?(_,row)=>renderName(row):dataIndex==='logo'?(value,row)=><img className="selector-brand-logo" src={value} alt={row.name+'品牌标志'}/>:scenario.showPickedStatus&&dataIndex==='status'?value=><Tag>{value}</Tag>:undefined})):[{title:'编码',dataIndex:'key'},{title:'名称',dataIndex:'name',render:(_,row)=>renderName(row)},...(categoryTree?[{title:scopeLabel||(scopes?'当前分组':'类目'),dataIndex:scopeMode}]:[])]}
        rowSelection={{selectedRowKeys:picked,preserveSelectedRowKeys:true,getCheckboxProps:row=>({disabled:row.disabled}),onChange:setPicked}}
        pagination={false}/></div>
-      {matches.length>0&&<Pagination className="selector-pagination" current={page} pageSize={6} total={matches.length} onChange={setPage} showSizeChanger={false}/>}</>}
+      {paginated&&<Pagination className="selector-pagination" current={page} pageSize={pageSize} total={matches.length} onChange={setPage} showSizeChanger={false}/>}</>}
     </section>
-    <aside className="selector-picked" aria-label="已选"><header><strong>{selectedTitle||'已选'}（{chosen.length}）</strong><Popconfirm title="确定要清空吗？" placement="top" okText="确认" cancelText="取消"
+    <aside className="selector-picked" aria-label="已选"><header><strong>{selectedTitle||'已选'}（{chosen.length}）</strong><ConfirmBubble title="确定要清空吗？" placement="top" okText="确认" cancelText="取消"
       icon={<ExclamationCircleFilled style={{color:'#f28830'}}/>} disabled={!chosen.length} onConfirm={()=>setPicked([])}>
       <Button type="link" disabled={!chosen.length}>清空</Button>
-     </Popconfirm></header>
+     </ConfirmBubble></header>
      <div className="selector-picked-body">
       {chosen.some(row=>invalidKeys.includes(row.key))&&<p role="status">请移除失效项后再次确认。</p>}
       {chosen.length?chosen.map(row=><div className="selector-chip" key={row.key}><span>{displayRow(scenario,row)}{scenario.secondary?.(row)&&<small className="selector-picked-meta">{scenario.secondary(row)}</small>}{scenario.showPickedStatus&&<Tag>{row.status}</Tag>}{invalidKeys.includes(row.key)&&<Tag color="error">已失效，请移除</Tag>}</span><Button type="text" aria-label={'移除 '+row.name} icon={<CloseCircleOutlined/>} onClick={()=>setPicked(picked.filter(key=>key!==row.key))}/></div>):

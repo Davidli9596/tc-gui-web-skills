@@ -20,6 +20,36 @@ const {resolve}=require('node:path');
   ]){
    await page.getByRole('button',{name:'打开选择'+name,exact:true}).click();
    assert.deepEqual((await modal.getByRole('columnheader').allTextContents()).filter(Boolean),fields,name);
+   if(name==='检查项'){
+    assert.equal(await modal.locator('.ant-table-tbody tr[data-row-key]').count(),7);
+    assert.equal(await modal.locator('.selector-pagination').count(),0);
+   }
+   if(name==='品牌'){
+    const logos=modal.locator('.selector-brand-logo');
+    assert.equal(await logos.count(),7);
+    assert(await logos.evaluateAll(async images=>{
+     await Promise.all(images.map(image=>image.decode()));
+     return images.every(image=>image.naturalWidth>0);
+    }));
+    await modal.locator('.ant-table-tbody tr[data-row-key] .ant-checkbox-wrapper').first().click();
+    await modal.getByRole('button',{name:'清空',exact:true}).click();
+    const bubble=page.locator('.ant-popconfirm:visible');
+    await bubble.waitFor();
+    assert.equal((await bubble.boundingBox()).width,200);
+    await bubble.getByRole('button',{name:'确认',exact:true}).click();
+   }
+   if(name==='商品'){
+    for(const width of [1440,1050,800]){
+     await page.setViewportSize({width,height:1000});
+     const sizes=await modal.locator('.tc-query-grid .ant-form-item-control-input-content').evaluateAll(slots=>slots.map(slot=>{
+      const control=slot.firstElementChild;
+      return [slot.getBoundingClientRect().width,control.getBoundingClientRect().width];
+     }));
+     assert.equal(sizes.length,5);
+     assert(sizes.every(([slot,control])=>slot>32&&Math.abs(slot-control)<1&&Math.abs(slot-sizes[0][0])<1),JSON.stringify(sizes));
+    }
+    await page.setViewportSize({width:1440,height:1000});
+   }
    if(name==='覆盖门店'){
     await modal.getByText('按门店标签',{exact:true}).click();
     assert.deepEqual((await modal.getByRole('columnheader').allTextContents()).filter(Boolean),['门店名称','所属区域','经营状态']);
