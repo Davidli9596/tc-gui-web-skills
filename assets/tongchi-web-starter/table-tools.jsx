@@ -59,6 +59,13 @@ function ColumnPanel({columns,onApply,readPreferences}){
       <Tooltip title="列设置"><Button className="table-tool" type="text" aria-label="列设置" aria-expanded={open} icon={<SettingOutlined/>}/></Tooltip>
   </Popover>;
 }
+export function ListToolbar({actions, ...tools}){
+  return <div className="plan-toolbar tc-list-toolbar" role="toolbar" aria-label="表格工具栏">
+    <div className="tc-list-actions">{actions}</div>
+    <TableTools {...tools}/>
+  </div>;
+}
+
 export default function TableTools({targetRef,searchOnly=false,initialKeyword='',onSearch=value=>window.searchShipments(value),
   columns=shipmentColumns,readColumnPreferences,onColumns=value=>window.applyShipmentColumns(value)}={}){
   const [keyword,setKeyword]=useState(initialKeyword);

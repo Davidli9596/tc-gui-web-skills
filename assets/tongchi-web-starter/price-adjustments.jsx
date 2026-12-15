@@ -7,7 +7,7 @@ import {CheckCircleFilled,CloseCircleFilled,DownOutlined,ExclamationCircleFilled
 import DateField from './date-field';
 import zhCN from 'antd/locale/zh_CN';
 import {QueryButtons} from './query-form';
-import TableTools from './table-tools';
+import TableTools,{ListToolbar} from './table-tools';
 import SystemTabs from './system-tabs';
 
 const statusAssets={
@@ -279,8 +279,8 @@ function Adjustments(){
       <div className="workflow-tab-panel" hidden={active!=='list'} key={tabs[0].version||0}>
         <WorkflowQuery initialFilters={filters} onSubmit={values=>{setFilters({...values,id:values.id?.trim()});setPage(1)}} onReset={reset}/>
         <section className="plan-result workflow-table-region" aria-label="调价申请结果" ref={tableRegion}>
-          <div className="plan-toolbar workflow-toolbar"><TableTools targetRef={tableRegion} initialKeyword={keyword} columns={workflowSettings}
-            onColumns={setPreferences} onSearch={value=>{setKeyword(value.trim());setPage(1)}}/></div>
+          <ListToolbar targetRef={tableRegion} initialKeyword={keyword} columns={workflowSettings}
+            onColumns={setPreferences} onSearch={value=>{setKeyword(value.trim());setPage(1)}}/>
           <div className="plan-table workflow-table"><Table rowKey="id" columns={columns} dataSource={matching.slice((pageIndex-1)*pageSize,pageIndex*pageSize)} pagination={false}
             scroll={hasFixed(columns)?{x:870}:undefined}
             locale={{emptyText:<div className="plan-empty"><img alt="" src={hasSearch?'no-results.svg':'empty-list.svg'}/><div>{hasSearch?'无搜索结果':'暂无数据'}</div></div>}}/></div>

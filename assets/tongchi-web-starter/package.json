@@ -1,6 +1,6 @@
 {
   "name": "tc-gui-web-starter",
-  "version": "0.5.4-alpha.24",
+  "version": "0.5.4-alpha.25",
   "private": true,
   "scripts": {
     "build": "esbuild components.jsx --bundle --minify --format=iife --legal-comments=eof --loader:.csv=dataurl --loader:.svg=dataurl --outfile=ant-components.js",

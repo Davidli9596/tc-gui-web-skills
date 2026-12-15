@@ -6,12 +6,12 @@ import {Button,ConfigProvider,DatePicker,Dropdown,Empty,Form,Input,Menu,Modal,Po
 import Drawer from './shared-drawer';
 import ContentTree from './content-tree';
 import DownloadCenter,{useExportDownloads} from './download-center';
-import {AppstoreFilled,BellFilled,CalendarOutlined,CarryOutFilled,CloseOutlined,DatabaseOutlined,DownloadOutlined,DownOutlined,ExclamationCircleFilled,FileTextOutlined,FolderOutlined,LogoutOutlined,ReloadOutlined,RightOutlined,MenuFoldOutlined,MenuUnfoldOutlined,MoreOutlined,SearchOutlined,StarFilled,StarOutlined,SkinOutlined,UnorderedListOutlined,UserOutlined} from '@ant-design/icons';
+import {AppstoreFilled,BellFilled,CalendarOutlined,CarryOutFilled,CloseOutlined,DatabaseOutlined,DollarOutlined,DownloadOutlined,DownOutlined,ExclamationCircleFilled,FileTextOutlined,FolderOutlined,InboxOutlined,LogoutOutlined,NotificationOutlined,ReloadOutlined,RightOutlined,MenuFoldOutlined,MenuUnfoldOutlined,MoreOutlined,SearchOutlined,StarFilled,StarOutlined,SkinOutlined,TruckOutlined,UnorderedListOutlined,UserOutlined} from '@ant-design/icons';
 import InspectionPlans from './inspection-plans';
 import DateField from './date-field';
 import zhCN from 'antd/locale/zh_CN';
 import SystemTabs from './system-tabs';
-import TableTools from './table-tools';
+import {ListToolbar} from './table-tools';
 import {QueryButtons} from './query-form';
 
 const messageCategories=['全部','未读','系统通知','安全告警','业务消息'];
@@ -71,16 +71,16 @@ const demoSystems={
  eos:{name:'EOS 同驰云枢',short:'EOS',groups:[
   {key:'workbench',label:'工作台',icon:<DatabaseOutlined/>},
   {key:'task',label:'任务中心',icon:<UnorderedListOutlined/>,children:[{key:'task-list',label:'任务列表'},{key:'supervision',label:'任务监管'}]},
-  {key:'message',label:'消息中心',icon:<MenuFoldOutlined/>,children:[{key:'message-list',label:'消息列表'},{key:'message-template',label:'消息模板'},{key:'message-publish',label:'消息发布'},{key:'message-manage',label:'消息管理'}]},
+  {key:'message',label:'消息中心',icon:<NotificationOutlined/>,children:[{key:'message-list',label:'消息列表'},{key:'message-template',label:'消息模板'},{key:'message-publish',label:'消息发布'},{key:'message-manage',label:'消息管理'}]},
   {key:'profile',label:'个人中心',icon:<UserOutlined/>}
  ]},
  pim:{name:'PIM 商品中台',short:'PIM',groups:[
-  {key:'products',label:'成品库',icon:<AppstoreFilled/>,children:[{key:'catalogue',label:'成品库列表'},{key:'change',label:'商品信息变更轨迹查询'}]},
-  {key:'pricing',label:'价格管理',icon:<UnorderedListOutlined/>,children:[{key:'price',label:'供价方案'},{key:'adjust',label:'调价申请单'},{key:'reference-price',label:'第三方参考价设置单'}]}
+  {key:'products',label:'成品库',icon:<InboxOutlined/>,children:[{key:'catalogue',label:'成品库列表'},{key:'change',label:'商品信息变更轨迹查询'}]},
+  {key:'pricing',label:'价格管理',icon:<DollarOutlined/>,children:[{key:'price',label:'供价方案'},{key:'adjust',label:'调价申请单'},{key:'reference-price',label:'第三方参考价设置单'}]}
  ]},
  tms:{name:'TMS 运输管理',short:'TMS',groups:[
   {key:'base',label:'基础信息',icon:<FolderOutlined/>,children:[{key:'routing',label:'线路管理',children:[{key:'routes',label:'线路信息维护'},{key:'sites',label:'线路网点维护'}]}]},
-  {key:'delivery',label:'配送管理',icon:<UnorderedListOutlined/>,children:[{key:'shipments',label:'运单列表'},{key:'orders',label:'承运订单'},{key:'dispatch',label:'运输调度'},...(inspectionEntry?[{key:'inspection',label:'门店巡检方案'}]:[])]}
+  {key:'delivery',label:'配送管理',icon:<TruckOutlined/>,children:[{key:'shipments',label:'运单列表'},{key:'orders',label:'承运订单'},{key:'dispatch',label:'运输调度'},...(inspectionEntry?[{key:'inspection',label:'门店巡检方案'}]:[])]}
  ]}
 };
 const systems=app?{[app.system]:app}:demoSystems;
@@ -608,7 +608,7 @@ function TaskList({landing}){
    </Form>
   </section>
   <section ref={region} className="frame-task-results workflow-table-region">
-   <div className="plan-toolbar workflow-toolbar"><TableTools targetRef={region} columns={taskFields} onColumns={changeColumns} onSearch={value=>{setKeyword(value.trim());setPage(1)}}/></div>
+   <ListToolbar targetRef={region} columns={taskFields} onColumns={changeColumns} onSearch={value=>{setKeyword(value.trim());setPage(1)}}/>
    <Table className="frame-task-table" rowKey="id" columns={visibleColumns} dataSource={rows.slice((page-1)*size,page*size)} pagination={false} scroll={columns.some(c=>c.fixed)?{x:1200}:undefined}
      locale={{emptyText:<div className="plan-empty"><img alt="" src={searched?'no-results.svg':'empty-list.svg'}/><span>{searched?'无搜索结果':'暂无数据'}</span></div>}}/>
    <ListPagination className="frame-task-preview" current={page} pageSize={size} total={rows.length} showSizeChanger showQuickJumper pageSizeOptions={[20,50,100]} showTotal={total=>'共计 '+total+' 条数据'} onChange={(next,nextSize)=>{setSize(nextSize);setPage(nextSize===size?next:1)}}/>

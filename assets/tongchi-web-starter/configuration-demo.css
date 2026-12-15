@@ -138,3 +138,7 @@ button.workflow-group-chip{cursor:pointer}
 .tc-selection-count .anticon { color: #1677ff; }
 
 .plan-result > :is(.plan-table,.inspection-table,.tc-table-region){margin-inline:12px;min-width:0}
+
+.tc-list-toolbar{align-items:center;flex-wrap:wrap}
+.tc-list-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0}
+.tc-list-toolbar>.table-tools{margin-inline-start:auto}

@@ -1,4 +1,4 @@
-.inspection-plans{display:flex;flex-direction:column;gap:8px;height:100%;min-height:0;padding-top:12px}
+.inspection-plans{display:flex;flex-direction:column;gap:8px;height:100%;min-height:0}
 .inspection-table{position:relative;flex:1;min-height:0}
 .inspection-table.is-empty .ant-table-placeholder{display:none}
 .inspection-empty{position:absolute;inset:48px 0 0;display:grid;place-items:center}

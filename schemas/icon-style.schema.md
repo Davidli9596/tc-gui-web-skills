@@ -14,3 +14,8 @@
 4. **验收与入库。** 在目标显示尺寸下，与同处一组的官方图标并排核对可辨识性、视觉重量和对齐。确认后按业务语义命名，记录使用场景及参照图标，并纳入共享图标库供各模块复用。
 
 [Ant Design 官方图标目录与用法](https://ant.design/components/icon/)
+
+
+## 框架侧栏一级入口
+
+同层入口各自绑定业务语义有区分的 Outlined 图标。以运输履约为例，需求接入可用 `ImportOutlined`，组单与调度可用 `ApartmentOutlined`，运输履约可用 `TruckOutlined`。缺少匹配时，按本页规则选择已安装的 Outlined 图标作为造型参照，再调用 `tc-design-icon-dwt` 生成业务 SVG。成品使用相同的可见尺寸、线条重量与留白，以 `currentColor` 跟随导航普通、选中及禁用状态。接入后检查实际菜单中各图标可见并且互相可辨。

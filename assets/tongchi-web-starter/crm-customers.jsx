@@ -5,7 +5,7 @@ import {DownloadOutlined,PlusOutlined,UploadOutlined} from '@ant-design/icons';
 import ConfirmBubble from './confirm-bubble';
 import SelectionCount from './selection-count';
 import QueryForm from './query-form';
-import TableTools from './table-tools';
+import {ListToolbar} from './table-tools';
 import {ReadOnlyDetailDrawer} from './shared-drawer';
 import ShipmentImport from './shipment-import';
 
@@ -72,15 +72,12 @@ export default function Customers({onExport}){
  return <main className="inspection-plans">
   <QueryForm form={query} name="crm-query" fields={fields} onQuery={values=>{setFilters(values);setPage(1)}} onReset={reset}/>
   <section ref={result} className="plan-result inspection-result" aria-label="客户列表结果">
-   <div className="plan-toolbar">
-    <Space size={8}>
+   <ListToolbar actions={<>
      <Button type="primary" icon={<PlusOutlined aria-hidden="true"/>} onClick={()=>setEditing({})}>新增</Button>
      <Button icon={<DownloadOutlined aria-hidden="true"/>} onClick={()=>setImporting(true)}>导入</Button>
      <Button icon={<UploadOutlined aria-hidden="true"/>} onClick={()=>onExport(results,{name:'客户列表.csv',columns:[['id','客户编号'],...fields.map(({key,label})=>[key,label])]})}>导出</Button>
      <SelectionCount count={selected.length}/>
-    </Space>
-    <TableTools targetRef={result} columns={dataColumns.map(c=>[c.dataIndex,c.title])} onColumns={setPreferences} onSearch={value=>{setKeyword(value.trim().toLowerCase());setPage(1)}}/>
-   </div>
+   </>} targetRef={result} columns={dataColumns.map(c=>[c.dataIndex,c.title])} onColumns={setPreferences} onSearch={value=>{setKeyword(value.trim().toLowerCase());setPage(1)}}/>
    <div ref={table} className={'inspection-table'+(!rows.length?' is-empty':'')}>
     <Table rowKey="id" size="small" dataSource={rows} columns={[...columns,...(columns.every(column=>column.fixed)?[{key:'spacer',title:''}]:[]),actions]} pagination={false} rowSelection={{selectedRowKeys:selected,onChange:setSelected,preserveSelectedRowKeys:true}}
      rowClassName={row=>row.id===deleteId?'tc-row-delete-pending':''} scroll={{x:730,y:height}} locale={{emptyText:<span/>}}/>

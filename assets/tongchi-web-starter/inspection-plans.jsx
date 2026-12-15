@@ -7,7 +7,7 @@ import UnsavedConfirm from './unsaved-confirm';
 import DateField from './date-field';
 import {Picker} from './selector-demo';
 import QueryForm from './query-form';
-import TableTools from './table-tools';
+import {ListToolbar} from './table-tools';
 
 const statuses=['已启用','已停用'];
 const options=statuses.map(value=>({value}));
@@ -86,10 +86,9 @@ export default function InspectionPlans(){
     <QueryForm form={queryForm} name="inspection-query" fields={[{key:'name',label:'方案名称'},{key:'status',label:'方案状态',options:statuses}]}
       onQuery={values=>{setFilters({...values,name:values.name?.trim()});setPage(1)}} onReset={resetQuery}/>
     <section className="plan-result inspection-result" aria-label="巡检方案结果" ref={result}>
-      <div className="plan-toolbar"><Button type="primary" icon={<PlusOutlined aria-hidden="true"/>} onClick={event=>open('new',null,event.currentTarget)}>新增</Button>
-        <TableTools targetRef={result} columns={businessColumns.map(column=>[columnKey(column),column.title])}
+      <ListToolbar actions={<Button type="primary" icon={<PlusOutlined aria-hidden="true"/>} onClick={event=>open('new',null,event.currentTarget)}>新增</Button>}
+        targetRef={result} columns={businessColumns.map(column=>[columnKey(column),column.title])}
           onSearch={value=>{setKeyword(value.trim().toLowerCase());setPage(1)}} onColumns={setColumnPreferences}/>
-      </div>
       <div className={'inspection-table'+(!rows.length?' is-empty':'')} ref={tableFrame} tabIndex={-1}>
         <Table rowKey="id" columns={columns} dataSource={rows} pagination={false} scroll={{x:730,y:height}} locale={{emptyText:<span/>}}/>
         {!rows.length&&<div className="inspection-empty"><Empty image="no-results.svg" description="无搜索结果"><Button type="link" onClick={resetQuery}>清空筛选</Button></Empty></div>}

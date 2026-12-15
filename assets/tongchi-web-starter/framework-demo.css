@@ -33,7 +33,7 @@
 .frame-menu-groups .ant-btn.active{background:#fff;color:#3370ff}
 @media(max-width:1199px){.frame-extension{display:none}}
 @media(max-width:1023px){.frame-search-expanded{display:none}.frame-search-icon{display:block}}
-@media(max-width:767px){.frame-top{padding-inline:8px;gap:4px}.frame-brand-name,.frame-top .frame-favorites.ant-btn,.frame-top .frame-task.ant-btn{display:none}.frame-top .frame-more.ant-btn{display:inline-flex}.frame-system-button{max-width:145px}.frame-top .ant-btn{padding-inline:5px}.frame-content{padding-inline:8px}.frame-route-tree{max-width:45vw}}
+@media(max-width:767px){.frame-top{padding-inline:8px;gap:4px}.frame-brand-name,.frame-top .frame-favorites.ant-btn,.frame-top .frame-task.ant-btn{display:none}.frame-top .frame-more.ant-btn{display:inline-flex}.frame-system-button{max-width:145px}.frame-top .ant-btn{padding-inline:5px}.frame-route-tree{max-width:45vw}}
 
 .frame-route-host{height:100%;min-height:0}
 
@@ -64,7 +64,6 @@
 .eos-frame .system-tab .system-tab-close{color:#8c8c8c;width:28px;min-width:28px;margin-right:0;font-size:12px}
 .eos-frame .system-tabs-arrow.ant-btn{width:32px;height:32px;background:#ededed}
 .eos-frame .system-tab.dragging{opacity:.9}
-.eos-frame .frame-content{padding:0 12px 12px}
 .frame-view,.frame-task-content{height:100%;min-height:0}
 .frame-content-expanded{position:fixed;inset:0;z-index:900;background:#f7f8fa}
 .frame-content:fullscreen{background:#f7f8fa}
@@ -99,13 +98,12 @@
 .frame-task-filters{padding:0 16px 12px;container:plan-query / inline-size}
 .frame-task-filters .ant-tabs-nav{margin-bottom:12px}
 .frame-task-results{flex:1;display:flex;flex-direction:column;overflow:hidden;min-height:0}
-.frame-task-results .workflow-toolbar{padding:16px 16px 8px}
-.frame-task-table{flex:1;min-height:0;overflow:auto;margin-inline:16px}
+.frame-task-table{flex:1;min-height:0;overflow:auto;margin-inline:12px}
 .frame-task-table table{min-width:840px}
 .frame-task-table .plan-empty img{width:220px}
 .frame-task-table .plan-empty{min-height:240px;padding-top:clamp(20px,10vh,90px)}
 .frame-task-preview{display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:8px 16px}
-@media(max-width:767px){.eos-frame .frame-top{padding-inline:4px;gap:4px}.frame-brand-button strong,.frame-current-system,.frame-user-name,.frame-top .frame-workbench-tool.ant-btn,.frame-top .frame-download.ant-btn{display:none}.frame-brand-button img{width:32px;height:32px}.eos-frame .frame-content{padding-inline:8px}.eos-menu-main{padding-inline:10px}.eos-menu-index{display:none}}
+@media(max-width:767px){.eos-frame .frame-top{padding-inline:4px;gap:4px}.frame-brand-button strong,.frame-current-system,.frame-user-name,.frame-top .frame-workbench-tool.ant-btn,.frame-top .frame-download.ant-btn{display:none}.frame-brand-button img{width:32px;height:32px}.eos-menu-main{padding-inline:10px}.eos-menu-index{display:none}}
 
 .eos-menu-recent header{display:flex;align-items:center;justify-content:space-between}.eos-menu-recent header .ant-btn{color:#8c8c8c;background:transparent}.eos-menu-recent-item{background:#f2f2f2;border-radius:4px;display:flex;align-items:center}.eos-menu-recent-item>.ant-btn:first-child{padding-inline:8px 4px}.eos-menu-recent-item>.ant-btn:last-child{width:24px;color:#8c8c8c;padding:0}
 

@@ -56,6 +56,16 @@ async function checkQuery(form) {
   await changeCapacity(219);
   await pager.waitFor();
   assert.equal(await view.locator('.ant-table-tbody tr[data-row-key]').count(),219);
+  for(const width of [1440,800,600]){
+   await page.setViewportSize({width,height:1000});
+   const edges=await page.locator('.frame-view:not([hidden])').evaluate(element=>{
+    const outer=element.parentElement.getBoundingClientRect();
+    const inner=element.getBoundingClientRect();
+    return [inner.top-outer.top,inner.left-outer.left,outer.right-inner.right,outer.bottom-inner.bottom];
+   });
+   assert.deepEqual(edges,[12,12,12,12],`Workspace edges at viewport width ${width}`);
+  }
+  await page.setViewportSize({width:1440,height:1000});
   await view.getByRole('button',{name:'导入',exact:true}).click();
   await checkQuery(page.locator('.shipment-import-filters .tc-query-grid'));
   assert.equal(await page.locator('.shipment-import-pages:visible').count(),0);

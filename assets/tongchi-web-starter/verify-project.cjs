@@ -57,7 +57,16 @@ async function assertTableInset(view) {
 async function assertStandardList(view) {
   const query = view.getByRole('region', { name: '查询区', exact: true });
   const toolbar = view.locator('.plan-result .plan-toolbar');
-  assert.equal(await query.getByRole('heading').count(), 0, 'Query area should not contain a title');
+  assert.equal(await view.getByRole('heading').count(), 0, 'A list must start with business content and omit page or toolbar titles');
+  assert.equal(await toolbar.getByRole('heading').count(), 0, 'Toolbar must contain actions and table tools');
+  const groups = await toolbar.evaluate(element => {
+    const bounds = element.getBoundingClientRect();
+    const left = element.querySelector('.tc-list-actions');
+    const right = element.querySelector('.table-tools');
+    if (!left || !right) return null;
+    return [left.getBoundingClientRect().left - bounds.left, bounds.right - right.getBoundingClientRect().right];
+  });
+  assert(groups?.every(edge => Math.abs(edge - 12) < 1), 'Toolbar action and table-tool groups must align to their 12 px edges');
   assert.equal(await query.getByRole('button', { name: /新增|导入|导出/ }).count(), 0, 'Move business actions to the result toolbar');
   assert.equal(await query.locator('.ant-btn .anticon').count(), 0, 'Query actions should use text labels');
   for (const name of ['搜索当前结果', '全屏', '行密度', '列设置']) {
@@ -155,6 +164,17 @@ async function verify() {
     await page.getByRole('navigation', { name: '系统页签' }).waitFor({ timeout: 5000 });
     await assertComponent(page.locator('.eos-frame').first(), 'eos-frame');
     const activeView = page.locator('.frame-view:not([hidden])').first();
+    const workspaceEdges=await activeView.evaluate(element=>{
+      const content=element.closest('.frame-content').getBoundingClientRect();
+      const view=element.getBoundingClientRect();
+      return [view.top-content.top, view.left-content.left, content.right-view.right, content.bottom-view.bottom];
+    });
+    assert(workspaceEdges.every(edge=>Math.abs(edge-12)<1), `Expected 12 px on all workspace edges, measured ${workspaceEdges}`);
+    const menuIcons=await page.locator('.frame-global-menu .ant-menu-root > li').evaluateAll(items=>items.map(item=>{
+      const icon=item.querySelector(':scope > .ant-menu-submenu-title svg, :scope > .ant-menu-item-icon svg');
+      return icon?.innerHTML || '';
+    }));
+    assert(menuIcons.every(Boolean) && new Set(menuIcons).size===menuIcons.length, 'Top-level sidebar menus require distinct semantic icons');
     const logo=page.locator('.frame-brand-button img');
     await logo.waitFor();
     assert(await logo.evaluate(async image => {

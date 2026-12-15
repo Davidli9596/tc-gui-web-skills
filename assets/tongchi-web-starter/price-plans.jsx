@@ -1,3 +1,4 @@
+import {ListToolbar} from './table-tools';
 import ListPagination from './list-pagination';
 import {QueryButtons} from './query-form';
 import UnsavedConfirm from './unsaved-confirm';
@@ -6,7 +7,7 @@ import {Button,ConfigProvider,Dropdown,Form,Input,Modal,Select,Steps,Table,Tag,m
 import Drawer from './shared-drawer';
 import DateField from './date-field';
 import zhCN from 'antd/locale/zh_CN';
-import {PlusOutlined,SearchOutlined,ExclamationCircleFilled,UpOutlined,DownOutlined} from '@ant-design/icons';
+import {PlusOutlined,ExclamationCircleFilled,UpOutlined,DownOutlined} from '@ant-design/icons';
 
 const regions=['华东','华南','华北'];
 const channels=['直营网点','经销商','电商'];
@@ -25,7 +26,8 @@ export default function PricePlans(){
 function Plans(){
   const [records,setRecords]=useState(initial);
   const [filters,setFilters]=useState({});
-  const [draftSearch,setDraftSearch]=useState('');
+  const result=useRef(null);
+  const [columnPreferences,setColumnPreferences]=useState(null);
   const [keyword,setKeyword]=useState('');
   const [page,setPage]=useState(1);
   const [editor,setEditor]=useState(null);
@@ -56,6 +58,11 @@ function Plans(){
     {title:'状态',dataIndex:'status',render:status=><Tag color={status==='已启用'?'green':'default'}>{status}</Tag>},
     {title:'操作',key:'actions',align:'left',className:'tc-table-actions',width:160,render:(_,r)=><div className="plan-row-actions"><Button type="link" onClick={()=>setEditor(r)}>编辑</Button><Button type="link" danger={r.status==='已启用'} onClick={()=>setConfirm(r)}>{r.status==='已启用'?'停用':'启用'}</Button></div>}
   ];
+  const visibleColumns=columnPreferences
+    ? [...['left',null,'right'].flatMap(side=>columnPreferences.filter(column=>column.visible&&(column.pin||null)===side).map(column=>({
+      ...cols.find(item=>(item.dataIndex||item.key)===column.key),fixed:side||undefined,width:140
+    }))),cols.at(-1)]
+    : cols;
   return <><header className="plan-header"><b className="plan-brand">同驰</b><strong>PIM 商品中心</strong></header>
     <aside className="plan-sidebar"><div>价格管理</div><div className="plan-current">供价方案</div></aside>
     <main className="plan-work">{holder}
@@ -67,19 +74,15 @@ function Plans(){
           <Form.Item label="方案状态" name="status"><Select allowClear options={options(statuses)} placeholder="请选择"/></Form.Item>
           <Form.Item label="适用区域" name="region"><Select allowClear options={options(regions)} placeholder="请选择"/></Form.Item>
           <Form.Item label="销售渠道" name="channel"><Select allowClear options={options(channels)} placeholder="请选择"/></Form.Item>
-          <QueryButtons onReset={()=>{queryForm.resetFields();setFilters({});setDraftSearch('');setKeyword('');setPage(1)}}/>
+          <QueryButtons onReset={()=>{queryForm.resetFields();setFilters({});document.dispatchEvent(new Event('reset-toolbar-search'));setKeyword('');setPage(1)}}/>
         </Form>
       </section>
-      <section className="plan-result" aria-label="供价方案结果">
-        <div className="plan-toolbar">
-          <Dropdown trigger={['click']} menu={{items:kindOptions,onClick:({key})=>openNew(key)}}><Button type="primary" icon={<PlusOutlined aria-hidden="true"/>}>新增</Button></Dropdown>
-          <form onSubmit={e=>{e.preventDefault();setKeyword(draftSearch.trim());setPage(1)}}>
-            <Input placeholder="请输入" aria-label="搜索当前结果" value={draftSearch} allowClear
-              onChange={e=>{setDraftSearch(e.target.value);if(e.type==='click'){setKeyword('');setPage(1)}}}
-              suffix={<Button type="text" htmlType="submit" aria-label="执行搜索" icon={<SearchOutlined/>}/>}/>
-          </form>
-        </div>
-        <div className="plan-table"><Table rowKey="id" columns={cols} dataSource={matches.slice((activePage-1)*pageSize,activePage*pageSize)} pagination={false}
+      <section ref={result} className="plan-result workflow-table-region" aria-label="供价方案结果">
+        <ListToolbar actions={<Dropdown trigger={['click']} menu={{items:kindOptions,onClick:({key})=>openNew(key)}}>
+          <Button type="primary" icon={<PlusOutlined aria-hidden="true"/>}>新增</Button>
+        </Dropdown>} targetRef={result} columns={cols.slice(0,-1).map(column=>[column.dataIndex||column.key,column.title])}
+          onColumns={setColumnPreferences} onSearch={value=>{setKeyword(value.trim());setPage(1)}}/>
+        <div className="plan-table"><Table rowKey="id" columns={visibleColumns} scroll={visibleColumns.some(column=>column.fixed)?{x:610}:undefined} dataSource={matches.slice((activePage-1)*pageSize,activePage*pageSize)} pagination={false}
           locale={{emptyText:<div className="plan-empty"><img alt="" src={keyword||Object.values(filters).some(Boolean)?'no-results.svg':'empty-list.svg'}/><div>{keyword||Object.values(filters).some(Boolean)?'无搜索结果':'暂无数据'}</div></div>}}/></div>
         {matches.length>0&&<ListPagination className="plan-pagination" current={activePage} showSizeChanger={false} pageSize={pageSize} total={matches.length} showTotal={total=>`共 ${total} 条`} onChange={setPage}/>}
       </section>
