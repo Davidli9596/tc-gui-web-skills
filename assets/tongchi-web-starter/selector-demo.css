@@ -92,3 +92,8 @@ body{margin:0;background:#f7f8fa;color:#1f1f1f;font:14px system-ui,sans-serif}
 }
 
 @media(max-width:559px){.selector-modal.ant-modal:not(.selector-fullscreen){max-width:calc(100vw - 16px)}}
+
+.selector-query label .ant-select{width:100%;min-width:0}
+.selector-picked-meta{display:block;color:#595959;overflow-wrap:anywhere}
+.selector-permission-label{display:flex;gap:12px;justify-content:space-between}
+.selector-permission-label small{color:#8c8c8c;overflow-wrap:anywhere}

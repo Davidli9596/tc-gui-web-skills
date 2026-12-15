@@ -230,3 +230,5 @@ The primary theme configuration entry is `ConfigProvider`'s `theme` prop:
 For custom theme generation, keep the system's interaction structure, density, state feedback, and component semantics first. Then change the smallest necessary seed set: usually `colorPrimary`, status colors, `borderRadius`, `fontFamily`, `fontSize`, and neutral surface bases. Brand pages may look distinct, but forms, tables, navigation, overlays, focus states, and validation feedback should still feel like this system. Avoid generating custom CSS rules that bypass tokens, algorithms, `theme.components`, CSS variables, or extracted static styles; if a theme cannot be expressed through those official layers, treat that as a design-system extension rather than a one-off page style.
 
 基础组件与基础图标遵循 Ant Design。日期、日期范围分别使用 DatePicker、RangePicker，业务扩展沿用原组件 API、交互与状态。
+
+公共选择器的查询字段、结果列、已选摘要与原稿对应见[公共选择器字段对应](selector-field-mapping.md)。
