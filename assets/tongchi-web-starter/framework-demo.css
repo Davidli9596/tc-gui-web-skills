@@ -98,8 +98,6 @@
 .frame-task-filters,.frame-task-results{background:#fff;border-radius:4px}
 .frame-task-filters{padding:0 16px 12px;container:plan-query / inline-size}
 .frame-task-filters .ant-tabs-nav{margin-bottom:12px}
-.frame-task-filters .ant-form-item-label{flex-basis:84px}
-.frame-task-filters .plan-filter-form>.ant-form-item{padding-inline:8px}
 .frame-task-results{flex:1;display:flex;flex-direction:column;overflow:hidden;min-height:0}
 .frame-task-results .workflow-toolbar{padding:16px 16px 8px}
 .frame-task-table{flex:1;min-height:0;overflow:auto;margin-inline:16px}

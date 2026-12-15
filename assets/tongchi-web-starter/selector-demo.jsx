@@ -1,9 +1,10 @@
+import ListPagination from './list-pagination';
 import QueryForm from './query-form';
 import ConfirmBubble from './confirm-bubble';
 import brandLogos from './selector-brand-logos';
 import UnsavedConfirm from './unsaved-confirm';
 import React,{useState} from 'react';
-import {Button,ConfigProvider,Dropdown,Form,Input,Modal,Pagination,Select,Segmented,Space,Table,Tag,Tooltip,Tree} from 'antd';
+import {Button,ConfigProvider,Dropdown,Form,Input,Modal,Select,Segmented,Space,Table,Tag,Tooltip,Tree} from 'antd';
 import {SearchOutlined,SwapOutlined,FullscreenOutlined,FullscreenExitOutlined,CloseCircleOutlined,ExclamationCircleFilled} from '@ant-design/icons';
 import zhCN from 'antd/locale/zh_CN';
 
@@ -273,7 +274,7 @@ export function Picker({kind,initial,navigate,commit,canSwitch=true}){
        columns={tableFields?tableFields.map(([dataIndex,title])=>({title,dataIndex,render:dataIndex==='name'?(_,row)=>renderName(row):dataIndex==='logo'?(value,row)=><img className="selector-brand-logo" src={value} alt={row.name+'品牌标志'}/>:scenario.showPickedStatus&&dataIndex==='status'?value=><Tag>{value}</Tag>:undefined})):[{title:'编码',dataIndex:'key'},{title:'名称',dataIndex:'name',render:(_,row)=>renderName(row)},...(categoryTree?[{title:scopeLabel||(scopes?'当前分组':'类目'),dataIndex:scopeMode}]:[])]}
        rowSelection={{selectedRowKeys:picked,preserveSelectedRowKeys:true,getCheckboxProps:row=>({disabled:row.disabled}),onChange:setPicked}}
        pagination={false}/></div>
-      {paginated&&<Pagination className="selector-pagination" current={page} pageSize={pageSize} total={matches.length} onChange={setPage} showSizeChanger={false}/>}</>}
+      {paginated&&<ListPagination className="selector-pagination" current={page} pageSize={pageSize} total={matches.length} onChange={setPage} showSizeChanger={false}/>}</>}
     </section>
     <aside className="selector-picked" aria-label="已选"><header><strong>{selectedTitle||'已选'}（{chosen.length}）</strong><ConfirmBubble title="确定要清空吗？" placement="top" okText="确认" cancelText="取消"
       icon={<ExclamationCircleFilled style={{color:'#f28830'}}/>} disabled={!chosen.length} onConfirm={()=>setPicked([])}>

@@ -1,7 +1,8 @@
-import {QueryActions} from './query-form';
+import ListPagination from './list-pagination';
+import {QueryButtons} from './query-form';
 import UnsavedConfirm from './unsaved-confirm';
-import React,{useEffect,useRef,useState} from 'react';
-import {Button,ConfigProvider,Dropdown,Form,Input,Modal,Pagination,Select,Steps,Table,Tag,message} from 'antd';
+import React,{useRef,useState} from 'react';
+import {Button,ConfigProvider,Dropdown,Form,Input,Modal,Select,Steps,Table,Tag,message} from 'antd';
 import Drawer from './shared-drawer';
 import DateField from './date-field';
 import zhCN from 'antd/locale/zh_CN';
@@ -61,7 +62,7 @@ function Plans(){
       <div className="plan-tabs"><span className={inTab?'':'active'}>供价方案</span>{inTab&&<span className="active">{editor.id?'编辑':'新增'}供价方案</span>}</div>
       {inTab?<PlanEditor key={editor.id??'new'} record={editor} close={()=>setEditor(null)} save={save}/>:<>
       <section className="plan-query" aria-label="查询区">
-        <Form form={queryForm} layout="horizontal" className="plan-filter-form" onFinish={values=>{setFilters({...values,name:values.name?.trim()});setPage(1);}}>
+        <Form form={queryForm} layout="horizontal" className="tc-query-grid" onFinish={values=>{setFilters({...values,name:values.name?.trim()});setPage(1);}}>
           <Form.Item label="方案名称" name="name"><Input placeholder="请输入方案名称"/></Form.Item>
           <Form.Item label="方案状态" name="status"><Select allowClear options={options(statuses)} placeholder="请选择"/></Form.Item>
           <Form.Item label="适用区域" name="region"><Select allowClear options={options(regions)} placeholder="请选择"/></Form.Item>
@@ -80,7 +81,7 @@ function Plans(){
         </div>
         <div className="plan-table"><Table rowKey="id" columns={cols} dataSource={matches.slice((activePage-1)*pageSize,activePage*pageSize)} pagination={false}
           locale={{emptyText:<div className="plan-empty"><img alt="" src={keyword||Object.values(filters).some(Boolean)?'no-results.svg':'empty-list.svg'}/><div>{keyword||Object.values(filters).some(Boolean)?'无搜索结果':'暂无数据'}</div></div>}}/></div>
-        {matches.length>0&&<Pagination className="plan-pagination" current={activePage} showSizeChanger={false} pageSize={pageSize} total={matches.length} showTotal={total=>`共 ${total} 条`} onChange={setPage}/>}
+        {matches.length>0&&<ListPagination className="plan-pagination" current={activePage} showSizeChanger={false} pageSize={pageSize} total={matches.length} showTotal={total=>`共 ${total} 条`} onChange={setPage}/>}
       </section>
       {editor&&<PlanEditor key={editor.id??editor.kind} record={editor} close={()=>setEditor(null)} save={save}/>}
       </>}
@@ -89,15 +90,6 @@ function Plans(){
         <div className="plan-confirm-body">确认{confirm.status==='已启用'?'停用':'启用'}「{confirm.name}」吗？</div>
       </Modal>}
     </main></>
-}
-export function QueryButtons({onReset,extra,wide}){
-  const formRef=React.useRef(null);
-  useEffect(()=>{
-    const group=formRef.current,form=group.parentElement;
-    function position(){const field=[...form.querySelectorAll(":scope > .ant-form-item")].filter(item=>item.getClientRects().length).at(-1);if(!field)return;group.toggleAttribute('data-follow',Math.abs(field.getBoundingClientRect().top-group.getBoundingClientRect().top)<2);}
-    const observer=new ResizeObserver(position);observer.observe(form);const mutations=new MutationObserver(position);mutations.observe(form,{subtree:true,attributes:true,attributeFilter:["class","hidden"]});position();return ()=>{observer.disconnect();mutations.disconnect()};
-  },[]);
-  return <div className={wide?"plan-query-actions wide":"plan-query-actions"} ref={formRef}>{extra}<QueryActions onReset={onReset}/></div>
 }
 function PlanEditor({record,close,save}){
   const [form]=Form.useForm();

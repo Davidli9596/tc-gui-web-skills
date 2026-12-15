@@ -13,15 +13,20 @@ export function QueryActions({onReset}){
  </ConfigProvider>;
 }
 
+export function QueryButtons({onReset, extra}){
+ return <div className="tc-query-grid-actions">
+  {extra}
+  <QueryActions onReset={onReset}/>
+ </div>;
+}
+
 export default function QueryForm({form, fields, onQuery, onReset, name}){
  return <section className="plan-query" aria-label="查询区">
   <Form form={form} name={name} layout="horizontal" className="tc-query-grid" onFinish={onQuery}>
    {fields.map(({key,label,options,render})=><Form.Item key={key} name={key} label={label}>
     {render?render():options?<Select allowClear options={options.map(value=>({value}))} placeholder={'请选择'+label}/>:<Input allowClear placeholder={'请输入'+label}/>}
    </Form.Item>)}
-   <div className="tc-query-grid-actions">
-    <QueryActions onReset={()=>{form.resetFields();onReset()}}/>
-   </div>
+   <QueryButtons onReset={()=>{form.resetFields();onReset()}}/>
   </Form>
  </section>;
 }

@@ -30,10 +30,6 @@
 .shipment-import-hint{color:#8c8c8c;font-size:14px;margin-top:4px;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
 .shipment-import-percent{color:#3370ff}
 .shipment-import-history{background:#f7f8fa;display:flex;flex-direction:column;flex:1;min-height:340px}
-.shipment-import-filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.shipment-import-filters label{display:flex;align-items:center;gap:8px}
-.shipment-import-filters label:first-child .ant-input-affix-wrapper{width:clamp(130px,22vw,290px)}
-.shipment-import-filters .ant-picker{width:min(290px,62vw)}
 .shipment-import-records{position:relative;min-height:0;flex:1;overflow:auto}
 .shipment-import-records .ant-table{background:transparent}
 .shipment-import-records.is-empty .ant-table-placeholder{display:none}
@@ -74,3 +70,8 @@
 .tc-detail-stack > * { min-width: 0; margin: 0; }
 .tc-detail-fields .tc-detail-label-text { display: block; flex: 1 1 auto; text-align: right; }
 .tc-detail-fields .ant-descriptions-item-label:has(> .tc-detail-label-text)::after { display: none; }
+
+.shipment-import-filters{container:plan-query / inline-size;margin-bottom:12px}
+.shipment-import-filters .tc-query-grid{padding-inline:0;min-width:0;grid-template-columns:minmax(0,1fr)}
+@container plan-query (width >= 712px) and (width < 1098px){.shipment-import-filters .tc-query-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container plan-query (width >= 1098px){.shipment-import-filters .tc-query-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}

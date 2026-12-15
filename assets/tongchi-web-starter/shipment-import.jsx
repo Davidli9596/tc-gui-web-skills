@@ -1,5 +1,7 @@
+import {QueryButtons} from './query-form';
+import ListPagination from './list-pagination';
 import React,{useRef,useState,useSyncExternalStore} from 'react';
-import {Button,DatePicker,Empty,Input,Pagination,Progress,Select,Space,Table,Tag,Upload} from 'antd';
+import {Button,DatePicker,Empty,Form,Input,Progress,Select,Space,Table,Tag,Upload} from 'antd';
 import {ArrowLeftOutlined,CloudUploadOutlined,CloseCircleFilled,ExclamationCircleFilled,FileExcelFilled,FileTextFilled} from '@ant-design/icons';
 import Drawer from './shared-drawer';
 import UnsavedConfirm from './unsaved-confirm';
@@ -143,7 +145,7 @@ export default function ShipmentImport({config,onClose}){
               ?<Select disabled={saving} aria-label={title} style={{width:'100%'}} value={value||undefined} options={[...new Set([...options,value].filter(Boolean))].map(option=>({value:option}))} onChange={next=>edit(row.key,field,next)}/>
               :<Input disabled={saving} aria-label={title} value={value} onChange={event=>edit(row.key,field,event.target.value)}/>})),
           ]}/></div>
-        <Pagination className="shipment-import-pages" current={rowPage} pageSize={pageSize} total={record.rows.length}
+        <ListPagination className="shipment-import-pages" current={rowPage} pageSize={pageSize} total={record.rows.length}
           showSizeChanger={false} showTotal={total=>`共计 ${total} 条数据`} onChange={setRowPage}/>
       </div>
     </div>:<>
@@ -175,10 +177,13 @@ export default function ShipmentImport({config,onClose}){
       <section className="shipment-import-history">
         <h3>导入记录</h3>
         <div className="shipment-import-filters">
-          <label>文件名：<Input aria-label="文件名" placeholder="请输入文件名" allowClear value={query} onChange={event=>setQuery(event.target.value)} onPressEnter={search}/></label>
-          <label>上传时间：<DatePicker.RangePicker value={dates} onChange={setDates}/></label>
-          <Button type="primary" onClick={search}>查询</Button>
-          <Button onClick={resetSearch}>重置</Button>
+          <Form className="tc-query-grid" onFinish={search}>
+            <Form.Item label="文件名" htmlFor="import-file-name">
+              <Input id="import-file-name" aria-label="文件名" placeholder="请输入文件名" allowClear value={query} onChange={event=>setQuery(event.target.value)}/>
+            </Form.Item>
+            <Form.Item label="上传时间"><DatePicker.RangePicker value={dates} onChange={setDates}/></Form.Item>
+            <QueryButtons onReset={resetSearch}/>
+          </Form>
         </div>
         <div className={'shipment-import-records'+(filtered.length?'':' is-empty')}><Table size="small" pagination={false} rowKey="id" locale={{emptyText:<span/>}}
           dataSource={filtered.slice((page-1)*pageSize,page*pageSize)} columns={[
@@ -197,7 +202,7 @@ export default function ShipmentImport({config,onClose}){
             description={hasFilter?'无搜索结果':'暂无数据'}>
             {hasFilter&&<Button type="link" onClick={resetSearch}>清空筛选</Button>}
           </Empty></div>}</div>
-        {filtered.length>0&&<Pagination className="shipment-import-pages" current={page} pageSize={pageSize} total={filtered.length}
+        {filtered.length>0&&<ListPagination className="shipment-import-pages" current={page} pageSize={pageSize} total={filtered.length}
           showSizeChanger={false} showTotal={total=>`共计 ${total} 条数据`} onChange={setPage}/>}
       </section>
     </>}

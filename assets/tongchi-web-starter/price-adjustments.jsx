@@ -1,11 +1,12 @@
+import ListPagination from './list-pagination';
 import UnsavedConfirm from './unsaved-confirm';
 import React,{useLayoutEffect,useRef,useState} from 'react';
-import {Button,ConfigProvider,Dropdown,Form,Input,Modal,Pagination,Select,Steps,Table,Tag,Timeline,message} from 'antd';
+import {Button,ConfigProvider,Dropdown,Form,Input,Modal,Select,Steps,Table,Tag,Timeline,message} from 'antd';
 import Drawer from './shared-drawer';
 import {CheckCircleFilled,CloseCircleFilled,DownOutlined,ExclamationCircleFilled,InfoCircleFilled,UpOutlined} from '@ant-design/icons';
 import DateField from './date-field';
 import zhCN from 'antd/locale/zh_CN';
-import {QueryButtons} from './price-plans';
+import {QueryButtons} from './query-form';
 import TableTools from './table-tools';
 import SystemTabs from './system-tabs';
 
@@ -283,7 +284,7 @@ function Adjustments(){
           <div className="plan-table workflow-table"><Table rowKey="id" columns={columns} dataSource={matching.slice((pageIndex-1)*pageSize,pageIndex*pageSize)} pagination={false}
             scroll={hasFixed(columns)?{x:870}:undefined}
             locale={{emptyText:<div className="plan-empty"><img alt="" src={hasSearch?'no-results.svg':'empty-list.svg'}/><div>{hasSearch?'无搜索结果':'暂无数据'}</div></div>}}/></div>
-          {matching.length>0&&<Pagination className="plan-pagination" current={pageIndex} showSizeChanger={false} pageSize={pageSize}
+          {matching.length>0&&<ListPagination className="plan-pagination" current={pageIndex} showSizeChanger={false} pageSize={pageSize}
             total={matching.length} showTotal={n=>`共 ${n} 条`} onChange={setPage}/>}
         </section>
       </div>
@@ -322,20 +323,20 @@ function WorkflowQuery({initialFilters,onSubmit,onReset}){
   const [collapsed,setCollapsed]=useState(false);
   useLayoutEffect(()=>{
     const element=query.current;
-    function resize(){const width=element.clientWidth;setCount(Math.max(1,Math.min(4,Math.floor(width/300))));}
+    function resize(){const width=element.clientWidth;setCount(Math.max(1,Math.min(5,Math.floor((width-12)/362))));}
     const observer=new ResizeObserver(resize);observer.observe(element);resize();return ()=>observer.disconnect();
   },[]);
   const expandable=Math.ceil(6/count)>=3;
   const hidden=index=>expandable&&collapsed&&index>=count;
   return <section className="plan-query" aria-label="查询区" ref={query}>
-    <Form form={form} preserve initialValues={initialFilters} layout="horizontal" className="plan-filter-form" onFinish={onSubmit}>
+    <Form form={form} preserve initialValues={initialFilters} layout="horizontal" className="tc-query-grid" onFinish={onSubmit}>
       <Form.Item label="申请单号" name="id" hidden={hidden(0)}><Input placeholder="请输入申请单号"/></Form.Item>
       <Form.Item label="供价方案" name="scheme" hidden={hidden(1)}><Select allowClear options={choices(schemes)} placeholder="请选择"/></Form.Item>
       <Form.Item label="调价原因" name="reason" hidden={hidden(2)}><Select allowClear options={choices(reasons)} placeholder="请选择"/></Form.Item>
       <Form.Item label="申请状态" name="status" hidden={hidden(3)}><Select allowClear options={choices(statuses)} placeholder="请选择"/></Form.Item>
       <Form.Item label="申请时间" name="applied" hidden={hidden(4)}><DateField/></Form.Item>
       <Form.Item label="计划生效时间" name="effective" hidden={hidden(5)}><DateField/></Form.Item>
-      <QueryButtons wide={expandable} extra={expandable?<Button type="link" onClick={()=>setCollapsed(!collapsed)}>{collapsed?'展开':'收起'}</Button>:null}
+      <QueryButtons extra={expandable?<Button type="link" onClick={()=>setCollapsed(!collapsed)}>{collapsed?'展开':'收起'}</Button>:null}
         onReset={()=>{form.resetFields();form.setFieldsValue({id:undefined,scheme:undefined,reason:undefined,status:undefined,applied:undefined,effective:undefined});onReset()}}/>
     </Form>
   </section>

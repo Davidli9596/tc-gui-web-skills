@@ -1,5 +1,6 @@
+import ListPagination from './list-pagination';
 import React,{useEffect,useRef,useState} from 'react';
-import {Alert,Button,Empty,List,Pagination,Progress,message} from 'antd';
+import {Alert,Button,Empty,List,Progress,message} from 'antd';
 import {CloseCircleOutlined,DownloadOutlined,FileExcelFilled,LoadingOutlined} from '@ant-design/icons';
 import Drawer from './shared-drawer';
 
@@ -108,7 +109,7 @@ export default function DownloadCenter({open,onClose,jobs=[],onCancelJob,onRetry
      </div>
     </List.Item>}/>:<Empty image="empty-list.svg" description={<span role="status">暂无下载记录</span>}/>}
   </div>
-  {jobs.length>0&&<Pagination className="download-record-pagination" size="small" current={current}
+  {jobs.length>0&&<ListPagination className="download-record-pagination" size="small" current={current}
     total={jobs.length} pageSize={pageSize} showSizeChanger={false} onChange={setPage}/>}
  </Drawer>;
 }

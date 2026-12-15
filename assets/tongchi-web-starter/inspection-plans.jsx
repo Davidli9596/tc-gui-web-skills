@@ -1,5 +1,6 @@
+import ListPagination from './list-pagination';
 import React,{useLayoutEffect,useRef,useState} from 'react';
-import {Button,Descriptions,Empty,Form,Input,Pagination,Select,Table,Tag,Tooltip} from 'antd';
+import {Button,Descriptions,Empty,Form,Input,Select,Table,Tag,Tooltip} from 'antd';
 import {PlusOutlined} from '@ant-design/icons';
 import Drawer, {ReadOnlyDetailDrawer} from './shared-drawer';
 import UnsavedConfirm from './unsaved-confirm';
@@ -43,7 +44,7 @@ export default function InspectionPlans(){
     queryForm.resetFields();setFilters({});setKeyword('');setPage(1);
     document.dispatchEvent(new Event('reset-toolbar-search'));
   }
-  const paginated=matches.length>=50;
+  const paginated=matches.length>pageSize;
   const rows=paginated?matches.slice((page-1)*pageSize,page*pageSize):matches;
   useLayoutEffect(()=>{
     const node=tableFrame.current;
@@ -93,7 +94,7 @@ export default function InspectionPlans(){
         <Table rowKey="id" columns={columns} dataSource={rows} pagination={false} scroll={{x:730,y:height}} locale={{emptyText:<span/>}}/>
         {!rows.length&&<div className="inspection-empty"><Empty image="no-results.svg" description="无搜索结果"><Button type="link" onClick={resetQuery}>清空筛选</Button></Empty></div>}
       </div>
-      {paginated&&<Pagination className="plan-pagination" current={page} pageSize={pageSize} total={matches.length} showSizeChanger={false} showTotal={total=>`共 ${total} 条`} onChange={setPage}/>}
+      {paginated&&<ListPagination className="plan-pagination" current={page} pageSize={pageSize} total={matches.length} showSizeChanger={false} showTotal={total=>`共 ${total} 条`} onChange={setPage}/>}
     </section>
     {drawer?.mode==='detail'&&<ReadOnlyDetailDrawer title="巡检方案详情" open size="min(760px, 100vw)" onClose={close}
       styles={{body:{padding:20}}} mask={{closable:false}}>

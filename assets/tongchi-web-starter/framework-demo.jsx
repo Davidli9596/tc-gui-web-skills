@@ -1,7 +1,8 @@
+import ListPagination from './list-pagination';
 import {businessApps} from './business-apps';
 import frameworkLogo from './eos-header-logo.svg';
 import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
-import {Button,ConfigProvider,DatePicker,Dropdown,Empty,Form,Input,Menu,Modal,Pagination,Popover,Select,Switch,Table,Tabs,Tag,Tooltip,Tree} from 'antd';
+import {Button,ConfigProvider,DatePicker,Dropdown,Empty,Form,Input,Menu,Modal,Popover,Select,Switch,Table,Tabs,Tag,Tooltip,Tree} from 'antd';
 import Drawer from './shared-drawer';
 import ContentTree from './content-tree';
 import DownloadCenter,{useExportDownloads} from './download-center';
@@ -11,7 +12,7 @@ import DateField from './date-field';
 import zhCN from 'antd/locale/zh_CN';
 import SystemTabs from './system-tabs';
 import TableTools from './table-tools';
-import {QueryButtons} from './price-plans';
+import {QueryButtons} from './query-form';
 
 const messageCategories=['全部','未读','系统通知','安全告警','业务消息'];
 const taskCategories=['待处理','已处理','我发起','抄送我'];
@@ -601,7 +602,7 @@ function TaskList({landing}){
  return <div className="frame-task-content">
   <section className="frame-task-filters">
    <Tabs className="frame-task-tabs" activeKey={type} items={['待处理','已处理','我发起','抄送我'].map(label=>({key:label,label}))} onChange={key=>{setType(key);setPage(1);setFilters({});form.resetFields()}}/>
-   <Form form={form} className="plan-filter-form" onFinish={values=>{setFilters(values);setPage(1)}}>
+   <Form form={form} className="tc-query-grid" onFinish={values=>{setFilters(values);setPage(1)}}>
     {taskFields.map(([name,label])=><Form.Item key={name} name={name} label={label}>{name==='system'?<Select allowClear placeholder="请选择所属系统" options={[...Object.entries(systems).map(([id,data])=>({value:id,label:data.name})),{value:'crm',label:'CRM 客户关系'}]}/>:name==='date'?<DateField/>:<Input placeholder={'请输入'+label}/>}</Form.Item>)}
     <QueryButtons onReset={()=>{form.resetFields();setFilters({});setKeyword('');setPage(1);document.dispatchEvent(new Event('reset-toolbar-search'))}}/>
    </Form>
@@ -610,7 +611,7 @@ function TaskList({landing}){
    <div className="plan-toolbar workflow-toolbar"><TableTools targetRef={region} columns={taskFields} onColumns={changeColumns} onSearch={value=>{setKeyword(value.trim());setPage(1)}}/></div>
    <Table className="frame-task-table" rowKey="id" columns={visibleColumns} dataSource={rows.slice((page-1)*size,page*size)} pagination={false} scroll={columns.some(c=>c.fixed)?{x:1200}:undefined}
      locale={{emptyText:<div className="plan-empty"><img alt="" src={searched?'no-results.svg':'empty-list.svg'}/><span>{searched?'无搜索结果':'暂无数据'}</span></div>}}/>
-   <Pagination className="frame-task-preview" current={page} pageSize={size} total={rows.length} showSizeChanger showQuickJumper pageSizeOptions={[20,50,100]} showTotal={total=>'共计 '+total+' 条数据'} onChange={(next,nextSize)=>{setSize(nextSize);setPage(nextSize===size?next:1)}}/>
+   <ListPagination className="frame-task-preview" current={page} pageSize={size} total={rows.length} showSizeChanger showQuickJumper pageSizeOptions={[20,50,100]} showTotal={total=>'共计 '+total+' 条数据'} onChange={(next,nextSize)=>{setSize(nextSize);setPage(nextSize===size?next:1)}}/>
   </section>
   <Drawer title={detail?.name} open={!!detail} onClose={()=>setDetail(null)}><p>{detail?.summary}</p><p>{detail?.id}</p></Drawer>
  </div>

@@ -1,0 +1,67 @@
+const assert=require('node:assert/strict');
+const {chromium}=require('playwright-core');
+const {pathToFileURL}=require('node:url');
+const {resolve}=require('node:path');
+
+async function checkQuery(form) {
+ await form.waitFor();
+ const widths=await form.locator('.ant-form-item:visible .ant-form-item-control-input-content > *').evaluateAll(
+  controls=>controls.map(control=>control.getBoundingClientRect().width)
+ );
+ assert(widths.length>=2 && Math.min(...widths)>100 && Math.max(...widths)-Math.min(...widths)<=1, `Unequal query controls: ${widths}`);
+ const query=form.getByRole('button',{name:'查询',exact:true});
+ const reset=form.getByRole('button',{name:'重置',exact:true});
+ assert(await query.evaluate(button=>button.classList.contains('ant-btn-primary')));
+ assert(await reset.evaluate(button=>button.classList.contains('ant-btn-default')));
+ const left=await query.boundingBox(),right=await reset.boundingBox();
+ assert.equal(Math.round(right.x-left.x-left.width),8);
+ assert.equal(Math.round(right.y-left.y),0);
+}
+
+(async()=>{
+ const browser=await chromium.launch({channel:'chrome',headless:true});
+ try {
+  const page=await browser.newPage({viewport:{width:1440,height:1000}});
+  const errors=[];
+  page.setDefaultTimeout(5000);
+  page.on('pageerror',error=>errors.push(error.message));
+  const open=file=>page.goto(pathToFileURL(resolve(file)).href);
+  for(const file of ['price-plans.html','price-adjustments.html','framework.html','index.html']){
+   await open(file);
+   if(errors.length)throw Error(errors.join("\n"));
+   const view=file==='index.html'?page.frameLocator('iframe[title=运单工作区]'):page;
+   const form=view.locator('.tc-query-grid:visible').first();
+   for(const width of [1440,1050,800]){
+    await page.setViewportSize({width,height:1000});
+    await checkQuery(form);
+   }
+   await page.setViewportSize({width:1440,height:1000});
+   if(file==='price-plans.html'){
+    await page.locator('.plan-pagination').waitFor();
+    const name=await page.locator('.ant-table-tbody tr[data-row-key] td').first().innerText();
+    await form.getByPlaceholder('请输入方案名称').fill(name);
+    await form.getByRole('button',{name:'查询',exact:true}).click();
+    await page.locator('.plan-pagination').waitFor({state:'hidden'});
+    await form.getByRole('button',{name:'重置',exact:true}).click();
+    await page.locator('.plan-pagination').waitFor();
+   }
+  }
+  const view=page.frameLocator('iframe[title=运单工作区]');
+  const pager=view.locator('#pagination');
+  const changeCapacity=size=>pager.evaluate((element,capacity)=>element.ownerDocument.defaultView.changeShipmentPage(1,capacity),size);
+  await pager.waitFor();
+  await changeCapacity(220);
+  await pager.waitFor({state:'hidden'});
+  assert.equal(await view.locator('.ant-table-tbody tr[data-row-key]').count(),220);
+  await changeCapacity(219);
+  await pager.waitFor();
+  assert.equal(await view.locator('.ant-table-tbody tr[data-row-key]').count(),219);
+  await view.getByRole('button',{name:'导入',exact:true}).click();
+  await checkQuery(page.locator('.shipment-import-filters .tc-query-grid'));
+  assert.equal(await page.locator('.shipment-import-pages:visible').count(),0);
+  assert.deepEqual(errors,[]);
+  console.log('PASS shared query widths at three viewport sizes, pagination boundaries, and import filters');
+ } finally {
+  await browser.close();
+ }
+})().catch(error=>{console.error(error);process.exitCode=1;});

@@ -1,4 +1,5 @@
-import {QueryActions} from './query-form';
+import ListPagination from './list-pagination';
+import {QueryButtons} from './query-form';
 import UnsavedConfirm from './unsaved-confirm';
 import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {createRoot} from 'react-dom/client';
@@ -248,33 +249,15 @@ function ShipmentStatusColumnFilter({value}){
 }
 function ShipmentQuery(){
   const [form]=Form.useForm();
-  const actions=useRef(null);
-  useLayoutEffect(()=>{
-    const area=actions.current.closest('form');
-    const align=()=>{
-      const last=[...area.querySelectorAll('.shipment-query-item')].at(-1);
-      actions.current.toggleAttribute('data-follow',Math.abs(last.offsetTop-actions.current.offsetTop)<2);
-    };
-    const observer=new ResizeObserver(align);
-    observer.observe(area);
-    align();
-    return ()=>observer.disconnect();
-  },[]);
   useEffect(()=>{
     const reset=()=>form.setFieldsValue({carrier:'',status:''});
     document.addEventListener('reset-shipment-query',reset);
     return ()=>document.removeEventListener('reset-shipment-query',reset);
   },[form]);
-  return <Form id="query" form={form} initialValues={{carrier:'',status:''}} onFinish={values=>window.applyShipmentQuery(values)}>
-    <div className="shipment-query-item">
-      <label htmlFor="carrier">承运商</label>
-      <Form.Item name="carrier" noStyle><Input id="carrier" placeholder="请输入承运商"/></Form.Item>
-    </div>
-    <div className="shipment-query-item">
-      <label htmlFor="filter">运单状态</label>
-      <Form.Item name="status" noStyle><ShipmentStatusSelect id="filter"/></Form.Item>
-    </div>
-    <div className="query-actions" ref={actions}><QueryActions onReset={()=>window.resetShipmentQuery()}/></div>
+  return <Form id="query" className="tc-query-grid" form={form} initialValues={{carrier:'',status:''}} onFinish={values=>window.applyShipmentQuery(values)}>
+    <Form.Item name="carrier" label="承运商" htmlFor="carrier"><Input id="carrier" placeholder="请输入承运商"/></Form.Item>
+    <Form.Item name="status" label="运单状态" htmlFor="filter"><ShipmentStatusSelect id="filter"/></Form.Item>
+    <QueryButtons onReset={()=>window.resetShipmentQuery()}/>
   </Form>;
 }
 function ShipmentColumnResize({column}){
@@ -364,8 +347,8 @@ function ShipmentPagination(){
     update();
     return ()=>document.removeEventListener('shipment-pagination',update);
   },[]);
-  if(!pagination||pagination.total<50)return null;
-  return <Pagination current={pagination.page} pageSize={pagination.size} total={pagination.total}
+  if(!pagination)return null;
+  return <ListPagination current={pagination.page} pageSize={pagination.size} total={pagination.total}
     showTotal={total=>`共 ${total} 条`} showSizeChanger
     pageSizeOptions={[10,20,50,100,300,500,1000]} onChange={(page,size)=>window.changeShipmentPage(page,size)}/>;
 }

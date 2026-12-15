@@ -1,5 +1,6 @@
+import ListPagination from './list-pagination';
 import React,{useLayoutEffect,useRef,useState} from 'react';
-import {Button,Descriptions,Empty,Form,Input,Modal,Pagination,Select,Space,Table,Tag} from 'antd';
+import {Button,Descriptions,Empty,Form,Input,Modal,Select,Space,Table,Tag} from 'antd';
 import {DownloadOutlined,PlusOutlined,UploadOutlined} from '@ant-design/icons';
 import ConfirmBubble from './confirm-bubble';
 import SelectionCount from './selection-count';
@@ -42,7 +43,7 @@ export default function Customers({onExport}){
  const results=records.filter(row=>Object.entries(filters).every(([key,value])=>!value||
   (key==='name'?row.name.toLowerCase().includes(value.trim().toLowerCase()):row[key]===value))&&
   (!keyword||Object.values(row).some(value=>value.toLowerCase().includes(keyword))));
- const current=Math.min(page,Math.max(1,Math.ceil(results.length/size))), paginated=results.length>=50;
+ const current=Math.min(page,Math.max(1,Math.ceil(results.length/size))), paginated=results.length>size;
  const rows=paginated?results.slice((current-1)*size,current*size):results;
  useLayoutEffect(()=>{
   const node=table.current;
@@ -85,7 +86,7 @@ export default function Customers({onExport}){
      rowClassName={row=>row.id===deleteId?'tc-row-delete-pending':''} scroll={{x:730,y:height}} locale={{emptyText:<span/>}}/>
     {!rows.length&&<div className="inspection-empty"><Empty image="no-results.svg" description="无搜索结果"><Button type="link" onClick={reset}>清空筛选</Button></Empty></div>}
    </div>
-   {paginated&&<Pagination className="plan-pagination" current={current} pageSize={size} total={results.length} showTotal={n=>`共 ${n} 条`}
+   {paginated&&<ListPagination className="plan-pagination" current={current} pageSize={size} total={results.length} showTotal={n=>`共 ${n} 条`}
     showSizeChanger pageSizeOptions={[10,20,50,100,300,500,1000]} onChange={(p,s)=>{setPage(s===size?p:1);setSize(s)}}/>}
   </section>
   {detail&&<ReadOnlyDetailDrawer title="客户详情" open size="min(680px, 100vw)" styles={{body:{padding:20}}} onClose={()=>setDetail(null)}>
