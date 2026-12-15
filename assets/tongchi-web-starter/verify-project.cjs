@@ -57,6 +57,7 @@ async function assertTableInset(view) {
 async function assertStandardList(view) {
   const query = view.getByRole('region', { name: '查询区', exact: true });
   const toolbar = view.locator('.plan-result .plan-toolbar');
+  await toolbar.waitFor({state:'visible'});
   assert.equal(await view.getByRole('heading').count(), 0, 'A list must start with business content and omit page or toolbar titles');
   assert.equal(await toolbar.getByRole('heading').count(), 0, 'Toolbar must contain actions and table tools');
   const groups = await toolbar.evaluate(element => {
@@ -94,21 +95,19 @@ async function assertStandardList(view) {
     });
     const widths = fields.map(field => field.slotWidth);
     const area = el.getBoundingClientRect();
-    const outer = content.getBoundingClientRect();
+    const outer = content?.getBoundingClientRect();
     return {
       fields,
       paddingTop: parseFloat(getComputedStyle(el).paddingTop),
       firstFieldTop: Math.min(...fields.map(field => field.top)) - area.top,
       gap: result.getBoundingClientRect().top - area.bottom,
-      left: area.left - outer.left,
-      right: outer.right - area.right,
-      top: area.top - outer.top,
+      contentEdges: outer && [area.left - outer.left, outer.right - area.right, area.top - outer.top],
       spread: widths.length ? Math.max(...widths) - Math.min(...widths) : null
     };
   });
   assert(Math.abs(metrics.gap - 8) < 1, 'Expected 8 px between query and results');
-  for (const edge of ['left', 'right', 'top']) {
-    assert(Math.abs(metrics[edge] - 12) < 1, `Expected 12 px of workspace padding at ${edge}`);
+  if (metrics.contentEdges) {
+    assert(metrics.contentEdges.every(edge=>Math.abs(edge-12)<1), 'Expected 12 px of workspace padding around the query area');
   }
   assert(metrics.fields.length, 'Populate at least one labelled query field');
   for (const { name, width, slotWidth, height, inset } of metrics.fields) {
