@@ -5,7 +5,7 @@ import Drawer, {ReadOnlyDetailDrawer} from './shared-drawer';
 import UnsavedConfirm from './unsaved-confirm';
 import DateField from './date-field';
 import {Picker} from './selector-demo';
-import {QueryButtons} from './price-plans';
+import QueryForm from './query-form';
 import TableTools from './table-tools';
 
 const statuses=['已启用','已停用'];
@@ -82,13 +82,8 @@ export default function InspectionPlans(){
     render:(_,row)=><Button type="link" size="small" onClick={event=>open('edit',row,event.currentTarget)}>编辑</Button>};
   const columns=[...visible,...(visible.every(column=>column.fixed)?[{key:'spacer',title:''}]:[]),actions];
   return <main className="inspection-plans">
-    <section className="plan-query" aria-label="查询区">
-      <Form form={queryForm} name="inspection-query" layout="horizontal" className="plan-filter-form" onFinish={values=>{setFilters({...values,name:values.name?.trim()});setPage(1)}}>
-        <Form.Item label="方案名称" name="name"><Input placeholder="请输入方案名称"/></Form.Item>
-        <Form.Item label="方案状态" name="status"><Select allowClear options={options} placeholder="全部"/></Form.Item>
-        <QueryButtons onReset={resetQuery}/>
-      </Form>
-    </section>
+    <QueryForm form={queryForm} name="inspection-query" fields={[{key:'name',label:'方案名称'},{key:'status',label:'方案状态',options:statuses}]}
+      onQuery={values=>{setFilters({...values,name:values.name?.trim()});setPage(1)}} onReset={resetQuery}/>
     <section className="plan-result inspection-result" aria-label="巡检方案结果" ref={result}>
       <div className="plan-toolbar"><Button type="primary" icon={<PlusOutlined aria-hidden="true"/>} onClick={event=>open('new',null,event.currentTarget)}>新增</Button>
         <TableTools targetRef={result} columns={businessColumns.map(column=>[columnKey(column),column.title])}

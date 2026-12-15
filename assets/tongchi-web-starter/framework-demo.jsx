@@ -1,3 +1,5 @@
+import {businessApps} from './business-apps';
+import frameworkLogo from './eos-header-logo.svg';
 import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {Button,ConfigProvider,DatePicker,Dropdown,Empty,Form,Input,Menu,Modal,Pagination,Popover,Select,Switch,Table,Tabs,Tag,Tooltip,Tree} from 'antd';
 import Drawer from './shared-drawer';
@@ -62,7 +64,9 @@ function HeaderPreview({kind,onViewAll,messages}){
 }
 
 const inspectionEntry=location.pathname.endsWith('/skill-check.html');
-const systems={
+const appKey=document.querySelector('#frameworkDemo')?.dataset.app;
+const app=businessApps[appKey];
+const demoSystems={
  eos:{name:'EOS 同驰云枢',short:'EOS',groups:[
   {key:'workbench',label:'工作台',icon:<DatabaseOutlined/>},
   {key:'task',label:'任务中心',icon:<UnorderedListOutlined/>,children:[{key:'task-list',label:'任务列表'},{key:'supervision',label:'任务监管'}]},
@@ -78,6 +82,7 @@ const systems={
   {key:'delivery',label:'配送管理',icon:<UnorderedListOutlined/>,children:[{key:'shipments',label:'运单列表'},{key:'orders',label:'承运订单'},{key:'dispatch',label:'运输调度'},...(inspectionEntry?[{key:'inspection',label:'门店巡检方案'}]:[])]}
  ]}
 };
+const systems=app?{[app.system]:app}:demoSystems;
 function leaves(items,path=[]){
  return items.flatMap(item=>item.children?leaves(item.children,[...path,item.key]):[path.length?{...item,path}:{...item,path:[]}]);
 }
@@ -96,8 +101,9 @@ const demoMenuInformation={
  'eos:message-manage':{code:'223240',description:'查看和管理已发布的消息。'}
 };
 const demoSearchFields=['name','system','code'];
-const initial=['pim:reference-price','pim:price','eos:workbench','eos:task-list'].map(key=>({...byKey(key),title:byKey(key).label,fixed:key==='pim:reference-price'}));
-const initialState={tabs:initial,active:'eos:task-list',recent:['eos:task-list','eos:workbench','pim:price','pim:reference-price']};
+const initial=app?[]:['pim:reference-price','pim:price','eos:workbench','eos:task-list'].map(key=>({...byKey(key),title:byKey(key).label,fixed:key==='pim:reference-price'}));
+const appRoute=app&&byKey(app.system+':'+app.defaultRoute);
+const initialState=appRoute?{tabs:[{...appRoute,title:appRoute.label}],active:appRoute.key,recent:[appRoute.key]}:{tabs:initial,active:'eos:task-list',recent:['eos:task-list','eos:workbench','pim:price','pim:reference-price']};
 const entryParams=new URLSearchParams(location.search);
 const shipmentEntry=entryParams.get('page')==='shipments';
 const shipmentContentParams=new URLSearchParams({embedded:'1'});
@@ -130,7 +136,7 @@ export default function FrameworkDemo({OverlayHost}){
    setWorkspaceVersion(version=>version+1);
  }
  return <ConfigProvider getPopupContainer={()=>document.fullscreenElement||document.body} locale={zhCN} button={{autoInsertSpace:false}}
-   theme={{token:{colorPrimary:'#3370ff',borderRadius:4,controlHeight:32},components:{Menu:{itemHeight:40,itemMarginInline:4,itemBorderRadius:4,itemSelectedBg:'#f0f7ff'}}}}><Framework key={workspaceVersion} onReset={resetWorkspace} openShipments={workspaceVersion===0&&(shipmentEntry||inspectionEntry)} downloads={downloads} OverlayHost={OverlayHost}/></ConfigProvider>
+   theme={{token:{colorPrimary:'#3370ff',borderRadius:4,controlHeight:32},components:{Menu:{itemHeight:40,itemMarginInline:4,itemBorderRadius:4,itemSelectedBg:'#f0f7ff'}}}}><Framework key={workspaceVersion} onReset={resetWorkspace} openShipments={!app&&workspaceVersion===0&&(shipmentEntry||inspectionEntry)} downloads={downloads} OverlayHost={OverlayHost}/></ConfigProvider>
 }
 function Framework({onReset,openShipments,downloads,OverlayHost}){
  const width=useWindowWidth(),mobile=width<768;
@@ -160,7 +166,7 @@ function Framework({onReset,openShipments,downloads,OverlayHost}){
    menuCloseTimer.current=setTimeout(()=>setMenuOpen(false),220);
  }
  useEffect(()=>()=>clearTimeout(menuCloseTimer.current),[]);
- const [openKeys,setOpenKeys]=useState({eos:['task'],...(inspectionEntry?{tms:['delivery']}: {})});
+ const [openKeys,setOpenKeys]=useState(appRoute?{[app.system]:appRoute.path}:{eos:['task'],...(inspectionEntry?{tms:['delivery']}: {})});
  const [flyout,setFlyout]=useState([]);
  const [tool,setTool]=useState(null);
  const shipmentFrame=useRef(null);
@@ -211,7 +217,7 @@ function Framework({onReset,openShipments,downloads,OverlayHost}){
  const expanded=mobile?false:pref===null?width>=1280:pref;
  const iconSidebar=!mobile&&!expanded;
  const {tabs,active}=state;
- const activePage=byKey(active),system=activePage?.system||'eos';
+ const activePage=byKey(active),system=activePage?.system||Object.keys(systems)[0];
  const activeMenu=active?.split(':')[1];
  function choose(key){
    const page=byKey(key);
@@ -320,10 +326,10 @@ function Framework({onReset,openShipments,downloads,OverlayHost}){
    <Button type="text" onClick={()=>{setHeaderPanel(null);setLogoutOpen(true)}}><span className="frame-setting-label"><LogoutOutlined/>退出登录</span></Button>
  </div>;
  if(signedOut)return <div className="frame-signed-out"><Button type="primary" onClick={()=>setSignedOut(false)}>重新进入演示</Button></div>;
- return <div className={'frame-demo eos-frame'+(theme==='blue'?' frame-business-blue':'')} onKeyDown={event=>{if(event.key==='Escape'&&headerPanel){if(headerPanel==='favorites')favoritesButton.current?.focus();setHeaderPanel(null)}}}>
+ return <div data-tc-system={system} className={'frame-demo eos-frame'+(theme==='blue'?' frame-business-blue':'')} onKeyDown={event=>{if(event.key==='Escape'&&headerPanel){if(headerPanel==='favorites')favoritesButton.current?.focus();setHeaderPanel(null)}}}>
   <header className="frame-top">
    {mobile&&<Button type="text" aria-label="打开全局导航" icon={<MenuUnfoldOutlined/>} onClick={toggle}/>}
-   <button className="frame-brand-button" aria-label="工作台" onClick={()=>choose('eos:workbench')}><img src="eos-header-logo.svg" alt=""/><strong>同驰云枢</strong></button>
+   <button className="frame-brand-button" aria-label="工作台" onClick={()=>choose('eos:workbench')}><img data-tc-frame-logo src={frameworkLogo} alt=""/><strong>同驰云枢</strong></button>
    <button ref={favoritesButton} className="frame-favorites ant-btn ant-btn-text" type="button" aria-label="收藏"
     aria-expanded={headerPanel==='favorites'} aria-controls={headerPanel==='favorites'?'frame-favorite-list':undefined}
     onPointerEnter={event=>{if(event.pointerType!=='touch')openFavorites()}} onPointerLeave={scheduleFavoritesClose}
@@ -366,8 +372,8 @@ function Framework({onReset,openShipments,downloads,OverlayHost}){
    <main className="frame-workspace">
      <SystemTabs tabs={tabs} active={active} onActivate={choose} onClose={key=>closeMany([key])} contextItems={contextItems} onContext={context} onReorder={reorderTabs} showTitleTooltip={false} tabInformation={tabHints?tab=>demoMenuInformation[tab.key]||{description:'打开'+tab.title+'。'}:undefined}/>
      <div className="frame-content" ref={content}>
-       {tabs.map(tab=><div key={tab.key+'-'+(tab.version||0)} className="frame-view" hidden={active!==tab.key}>
-        {tab.key==='eos:task-list'?<TaskList landing={landing[tab.key]}/>:tab.key==='eos:message-list'?<MessageCenter landing={landing[tab.key]} messages={messages} markMessages={markMessages}/>:tab.key==='eos:workbench'?<Workbench openCenter={openCenter} choose={choose} messages={messages}/>:tab.key==='tms:routes'?<RoutesPreview/>:tab.key==='tms:inspection'?<InspectionPlans/>:tab.key==='tms:shipments'?<iframe ref={shipmentFrame} className="frame-shipment-content" title="运单工作区" src={`index.html?${shipmentContentParams}`}/>:<div className="frame-module"><strong>{tab.title}</strong><Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="导航样板页面"/></div>}
+       {tabs.map(tab=><div key={tab.key+'-'+(tab.version||0)} className="frame-view" data-tc-route={tab.key} hidden={active!==tab.key}>
+        {app?React.createElement(app.pages[tab.key.slice(app.system.length+1)],{onExport:(rows,spec)=>{setTool('下载中心');downloads.exportShipments(rows,spec)}}):tab.key==='eos:task-list'?<TaskList landing={landing[tab.key]}/>:tab.key==='eos:message-list'?<MessageCenter landing={landing[tab.key]} messages={messages} markMessages={markMessages}/>:tab.key==='eos:workbench'?<Workbench openCenter={openCenter} choose={choose} messages={messages}/>:tab.key==='tms:routes'?<RoutesPreview/>:tab.key==='tms:inspection'?<InspectionPlans/>:tab.key==='tms:shipments'?<iframe ref={shipmentFrame} className="frame-shipment-content" title="运单工作区" src={`index.html?${shipmentContentParams}`}/>:<div className="frame-module"><strong>{tab.title}</strong><Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="导航样板页面"/></div>}
        </div>)}
        {!active&&<div className="frame-module frame-no-route"><Button type="primary" onClick={openMenu}>打开菜单导航</Button></div>}
      </div>
@@ -410,7 +416,7 @@ function RecentMenus({recent,choose,clearRecent,removeRecent}){
 
 function NavigationPanel({searchFields=['name'],recent,clearRecent,removeRecent,choose,favorites,favorite,onClose,onPointerEnter,onPointerLeave}){
  const [input,setInput]=useState(''),[query,setQuery]=useState(''),[composing,setComposing]=useState(false),[index,setIndex]=useState(0);
- const [section,setSection]=useState('eos');
+ const [section,setSection]=useState(Object.keys(systems)[0]);
  const pane=useRef(null),scroll=useRef(null);
  const matches=query?allPages.filter(page=>{
    const system=systems[page.system];

@@ -1,3 +1,4 @@
+import {QueryActions} from './query-form';
 import UnsavedConfirm from './unsaved-confirm';
 import React,{useEffect,useRef,useState} from 'react';
 import {Button,ConfigProvider,Dropdown,Form,Input,Modal,Pagination,Select,Steps,Table,Tag,message} from 'antd';
@@ -96,7 +97,7 @@ export function QueryButtons({onReset,extra,wide}){
     function position(){const field=[...form.querySelectorAll(":scope > .ant-form-item")].filter(item=>item.getClientRects().length).at(-1);if(!field)return;group.toggleAttribute('data-follow',Math.abs(field.getBoundingClientRect().top-group.getBoundingClientRect().top)<2);}
     const observer=new ResizeObserver(position);observer.observe(form);const mutations=new MutationObserver(position);mutations.observe(form,{subtree:true,attributes:true,attributeFilter:["class","hidden"]});position();return ()=>{observer.disconnect();mutations.disconnect()};
   },[]);
-  return <div className={wide?"plan-query-actions wide":"plan-query-actions"} ref={formRef}>{extra}<Button type="primary" htmlType="submit">查询</Button><Button onClick={onReset}>重置</Button></div>
+  return <div className={wide?"plan-query-actions wide":"plan-query-actions"} ref={formRef}>{extra}<QueryActions onReset={onReset}/></div>
 }
 function PlanEditor({record,close,save}){
   const [form]=Form.useForm();

@@ -5,6 +5,7 @@ const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright-core');
 
 const [entry = 'skill-check.html', ...options] = process.argv.slice(2);
+const expected = name => options.find(option => option.startsWith(`--${name}=`))?.split('=').slice(1).join('=');
 const componentClasses = options.filter(option => !option.startsWith('--'));
 const requiredComponents = componentClasses.length ? componentClasses : ['ant-table', 'ant-btn'];
 
@@ -12,6 +13,28 @@ async function assertComponent(locator, component) {
   await locator.waitFor({ state: 'visible', timeout: 5000 });
   assert(await locator.evaluate((element, name) => window.tcComponentMounted?.(element, name) === true, component),
     `Expected the installed shared component: ${component}`);
+}
+
+async function assertQueryActions(query) {
+  const queryButton=query.getByRole('button', { name:'查询', exact:true });
+  const resetButton=query.getByRole('button', { name:'重置', exact:true });
+  await assertComponent(queryButton,'ant-btn');
+  await assertComponent(resetButton,'ant-btn');
+  const measureButton=button=>button.evaluate(el=>{
+    const style=getComputedStyle(el), {left,right,top,height}=el.getBoundingClientRect();
+    return {left,right,top,height,background:style.backgroundColor,color:style.color,
+      border:style.borderTopColor,borderWidth:parseFloat(style.borderTopWidth),borderStyle:style.borderTopStyle};
+  });
+  const [submit,reset]=await Promise.all([measureButton(queryButton),measureButton(resetButton)]);
+  assert.equal(submit.background,'rgb(22, 119, 255)','Query must actually render a solid blue background');
+  assert.equal(submit.color,'rgb(255, 255, 255)','Query must render white text');
+  assert.equal(reset.background,'rgb(255, 255, 255)','Reset must actually render a white background');
+  assert.equal(reset.color,'rgb(31, 31, 31)','Reset must render dark text');
+  assert(reset.border==='rgb(217, 217, 217)' && reset.borderWidth===1 && reset.borderStyle==='solid',
+    'Reset must render a visible 1 px gray border');
+  assert(Math.abs(submit.height-32)<1 && Math.abs(reset.height-32)<1 &&
+    Math.abs(reset.left-submit.right-8)<1 && Math.abs(reset.top-submit.top)<1,
+    'Query and Reset must align at 32 px height with an 8 px gap');
 }
 
 async function assertStandardList(view) {
@@ -69,12 +92,7 @@ async function assertStandardList(view) {
   }
   assert(Math.abs(metrics.paddingTop - 12) < 1 && Math.abs(metrics.firstFieldTop - 12) < 1,
     'Expected 12 px from the query panel top to the first control');
-  await assertComponent(query.getByRole('button', { name: '查询', exact: true }), 'ant-btn');
-  await assertComponent(query.getByRole('button', { name: '重置', exact: true }), 'ant-btn');
-  assert(await query.getByRole('button', { name: '查询', exact: true }).evaluate(button => button.classList.contains('ant-btn-primary')),
-    'Query should use the Ant Design primary button');
-  assert(await query.getByRole('button', { name: '重置', exact: true }).evaluate(button => button.classList.contains('ant-btn-default')),
-    'Reset should use the Ant Design default button');
+  await assertQueryActions(query);
   assert(metrics.spread === null || metrics.spread < 1, 'Query value areas must have equal widths');
   const table = view.locator('.plan-result .ant-table').first();
   assert.equal((await table.locator('.ant-table-thead th').first().boundingBox()).height, 48);
@@ -120,6 +138,17 @@ async function verify() {
     await page.getByRole('navigation', { name: '系统页签' }).waitFor({ timeout: 5000 });
     await assertComponent(page.locator('.eos-frame').first(), 'eos-frame');
     const activeView = page.locator('.frame-view:not([hidden])').first();
+    const logo=page.locator('.frame-brand-button img');
+    await logo.waitFor();
+    assert(await logo.evaluate(async image => {
+      try { await image.decode(); return image.naturalWidth > 0; } catch { return false; }
+    }), 'Framework logo must render in the delivered page');
+    if (expected('system')) assert.equal(await page.locator('.eos-frame').getAttribute('data-tc-system'), expected('system'));
+    if (expected('route')) assert.equal(await activeView.getAttribute('data-tc-route'), expected('route'), 'The requested business page must be active');
+    if (expected('menus')) {
+      const entries = await page.getByRole('complementary', { name: '全局侧栏' }).locator('.ant-menu-title-content:visible').allTextContents();
+      assert.deepEqual(entries.map(entry => entry.trim()), expected('menus').split(','), 'The sidebar must match the requested modules');
+    }
     const view = await activeView.locator('iframe').count() ? activeView.frameLocator('iframe') : activeView;
     assert.equal(await view.locator('select:visible').count(), 0, 'Visible native select must use Ant Design Select');
     for (const component of requiredComponents) {
@@ -127,6 +156,18 @@ async function verify() {
       await assertComponent(view.locator('.' + component + ':visible').first(), component);
     }
     if (options.includes('--standard-list')) await assertStandardList(view);
+    if (options.includes('--query-actions')) await assertQueryActions(view.getByRole('region', {name:'查询区', exact:true}));
+    if(options.includes('--selection')){
+      const checkboxes=view.locator('.ant-table-tbody tr[data-row-key] .ant-checkbox-input');
+      const count=view.locator('[data-tc-selection-count]');
+      await checkboxes.nth(0).check();
+      await checkboxes.nth(1).check();
+      assert.equal(await count.innerText(), '已选 2 条');
+      assert.equal(await count.locator('.anticon-info-circle').count(),1,'Selection count requires the shared information icon');
+      await checkboxes.nth(0).uncheck();
+      await checkboxes.nth(1).uncheck();
+      assert.equal(await count.isVisible(),false,'Hide selection count at zero');
+    }
     const select = view.locator('.ant-select:visible').first();
     if (options.includes('--select') || await select.count()) {
       await assertComponent(select, 'ant-select');

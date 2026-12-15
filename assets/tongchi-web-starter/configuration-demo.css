@@ -171,3 +171,8 @@ button.workflow-group-chip{cursor:pointer}
  .tc-query-grid-actions { justify-content: flex-start; }
  .tc-query-grid-actions:nth-child(5n+1) { grid-column: -2 / -1; justify-content: flex-end; }
 }
+
+.tc-selection-status:has(> .tc-selection-count) { display: inline-flex; }
+.tc-selection-status:empty { display: none; }
+.tc-selection-count { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding-inline: 12px; border-radius: 4px; background: #f2f2f2; color: rgba(0,0,0,.88); white-space: nowrap; }
+.tc-selection-count .anticon { color: #1677ff; }

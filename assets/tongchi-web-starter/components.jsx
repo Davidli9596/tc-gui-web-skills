@@ -1,3 +1,4 @@
+import {QueryActions} from './query-form';
 import UnsavedConfirm from './unsaved-confirm';
 import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {createRoot} from 'react-dom/client';
@@ -273,7 +274,7 @@ function ShipmentQuery(){
       <label htmlFor="filter">运单状态</label>
       <Form.Item name="status" noStyle><ShipmentStatusSelect id="filter"/></Form.Item>
     </div>
-    <div className="query-actions" ref={actions}><Button type="primary" htmlType="submit">查询</Button><Button id="reset" onClick={()=>window.resetShipmentQuery()}>重置</Button></div>
+    <div className="query-actions" ref={actions}><QueryActions onReset={()=>window.resetShipmentQuery()}/></div>
   </Form>;
 }
 function ShipmentColumnResize({column}){

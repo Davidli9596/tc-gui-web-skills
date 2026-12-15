@@ -50,7 +50,7 @@ const {chromium}=require('playwright-core');
   await detail.getByText('消防通道畅通',{exact:true}).waitFor();
   await detail.locator('.ant-drawer-close').click();
   await detail.waitFor({state:'hidden'});
-  assert(await detailButton.evaluate(el=>el===document.activeElement));
+  await page.waitForFunction(el=>el===document.activeElement,await detailButton.elementHandle());
   await page.setViewportSize({width:640,height:820});
   await entry.click();
   assert.equal((await editor.boundingBox()).width,640);
