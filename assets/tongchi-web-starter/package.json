@@ -1,10 +1,10 @@
 {
   "name": "tc-gui-web-starter",
-  "version": "0.5.4-alpha.27",
+  "version": "0.5.4-alpha.28",
   "private": true,
   "scripts": {
     "build": "esbuild components.jsx --bundle --minify --format=iife --legal-comments=eof --loader:.csv=dataurl --loader:.svg=dataurl --outfile=ant-components.js",
-    "test": "node verify-project.cjs skill-check.html ant-table ant-btn ant-select --standard-list --detail-style --edit && node acceptance.cjs && node shared-list-rules.cjs && npm run test:shipments",
+    "test": "node verify-project.cjs skill-check.html ant-table ant-btn ant-select --standard-list --detail-style --edit && node acceptance.cjs && node shared-list-rules.cjs && node approval-template-check.cjs && npm run test:shipments",
     "test:selectors": "node selector-fields.cjs",
     "test:crm": "node verify-project.cjs crm-demo.html ant-table ant-btn ant-select --standard-list --detail-style --edit --system=crm --selection --route=crm:customer-list --menus=客户管理,客户列表",
     "test:shipments": "node verify-project.cjs index.html ant-table ant-btn ant-select --standard-list --system=tms --route=tms:shipments",

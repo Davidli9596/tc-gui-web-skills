@@ -55,7 +55,7 @@
 .eos-frame .frame-global.collapsed .frame-global-menu{overflow:visible}
 .frame-global-footer{display:flex;align-items:center;height:49px;border-top:1px solid #f0f0f0;flex:none;padding-inline:16px}
 .frame-global.collapsed .frame-global-footer{padding:0;justify-content:center}
-.eos-frame .frame-workspace .system-tabs{height:48px;padding:8px 12px;gap:8px}
+.eos-frame .frame-workspace .system-tabs{height:40px;padding:8px 12px 0;gap:8px}
 .eos-frame .system-tab{background:#fff;height:30px}
 .eos-frame .system-tab.active{color:#fff;background:#3370ff}
 .eos-frame .system-tab.active .system-tab-label:hover,.eos-frame .system-tab.active .system-tab-close{color:#fff}
@@ -73,7 +73,7 @@
 .eos-menu-recent>div{position:relative;display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;max-height:72px;overflow:hidden}
 .eos-menu-recent-item[inert]{visibility:hidden}
 .eos-menu-recent .ant-btn{border:0;background:#f2f2f2}
-.eos-menu-system{padding-top:16px}.eos-menu-system h3{margin:0 0 8px;padding-bottom:8px;border-bottom:1px solid #eee;font-size:14px}
+.eos-menu-system{padding:16px 8px 0}.eos-menu-system h3{margin:0 0 8px;padding-bottom:8px;border-bottom:1px solid #eee;font-size:14px}
 .eos-menu-category{padding:6px 8px}
 .eos-menu-category>strong{display:block;color:#3370ff;margin-bottom:4px}
 .eos-menu-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}

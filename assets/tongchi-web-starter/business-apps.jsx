@@ -1,8 +1,19 @@
 import React from 'react';
-import {TeamOutlined} from '@ant-design/icons';
+import {ApartmentOutlined,TeamOutlined} from '@ant-design/icons';
 import Customers from './crm-customers';
+import ApprovalTemplateDemo from './approval-template-demo';
 
 export const businessApps={
+ approval:{
+  system:'eos',
+  name:'EOS 同驰云枢',
+  short:'EOS',
+  groups:[{key:'approval',label:'审批中心',icon:<ApartmentOutlined/>,children:[
+   {key:'template-editor',label:'流程模板-编辑'},
+  ]}],
+  defaultRoute:'template-editor',
+  pages:{'template-editor':ApprovalTemplateDemo},
+ },
  crm:{
   system:'crm',
   name:'CRM 客户管理',
