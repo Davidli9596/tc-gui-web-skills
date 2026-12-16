@@ -237,7 +237,13 @@ function Framework({onReset,openShipments,downloads,OverlayHost}){
    setHeaderPanel(null);
    choose(key);
  }
- function closeMany(keys){
+ const tabCloseGuards=useRef(new Map());
+ async function closeMany(keys){
+   for(const key of keys){
+     if(tabs.find(tab=>tab.key===key)?.fixed)continue;
+     const guard=tabCloseGuards.current.get(key);
+     if(guard&&!(await guard()))return;
+   }
    setState(old=>{
      const remove=new Set(keys.filter(key=>!old.tabs.find(tab=>tab.key===key)?.fixed));
      const tabs=old.tabs.filter(tab=>!remove.has(tab.key)),recent=old.recent.filter(key=>!remove.has(key));
@@ -374,7 +380,7 @@ function Framework({onReset,openShipments,downloads,OverlayHost}){
      <SystemTabs tabs={tabs} active={active} onActivate={choose} onClose={key=>closeMany([key])} contextItems={contextItems} onContext={context} onReorder={reorderTabs} showTitleTooltip={false} tabInformation={tabHints?tab=>demoMenuInformation[tab.key]||{description:'打开'+tab.title+'。'}:undefined}/>
      <div className="frame-content" ref={content}>
        {tabs.map(tab=><div key={tab.key+'-'+(tab.version||0)} className="frame-view" data-tc-route={tab.key} hidden={active!==tab.key}>
-        {app?React.createElement(app.pages[tab.key.slice(app.system.length+1)],{onExport:(rows,spec)=>{setTool('下载中心');downloads.exportShipments(rows,spec)}}):tab.key==='eos:task-list'?<TaskList landing={landing[tab.key]}/>:tab.key==='eos:message-list'?<MessageCenter landing={landing[tab.key]} messages={messages} markMessages={markMessages}/>:tab.key==='eos:workbench'?<Workbench openCenter={openCenter} choose={choose} messages={messages}/>:tab.key==='tms:routes'?<RoutesPreview/>:tab.key==='tms:inspection'?<InspectionPlans/>:tab.key==='tms:shipments'?<iframe ref={shipmentFrame} className="frame-shipment-content" title="运单工作区" src={`index.html?${shipmentContentParams}`}/>:<div className="frame-module"><strong>{tab.title}</strong><Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="导航样板页面"/></div>}
+        {app?React.createElement(app.pages[tab.key.slice(app.system.length+1)],{registerCloseGuard:guard=>{if(guard)tabCloseGuards.current.set(tab.key,guard);else tabCloseGuards.current.delete(tab.key)},onExport:(rows,spec)=>{setTool('下载中心');downloads.exportShipments(rows,spec)}}):tab.key==='eos:task-list'?<TaskList landing={landing[tab.key]}/>:tab.key==='eos:message-list'?<MessageCenter landing={landing[tab.key]} messages={messages} markMessages={markMessages}/>:tab.key==='eos:workbench'?<Workbench openCenter={openCenter} choose={choose} messages={messages}/>:tab.key==='tms:routes'?<RoutesPreview/>:tab.key==='tms:inspection'?<InspectionPlans/>:tab.key==='tms:shipments'?<iframe ref={shipmentFrame} className="frame-shipment-content" title="运单工作区" src={`index.html?${shipmentContentParams}`}/>:<div className="frame-module"><strong>{tab.title}</strong><Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="导航样板页面"/></div>}
        </div>)}
        {!active&&<div className="frame-module frame-no-route"><Button type="primary" onClick={openMenu}>打开菜单导航</Button></div>}
      </div>

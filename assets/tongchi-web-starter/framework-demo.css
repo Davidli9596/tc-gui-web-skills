@@ -14,7 +14,7 @@
 .frame-resizer{position:absolute;right:-3px;top:0;bottom:0;width:6px;z-index:2;cursor:col-resize;touch-action:none}
 .frame-resizer:focus-visible{outline:2px solid #3370ff}
 .frame-workspace{display:flex;flex-direction:column;flex:1}
-.frame-content{flex:1;min-height:0;padding:12px}
+.frame-content{--tc-workspace-inset:12px;flex:1;min-height:0;padding:var(--tc-workspace-inset)}
 .frame-routes{height:100%;display:flex;gap:8px}
 .frame-route-tree{position:relative;flex:none;background:#fff;border-radius:4px}
 .frame-tree-handle.ant-btn{position:absolute;right:-8px;top:50%;transform:translateY(-50%);z-index:2;height:48px;width:16px;min-width:16px;padding:0;background:#edf0f3;color:#595959;border-radius:0 8px 8px 0}
