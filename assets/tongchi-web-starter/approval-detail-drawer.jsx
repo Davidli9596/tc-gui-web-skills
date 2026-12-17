@@ -2,7 +2,7 @@ import React,{useRef,useState} from 'react';
 import {Alert,Button,Descriptions,Form,Input} from 'antd';
 import Drawer from './shared-drawer';
 
-const stamps=new Map([['草稿','draft'],['审批中','in-review'],['已通过','approved'],['已驳回','rejected'],
+const stamps=new Map([['草稿','draft'],['审批中','in-review'],['待执行','pending-execution'],['已通过','approved'],['已驳回','rejected'],
   ['已撤回','recalled'],['已撤销','withdrawn'],['已作废','voided']]);
 
 export default function ApprovalDetailDrawer({record,canReview=false,onReview,onClose}) {

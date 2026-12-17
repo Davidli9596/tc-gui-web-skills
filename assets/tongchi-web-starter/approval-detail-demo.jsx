@@ -8,12 +8,12 @@ export default function ApprovalDetailDemo(){
   const [status,setStatus]=useState('审批中');
   const [opinion,setOpinion]=useState('');
   const rows=[{id:number,name:'采购申请审批',status},
-    ...['草稿','已撤回','已作废'].map((state,index)=>({id:'FL-250217-00'+(index+2),name:'采购申请审批',status:state}))];
+    ...['草稿','待执行','已通过','已驳回','已撤回','已撤销','已作废'].map((state,index)=>({id:'FL-250217-00'+(index+2),name:'采购申请审批',status:state}))];
   const current=rows.find(row=>row.id===view?.id);
   const currentStatus=current?.status;
   const details=[['流程编号',current?.id],['流程名称','采购申请审批'],['流程模板','标准采购审批模板'],
     ['发起人','张敏'],['所属部门','采购部'],['发起时间','2025-02-17 10:26'],['流程状态',currentStatus],
-    ['当前节点',currentStatus==='审批中'?'部门负责人':currentStatus==='草稿'?'未提交':'已结束'],['申请金额','¥ 28,600']];
+    ['当前节点',currentStatus==='审批中'?'部门负责人':currentStatus==='草稿'?'未提交':currentStatus==='待执行'?'等待执行':'已结束'],['申请金额','¥ 28,600']];
   return <section className="plan-result">
     <div className="plan-table"><Table rowKey="id" pagination={false} dataSource={rows}
       columns={[{title:'流程编号',dataIndex:'id'},{title:'流程名称',dataIndex:'name'},{title:'状态',dataIndex:'status'},
