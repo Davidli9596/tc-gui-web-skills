@@ -4,12 +4,12 @@ import Drawer from './shared-drawer';
 
 const stamps={'审批中':'in-review','已通过':'approved','已驳回':'rejected'};
 
-export default function ApprovalDetailDrawer({record,canReview,onReview,onClose}) {
+export default function ApprovalDetailDrawer({record,canReview=false,onReview,onClose}) {
   const [form]=Form.useForm();
   const [pending,setPending]=useState(null);
   const [error,setError]=useState('');
   const busy=useRef(false);
-  const reviewable=record.status==='审批中'&&canReview;
+  const reviewable=record.status==='审批中'&&canReview===true;
   async function submit(decision) {
     if(!reviewable||busy.current)return;
     busy.current=true;
