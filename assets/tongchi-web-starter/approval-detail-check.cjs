@@ -1,0 +1,35 @@
+const assert=require('node:assert/strict');
+const {chromium}=require('playwright-core');
+const {pathToFileURL}=require('node:url');
+const {resolve}=require('node:path');
+
+(async()=>{
+  const browser=await chromium.launch({channel:'chrome'});
+  try{
+    const page=await browser.newPage();
+    page.setDefaultTimeout(6000);
+    for(const [button,expected] of [['驳回','已驳回'],['通过','已通过']]){
+      await page.goto(pathToFileURL(resolve('approval-template-demo.html')).href);
+      await page.locator('.frame-global').getByText('流程管理',{exact:true}).click();
+      await page.getByRole('button',{name:'查看详情',exact:true}).click();
+      const drawer=page.getByRole('dialog');
+      assert.equal(await drawer.locator('.ant-drawer-body').evaluate(body=>getComputedStyle(body).padding),'20px');
+      const stamp=drawer.getByRole('img',{name:'审批中',exact:true});
+      await stamp.evaluate(image=>image.decode());
+      const warning=await drawer.locator('.ant-alert-warning').boundingBox();
+      const details=await drawer.locator('.ant-descriptions').boundingBox();
+      assert(warning.y<details.y);
+      const colors=await drawer.locator('.ant-drawer-footer button').evaluateAll(buttons=>buttons.map(button=>getComputedStyle(button).backgroundColor));
+      assert.deepEqual(colors,['rgb(255, 77, 79)','rgb(49, 204, 41)']);
+      await drawer.getByRole('button',{name:button,exact:true}).click();
+      await drawer.getByText('请输入审批意见',{exact:true}).waitFor();
+      await drawer.getByRole('textbox',{name:'审批意见'}).fill('已核对申请资料');
+      await drawer.getByRole('button',{name:button,exact:true}).click();
+      await drawer.getByRole('img',{name:expected,exact:true}).waitFor();
+      assert.equal(await drawer.locator('.ant-drawer-footer').count(),0);
+    }
+    console.log('PASS approval drawer stamp, warning, spacing and both review actions');
+  }finally{
+    await browser.close();
+  }
+})().catch(error=>{console.error(error);process.exitCode=1});

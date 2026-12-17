@@ -223,3 +223,9 @@ button.workflow-group-chip{cursor:pointer}
 .tc-list-toolbar:has(.ant-tabs){border-bottom:1px solid #f0f0f0}
 .tc-list-toolbar .ant-tabs-nav{margin-bottom:0}
 .tc-list-toolbar .ant-tabs-nav::before{border-bottom:0}
+
+.tc-approval-drawer-body{display:grid;gap:12px}
+.tc-approval-drawer-summary{display:flex;align-items:flex-start;gap:12px}
+.tc-approval-drawer-summary .ant-alert{flex:1;min-width:0}
+.tc-approval-drawer-stamp{width:88px;max-width:25%;height:auto}
+.tc-approval-drawer-actions{display:flex;justify-content:flex-end;gap:8px}

@@ -1,6 +1,7 @@
 import React from 'react';
 import {ApartmentOutlined,TeamOutlined} from '@ant-design/icons';
 import Customers from './crm-customers';
+import ApprovalDetailDemo from './approval-detail-demo';
 import ApprovalTemplateDemo from './approval-template-demo';
 
 export const businessApps={
@@ -10,9 +11,10 @@ export const businessApps={
   short:'EOS',
   groups:[{key:'approval',label:'审批中心',icon:<ApartmentOutlined/>,children:[
    {key:'template-editor',label:'流程模板-编辑'},
+   {key:'approval-detail',label:'流程管理'},
   ]}],
   defaultRoute:'template-editor',
-  pages:{'template-editor':ApprovalTemplateDemo},
+  pages:{'template-editor':ApprovalTemplateDemo,'approval-detail':ApprovalDetailDemo},
  },
  crm:{
   system:'crm',
