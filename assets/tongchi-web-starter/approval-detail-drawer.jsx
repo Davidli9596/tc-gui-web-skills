@@ -2,13 +2,15 @@ import React,{useRef,useState} from 'react';
 import {Alert,Button,Descriptions,Form,Input} from 'antd';
 import Drawer from './shared-drawer';
 
-const stamps={'审批中':'in-review','已通过':'approved','已驳回':'rejected'};
+const stamps=new Map([['草稿','draft'],['审批中','in-review'],['已通过','approved'],['已驳回','rejected'],
+  ['已撤回','recalled'],['已撤销','withdrawn'],['已作废','voided']]);
 
 export default function ApprovalDetailDrawer({record,canReview=false,onReview,onClose}) {
   const [form]=Form.useForm();
   const [pending,setPending]=useState(null);
   const [error,setError]=useState('');
   const busy=useRef(false);
+  const stamp=stamps.get(record.status);
   const reviewable=record.status==='审批中'&&canReview===true;
   async function submit(decision) {
     if(!reviewable||busy.current)return;
@@ -35,7 +37,7 @@ export default function ApprovalDetailDrawer({record,canReview=false,onReview,on
     <div className="tc-approval-drawer-body">
       <div className="tc-approval-drawer-summary">
         <Alert showIcon type={record.status==='审批中'?'warning':'info'} title="审批流转记录" description={record.history}/>
-        {stamps[record.status]&&<img className="tc-approval-drawer-stamp" src={'workflow-status/'+stamps[record.status]+'.svg'} alt={record.status}/>}
+        {stamp&&<img className="tc-approval-drawer-stamp" src={'workflow-status/'+stamp+'.svg'} alt={record.status}/>}
       </div>
       <Descriptions bordered size="small" column={1} items={record.details}/>
       {reviewable&&<Form form={form} layout="vertical">

@@ -13,6 +13,7 @@
 | 待执行 | 警示橙 | [pending-execution.svg](../assets/workflow-status/pending-execution.svg) |
 | 已通过 | 成功绿 | [approved.svg](../assets/workflow-status/approved.svg) |
 | 已驳回 | 错误红 | [rejected.svg](../assets/workflow-status/rejected.svg) |
+| 已撤回 | 中性灰 | [recalled.svg](../assets/workflow-status/recalled.svg) |
 | 已撤销 | 中性灰 | [withdrawn.svg](../assets/workflow-status/withdrawn.svg) |
 | 已作废 | 错误红 | [voided.svg](../assets/workflow-status/voided.svg) |
 

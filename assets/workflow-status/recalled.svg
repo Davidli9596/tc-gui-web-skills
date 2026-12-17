@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80">
+  <g fill="none" stroke="#595959" opacity=".65" transform="rotate(-15 40 40)">
+    <circle cx="40" cy="40" r="36" stroke-width="2"/>
+    <circle cx="40" cy="40" r="32"/>
+    <path d="M16 30h48M16 50h48"/>
+    <text x="40" y="45" fill="#595959" stroke="none" text-anchor="middle" font-family="system-ui, sans-serif" font-size="16" font-weight="700">已撤回</text>
+  </g>
+</svg>

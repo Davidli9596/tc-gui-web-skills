@@ -20,13 +20,14 @@ const {resolve}=require('node:path');
     for(const [button,expected] of [['驳回','已驳回'],['通过','已通过']]){
       await page.goto(pathToFileURL(resolve('approval-template-demo.html')).href);
       await page.locator('.frame-global').getByText('流程管理',{exact:true}).click();
-      await page.getByRole('button',{name:'无审批权限查看',exact:true}).click();
+      const pending=page.getByRole('row').filter({hasText:'FL-250217-001'});
+      await pending.getByRole('button',{name:'无审批权限查看',exact:true}).click();
       const drawer=page.getByRole('dialog');
       await drawer.waitFor();
       await checkReadOnly(drawer,'审批中','in-review');
       await drawer.locator('.ant-drawer-close').click();
       await drawer.waitFor({state:'hidden'});
-      await page.getByRole('button',{name:'查看详情',exact:true}).click();
+      await pending.getByRole('button',{name:'查看详情',exact:true}).click();
       assert.equal(await drawer.locator('.ant-drawer-body').evaluate(body=>getComputedStyle(body).padding),'20px');
       const stamp=drawer.getByRole('img',{name:'审批中',exact:true});
       await stamp.evaluate(image=>image.decode());
@@ -44,11 +45,24 @@ const {resolve}=require('node:path');
       await checkReadOnly(drawer,expected,stampFile);
       await drawer.locator('.ant-drawer-close').click();
       await drawer.waitFor({state:'hidden'});
-      await page.getByRole('button',{name:'查看详情',exact:true}).click();
+      await pending.getByRole('button',{name:'查看详情',exact:true}).click();
       await drawer.waitFor();
       await checkReadOnly(drawer,expected,stampFile);
     }
-    console.log('PASS approval drawer stamp, warning, spacing, review actions and three read-only states');
+    await page.getByRole('dialog').locator('.ant-drawer-close').click();
+    await page.getByRole('dialog').waitFor({state:'hidden'});
+    for(const [status,file] of [['草稿','draft'],['已撤回','recalled'],['已作废','voided']]){
+      for(const entry of ['查看详情','无审批权限查看']){
+        const row=page.getByRole('row').filter({has:page.getByRole('cell',{name:status,exact:true})});
+        await row.getByRole('button',{name:entry,exact:true}).click();
+        const drawer=page.getByRole('dialog');
+        await drawer.waitFor();
+        await checkReadOnly(drawer,status,file);
+        await drawer.locator('.ant-drawer-close').click();
+        await drawer.waitFor({state:'hidden'});
+      }
+    }
+    console.log('PASS approval drawer stamp, warning, spacing, review actions and six read-only states');
   }finally{
     await browser.close();
   }
