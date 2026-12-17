@@ -219,3 +219,7 @@ button.workflow-group-chip{cursor:pointer}
 .tc-designer-drag-handle{display:grid;place-items:center;width:24px;cursor:grab}
 .tc-trial-form :is(.ant-input-number,.ant-picker){width:100%}
 .tc-trial-form .tc-designer-vertical{display:flex;flex-direction:column;gap:8px}
+
+.tc-list-toolbar:has(.ant-tabs){border-bottom:1px solid #f0f0f0}
+.tc-list-toolbar .ant-tabs-nav{margin-bottom:0}
+.tc-list-toolbar .ant-tabs-nav::before{border-bottom:0}

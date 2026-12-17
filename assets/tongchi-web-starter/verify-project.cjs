@@ -98,6 +98,7 @@ async function assertStandardList(view) {
     const outer = content?.getBoundingClientRect();
     return {
       fields,
+      queryWidth:el.clientWidth,
       paddingTop: parseFloat(getComputedStyle(el).paddingTop),
       firstFieldTop: Math.min(...fields.map(field => field.top)) - area.top,
       gap: result.getBoundingClientRect().top - area.bottom,
@@ -110,6 +111,12 @@ async function assertStandardList(view) {
     assert(metrics.contentEdges.every(edge=>Math.abs(edge-12)<1), 'Expected 12 px of workspace padding around the query area');
   }
   assert(metrics.fields.length, 'Populate at least one labelled query field');
+  const expectedColumns=1+[736,1098,1460,1822].filter(width=>metrics.queryWidth>=width).length;
+  const firstTop=metrics.fields[0].top;
+  const firstRowFields=metrics.fields.filter(field=>Math.abs(field.top-firstTop)<1).length;
+  assert.equal(firstRowFields,Math.min(metrics.fields.length,expectedColumns),
+    `Query fields must use the responsive grid at ${metrics.queryWidth} px`);
+
   for (const { name, width, slotWidth, height, inset } of metrics.fields) {
     assert(width > 32 && Math.abs(width - slotWidth) < 1 && Math.abs(inset) < 1,
       `Query control "${name}" must fill its value slot`);
@@ -201,6 +208,16 @@ async function verify() {
     assert.equal(mountedVersion,requiredVersion,'The actual business view must load the same Tongchi runtime as its shell');
     if (options.includes('--standard-list') || options.includes('--table-inset')) await assertTableInset(view);
     if (options.includes('--standard-list')) await assertStandardList(view);
+    const expectedActions=expected('actions');
+    if(expectedActions!==undefined){
+      const actionGroup=view.locator('.plan-result .tc-list-actions:visible');
+      await actionGroup.waitFor();
+      const controls=actionGroup.locator('button:visible,a:visible,[role=button]:visible');
+      const actual=await controls.evaluateAll(elements=>elements.map(element=>
+        (element.getAttribute('aria-label')||element.innerText).trim().replace(/\s+/g,' ')));
+      const wanted=expectedActions.split(',').map(name=>name.trim()).filter(Boolean);
+      assert.deepEqual(actual,wanted,'Visible list business actions must match the PRD for this role and state');
+    }
     if (options.includes('--query-actions')) await assertQueryActions(view.getByRole('region', {name:'查询区', exact:true}));
     if(options.includes('--selection')){
       const checkboxes=view.locator('.ant-table-tbody tr[data-row-key] .ant-checkbox-input');
@@ -243,6 +260,20 @@ async function verify() {
       await page.getByRole('dialog', { name: title, exact: true }).waitFor({ state: 'hidden' });
     }
     if (options.includes('--edit')) await assertEditLayout(page, view);
+    if(expected('create-surface')){
+      const surface=expected('create-surface');
+      assert(['modal','drawer','tab'].includes(surface),'Expected --create-surface=modal, drawer, or tab');
+      const tabs=page.locator('.system-tab:visible');
+      const before=await tabs.count();
+      await view.locator('.tc-list-actions').getByRole('button',{name:expected('create-label')||'新增',exact:true}).click();
+      const selector={modal:'.ant-modal:visible',drawer:'.ant-drawer:visible',tab:'.frame-view:visible'}[surface];
+      await page.locator(selector).last().waitFor();
+      if(surface==='tab')await page.waitForFunction(count=>document.querySelectorAll('.system-tab').length===count+1,before);
+      assert.equal(await tabs.count(),before+(surface==='tab'?1:0),'One create action must open exactly its declared surface');
+      for(const kind of ['modal','drawer']){
+        assert.equal(await page.locator('.ant-'+kind+':visible').count(),surface===kind?1:0);
+      }
+    }
     assert.deepEqual(errors, []);
     console.log('PASS: rendered Tongchi framework and React-rendered Ant Design controls in the deliverable');
   } finally {

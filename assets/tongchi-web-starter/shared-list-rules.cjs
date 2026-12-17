@@ -29,6 +29,22 @@ async function checkQuery(form) {
   for(const file of ['price-plans.html','price-adjustments.html','framework.html','index.html']){
    await open(file);
    if(errors.length)throw Error(errors.join("\n"));
+   if(file==='framework.html'){
+    const toolbar=page.locator('.frame-task-results .tc-list-toolbar');
+    const separator=await toolbar.evaluate(row=>{
+     const tabs=document.querySelector('.frame-task-tabs').cloneNode(true);
+     row.querySelector('.tc-list-actions').append(tabs);
+     try{
+      const nav=tabs.querySelector('.ant-tabs-nav');
+      const {left,right}=row.getBoundingClientRect();
+      const list=row.parentElement.getBoundingClientRect();
+      return [left-list.left,list.right-right,getComputedStyle(row).borderBottomWidth,
+       getComputedStyle(nav,'::before').borderBottomWidth];
+     }finally{tabs.remove()}
+    });
+    assert.deepEqual(separator,[0,0,'1px','0px'],'The separator must span the complete toolbar');
+   }
+
    const view=file==='index.html'?page.frameLocator('iframe[title=运单工作区]'):page;
    const form=view.locator('.tc-query-grid:visible').first();
    for(const width of [1440,1050,800]){
