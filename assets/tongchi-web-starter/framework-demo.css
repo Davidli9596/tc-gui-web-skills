@@ -233,13 +233,15 @@
 .frame-workbench{height:100%;overflow:auto;display:flex;flex-direction:column;gap:12px}
 .frame-workbench-lists{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .frame-workbench-list,.frame-subsystems{padding:12px}
-.frame-workbench-list{min-height:300px}
+.frame-workbench-list{min-height:300px;min-width:0;display:flex;flex-direction:column}
 .frame-workbench h3{margin:0;font-size:15px}
-.frame-workbench-categories{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.frame-workbench-categories{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px;min-width:0;flex:none}
 .frame-workbench-categories .ant-btn-text{background:#f4f5f7;color:#595959}
-.frame-workbench-list article{padding:7px 8px;border-radius:4px}
+.frame-workbench-list article{padding:7px 8px;border-radius:4px;min-width:0;flex:none;display:flex;flex-direction:column;gap:4px;overflow-wrap:anywhere}
+.frame-workbench-list article>div{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px;min-width:0}
+.frame-workbench-list article>div .ant-tag{flex:none;margin-inline-end:0}
 .frame-workbench-list article strong{font-weight:400}
-.frame-workbench-list small{display:block;margin-top:4px}
+.frame-workbench-list small{display:block;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.5}
 .frame-subsystems{flex:1}
 .frame-subsystem-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(216px,100%),1fr));gap:12px;margin-top:12px}
 .frame-subsystem-card{width:100%;min-height:96px;position:relative;display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #eee;border-radius:8px;background:#fff;text-align:left;font:inherit;cursor:pointer}
