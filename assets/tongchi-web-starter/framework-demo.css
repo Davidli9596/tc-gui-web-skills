@@ -238,8 +238,8 @@
 .frame-workbench-categories{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px;min-width:0;flex:none}
 .frame-workbench-categories .ant-btn-text{background:#f4f5f7;color:#595959}
 .frame-workbench-list article{padding:7px 8px;border-radius:4px;min-width:0;flex:none;display:flex;flex-direction:column;gap:4px;overflow-wrap:anywhere}
-.frame-workbench-list article>div{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px;min-width:0}
-.frame-workbench-list article>div .ant-tag{flex:none;margin-inline-end:0}
+.frame-workbench-list article>div{display:block;min-width:0;line-height:1.6}
+.frame-workbench-list article>div .ant-tag{margin-inline-end:4px}
 .frame-workbench-list article strong{font-weight:400}
 .frame-workbench-list small{display:block;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.5}
 .frame-subsystems{flex:1}

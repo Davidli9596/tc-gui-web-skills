@@ -14,18 +14,26 @@ import SystemTabs from './system-tabs';
 import {ListToolbar} from './table-tools';
 import {QueryButtons} from './query-form';
 
-const messageCategories=['全部','未读','系统通知','安全告警','业务消息'];
+const workbenchEntry=document.querySelector('#frameworkDemo')?.dataset.entry==='workbench';
+const messageCategories=['全部','未读','系统通知','安全告警','业务消息',...(workbenchEntry?['门店管理','商品相关','仓储相关','系统工具','投诉相关','意见建议']:[])];
 const taskCategories=['待处理','已处理','我发起','抄送我'];
-const previewDate='2025-02-17';
+const previewDate=workbenchEntry?'2026-12-22':'2025-02-17';
 const previewTime=previewDate+' 15:22:59';
 const messageColors={'安全告警':'red','系统通知':'blue','业务消息':'orange'};
 const messagePreview=[
+ ...(workbenchEntry?[{type:'门店管理',title:'华东区域门店叫货安排及节假日配送时间调整通知，请各门店负责人核对本周计划',summary:'请按调整后的时段确认叫货计划。',sender:'华东区域门店运营支持中心负责人 陈晓',date:'2026-12-22 08:17:03',unread:true},
+ {type:'商品相关',title:'生鲜商品资料、类目归属及商品规格变更审核提醒',summary:'请核对商品信息。',unread:true},
+ {type:'仓储相关',title:'仓储配送异常及跨区域补货任务通知',summary:'请核对配送安排。',unread:true},
+ {type:'系统工具',title:'系统维护通知：审批中心及任务联动升级安排',summary:'升级期间请关注任务状态。',sender:'2688 韩雪',date:'2026-12-22 09:32:03',unread:true},
+ {type:'投诉相关',title:'门店客户投诉处理进度提醒',summary:'请跟进处理结果。',unread:false},
+ {type:'意见建议',title:'业务流程优化建议收集',summary:'请提交建议。',unread:false}]:[]),
  {type:'安全告警',title:'价格审批权限即将到期',summary:'请核对授权范围并更新相关审批权限。',unread:true},
  {type:'系统通知',title:'系统升级通知，请注意查收',summary:'升级期间部分业务入口将暂停服务，请提前完成处理。',details:['优化菜单检索和系统内导航。','更新任务处理与通知查询体验。','升级结束后可刷新页面并继续办理。'],unread:true},
  {type:'业务消息',system:'PIM',title:'商品资料审核提醒',summary:'有一批商品资料等待审核，请核对商品状态。',unread:true},
  {type:'业务消息',system:'CRM',title:'督导通知',summary:'督导记录已更新，请查看相关门店的跟进进度。',unread:true}
 ];
 const taskPreview=[
+ ...(workbenchEntry?[{type:'待处理',system:'EOS',title:'蜀海供应链（上海）有限公司采购合同审批及供应商资质变更审核申请，请负责人核对附件与审批事项',summary:'采购审批待处理。',sender:'2688 韩雪',date:'2026-12-22 09:19:09',unread:true}]:[]),
  {type:'待处理',system:'CRM',title:'调价申请待审核',summary:'请核对供价方案及计划生效时间。',unread:true},
  {type:'待处理',system:'PIM',title:'商品资料待复核',summary:'请查看商品属性和附件是否完整。',unread:true},
  {type:'已处理',title:'商品信息变更已审核',summary:'审核结果已发回申请人。'},
@@ -104,7 +112,7 @@ const demoMenuInformation={
 const demoSearchFields=['name','system','code'];
 const initial=app?[]:['pim:reference-price','pim:price','eos:workbench','eos:task-list'].map(key=>({...byKey(key),title:byKey(key).label,fixed:key==='pim:reference-price'}));
 const appRoute=app&&byKey(app.system+':'+app.defaultRoute);
-const initialState=appRoute?{tabs:[{...appRoute,title:appRoute.label}],active:appRoute.key,recent:[appRoute.key]}:{tabs:initial,active:'eos:task-list',recent:['eos:task-list','eos:workbench','pim:price','pim:reference-price']};
+const initialState=appRoute?{tabs:[{...appRoute,title:appRoute.label}],active:appRoute.key,recent:[appRoute.key]}:{tabs:initial,active:workbenchEntry?'eos:workbench':'eos:task-list',recent:workbenchEntry?['eos:workbench','eos:task-list','pim:price','pim:reference-price']:['eos:task-list','eos:workbench','pim:price','pim:reference-price']};
 const entryParams=new URLSearchParams(location.search);
 const shipmentEntry=entryParams.get('page')==='shipments';
 const shipmentContentParams=new URLSearchParams({embedded:'1'});
@@ -581,9 +589,9 @@ function WorkbenchList({kind,title,openCenter,messages}){
  return <section className="frame-workbench-list">
   <header><h3>{title}</h3><Button type="link" onClick={()=>openCenter(kind,category)}>查看更多 <RightOutlined/></Button></header>
   <div className="frame-workbench-categories">{options.map(label=><Button size="small" key={label} type={category===label?'primary':'text'} aria-pressed={category===label} onClick={()=>setCategory(label)}>{label} ({entries.filter(entry=>filter(entry,label)).length})</Button>)}</div>
-  {entries.filter(entry=>filter(entry,category)).map(entry=><article key={entry.title}>
+  {entries.filter(entry=>filter(entry,category)).slice(0,3).map(entry=><article key={entry.title}>
     <div>{isMessage?<MessageTag entry={entry}/>:<SystemTag system={entry.system}/>}<strong>{entry.title}</strong></div>
-    <small>发起人：示例用户　发起时间：{previewTime}</small>
+    <small>{isMessage?'发布人':'发起人'}：{entry.sender||(workbenchEntry?'2688 韩雪':'示例用户')}　{isMessage?'发布时间':'发起时间'}：{entry.date||previewTime}</small>
   </article>)}
  </section>;
 }
