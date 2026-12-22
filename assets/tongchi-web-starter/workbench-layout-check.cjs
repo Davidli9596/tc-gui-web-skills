@@ -86,21 +86,93 @@ const {resolve}=require('node:path');
   await page.setViewportSize({width:1440,height:960});
   await page.reload();
   await openWorkbench();
-  await lists.first().getByRole('button',{name:/^已处理/}).click();
-  await lists.first().getByRole('button',{name:/查看更多/}).click();
-  await page.getByRole('tab',{name:'已处理',exact:true}).waitFor();
-  assert.equal(await page.getByRole('tab',{name:'已处理',exact:true}).getAttribute('aria-selected'),'true');
+  // Verify the displayed content, not just the route and record count.
+  async function summaryRows(list){
+   return list.locator('article').evaluateAll(rows=>rows.map(row=>({
+    id:row.dataset.recordId,title:row.querySelector('strong').textContent,
+    tags:[...row.querySelectorAll('.ant-tag')].map(tag=>tag.textContent),
+    metadata:row.querySelector('small').textContent
+   })));
+  }
+  for(const side of [0,1]){
+   await openWorkbench();
+   const labels=await lists.nth(side).locator('.frame-workbench-categories button').allTextContents();
+   for(const item of labels){
+    await openWorkbench();
+    const list=lists.nth(side);
+    const [,category,totalText]=item.match(/^(.*?) \((\d+)\)$/);
+    const total=Number(totalText);
+    await list.getByRole('button',{name:item,exact:true}).click();
+    const summary=await summaryRows(list);
+    assert.equal(summary.length,Math.min(3,total),category);
+    await list.getByRole('button',{name:/查看更多/}).click();
+    if(side===0){
+     const tab=page.getByRole('tab',{name:category,exact:true});
+     await tab.waitFor();
+     assert.equal(await tab.getAttribute('aria-selected'),'true');
+     const rows=page.locator('.frame-task-content:visible .ant-table-tbody tr[data-row-key]');
+     await rows.first().waitFor();
+     assert.equal(await rows.count(),total,category);
+     const actual=await rows.evaluateAll(rows=>rows.map(row=>{
+      const cells=[...row.querySelectorAll('td')].map(cell=>cell.textContent);
+      return {id:row.dataset.rowKey,title:cells[1],tags:[cells[3].split(' ')[0]],metadata:'发起人：'+cells[5]+'　发起时间：'+cells[6]};
+     }));
+     assert.deepEqual(actual.slice(0,3),summary,category+' task metadata');
+    }else{
+     const center=page.locator('.frame-message-center:visible');
+     const articles=center.locator('.frame-message-scroll article');
+     await articles.first().waitFor();
+     assert.equal(await articles.count(),total,category);
+     const tree=center.locator('.frame-message-tree');
+     if(['全部','未读'].includes(category)) assert.equal(await tree.getByRole('button',{name:category,exact:true}).getAttribute('aria-pressed'),'true');
+     else assert.equal(await tree.locator('.ant-tree-node-selected').textContent(),category);
+     assert.deepEqual((await summaryRows(center)).slice(0,3),summary,category+' message metadata');
+     if(category==='全部'){
+      for(const item of summary){
+       await articles.filter({hasText:item.title}).locator('.frame-notice-open').click();
+       const detail=page.locator('.frame-message-detail:visible');
+       await detail.waitFor();
+       assert.equal(await detail.locator('h2').textContent(),item.title);
+       const metadata=await detail.locator('.frame-message-meta').evaluate(node=>({
+        tags:[...node.querySelectorAll('.ant-tag')].map(tag=>tag.textContent),
+        text:[...node.childNodes].filter(node=>node.nodeType===Node.TEXT_NODE).map(node=>node.textContent).join('')
+       }));
+       assert.deepEqual(metadata,{tags:item.tags,text:item.metadata});
+       await detail.getByRole('button',{name:/消息列表/}).click();
+      }
+      // Restore the initial unread fixture for subsequent category counts.
+      await page.reload();
+     }
+    }
+    console.log('PASS '+(side?'消息':'任务')+' '+category+' '+summary.length+'/'+total+' 条：标识、标题、标签、人员及完整时间一致');
+   }
+  }
   await openWorkbench();
-  await lists.last().getByRole('button',{name:/^全部/}).click();
-  await lists.last().getByRole('button',{name:/查看更多/}).click();
-  await page.locator('.frame-message-scroll article').nth(9).waitFor();
-  assert.equal(await page.locator('.frame-message-scroll article').count(),10);
+  const messageList=lists.last();
+  await messageList.getByRole('button',{name:/^未读/}).click();
+  const unreadBefore=Number((await messageList.getByRole('button',{name:/^未读/}).textContent()).match(/\((\d+)\)/)[1]);
+  await messageList.getByRole('button',{name:/查看更多/}).click();
+  const unreadRows=page.locator('.frame-message-center:visible .frame-message-scroll article');
+  await unreadRows.first().locator('.frame-notice-open').click();
+  await page.locator('.frame-message-detail:visible').getByRole('button',{name:/消息列表/}).click();
+  assert.equal(await unreadRows.count(),unreadBefore-1);
   await openWorkbench();
-  await lists.last().getByRole('button',{name:/^未读/}).click();
-  await lists.last().getByRole('button',{name:/查看更多/}).click();
-  await page.locator('.frame-message-tree').getByRole('button',{name:'未读',exact:true}).waitFor();
-  assert.equal(await page.locator('.frame-message-tree').getByRole('button',{name:'未读',exact:true}).getAttribute('aria-pressed'),'true');
+  assert.equal(await messageList.getByRole('button',{name:/^未读/}).textContent(),'未读 ('+(unreadBefore-1)+')');
+  await messageList.getByRole('button',{name:/^未读/}).click();
+  await messageList.getByRole('button',{name:/查看更多/}).click();
+  await page.locator('.frame-message-center:visible').getByRole('button',{name:'全部标记已读'}).click();
+  assert.equal(await unreadRows.count(),0);
+  await openWorkbench();
+  assert.equal(await messageList.getByRole('button',{name:/^未读/}).textContent(),'未读 (0)');
+  assert.equal(await messageList.locator('article').count(),0);
+  await page.getByRole('button',{name:'消息',exact:true}).hover();
+  const preview=page.locator('.frame-header-preview:visible');
+  await preview.waitFor();
+  const unread=preview.getByRole('button',{name:/^未读/});
+  assert.equal((await unread.textContent()).trim(),'未读0');
+  await unread.click();
+  assert.equal(await preview.locator('article').count(),0);
   assert.deepEqual(errors,[]);
-  console.log('PASS 工作台常规与多分类长文本、4种视口、各分类切换和查看更多跳转');
+  console.log('PASS 工作台常规与多分类长文本、4种视口、各分类切换、查看更多数据一致性及已读同步');
  }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

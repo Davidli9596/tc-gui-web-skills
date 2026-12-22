@@ -19,6 +19,10 @@ const messageCategories=['全部','未读','系统通知','安全告警','业务
 const taskCategories=['待处理','已处理','我发起','抄送我'];
 const previewDate=workbenchEntry?'2026-12-22':'2025-02-17';
 const previewTime=previewDate+' 15:22:59';
+const previewSender=workbenchEntry?'2688 韩雪':'示例用户';
+const withMetadata=entry=>({sender:previewSender,date:previewTime,...entry});
+const matchesCategory=(entry,label)=>label==='全部'||(label==='未读'?entry.unread:entry.type===label);
+const recordMetadata=(entry,isMessage)=>`${isMessage?'发布人':'发起人'}：${entry.sender}　${isMessage?'发布时间':'发起时间'}：${entry.date}`;
 const messageColors={'安全告警':'red','系统通知':'blue','业务消息':'orange'};
 const messagePreview=[
  ...(workbenchEntry?[{type:'门店管理',title:'华东区域门店叫货安排及节假日配送时间调整通知，请各门店负责人核对本周计划',summary:'请按调整后的时段确认叫货计划。',sender:'华东区域门店运营支持中心负责人 陈晓',date:'2026-12-22 08:17:03',unread:true},
@@ -31,23 +35,24 @@ const messagePreview=[
  {type:'系统通知',title:'系统升级通知，请注意查收',summary:'升级期间部分业务入口将暂停服务，请提前完成处理。',details:['优化菜单检索和系统内导航。','更新任务处理与通知查询体验。','升级结束后可刷新页面并继续办理。'],unread:true},
  {type:'业务消息',system:'PIM',title:'商品资料审核提醒',summary:'有一批商品资料等待审核，请核对商品状态。',unread:true},
  {type:'业务消息',system:'CRM',title:'督导通知',summary:'督导记录已更新，请查看相关门店的跟进进度。',unread:true}
-];
+].map((entry,index)=>withMetadata({...entry,id:'MSG-'+(index+1)}));
 const taskPreview=[
  ...(workbenchEntry?[{type:'待处理',system:'EOS',title:'蜀海供应链（上海）有限公司采购合同审批及供应商资质变更审核申请，请负责人核对附件与审批事项',summary:'采购审批待处理。',sender:'2688 韩雪',date:'2026-12-22 09:19:09',unread:true}]:[]),
  {type:'待处理',system:'CRM',title:'调价申请待审核',summary:'请核对供价方案及计划生效时间。',unread:true},
  {type:'待处理',system:'PIM',title:'商品资料待复核',summary:'请查看商品属性和附件是否完整。',unread:true},
+ ...(workbenchEntry?[{type:'待处理',system:'TMS',title:'配送异常待复核',summary:'请核对配送异常记录。',unread:true}]:[]),
  {type:'已处理',title:'商品信息变更已审核',summary:'审核结果已发回申请人。'},
  {type:'我发起',title:'供价方案变更申请',summary:'申请已提交，等待审批。'},
  {type:'抄送我',title:'线路维护结果通知',summary:'线路维护结果已同步给相关人员。'}
-];
+].map((entry,index)=>withMetadata({system:'PIM',...entry,id:'EOS-250217-00'+(index+1)}));
 
 function HeaderPreview({kind,onViewAll,messages}){
  const isMessage=kind==='messages';
  const categories=isMessage?messageCategories:taskCategories;
  const [category,setCategory]=useState(categories[0]);
  const entries=isMessage?messages:taskPreview;
- const rows=entries.filter(entry=>category==='全部'||(category==='未读'?entry.unread:entry.type===category));
- const count=label=>label==='未读'?entries.filter(entry=>entry.unread).length:entries.filter(entry=>entry.type===label).length;
+ const rows=entries.filter(entry=>matchesCategory(entry,category));
+ const count=label=>entries.filter(entry=>matchesCategory(entry,label)).length;
  return <section className="frame-header-preview" aria-label={isMessage?'消息预览':'待办预览'}>
    <div className="frame-preview-main">
      <div className="frame-preview-filters" role="group" aria-label="类别">
@@ -56,7 +61,7 @@ function HeaderPreview({kind,onViewAll,messages}){
        </Button>)}
      </div>
      <div className="frame-preview-items">
-       {rows.map(entry=><article key={entry.title}>
+       {rows.map(entry=><article key={entry.id} data-record-id={entry.id}>
          <div className="frame-preview-heading">
           {isMessage&&<Tag color={messageColors[entry.type]}>{entry.type}</Tag>}
           {entry.system&&<Tag color={entry.system==='PIM'?'orange':'blue'}>{entry.system}</Tag>}
@@ -64,7 +69,7 @@ function HeaderPreview({kind,onViewAll,messages}){
           <span className={'frame-preview-dot'+(entry.unread?' unread':'')} aria-label={entry.unread?'未读':'已读'}/>
          </div>
          <p>{entry.summary}</p>
-         <small>发起人：示例用户　发起时间：2025-02-17 15:22:59</small>
+         <small>{recordMetadata(entry,isMessage)}</small>
        </article>)}
      </div>
    </div>
@@ -156,9 +161,9 @@ function Framework({onReset,openShipments,downloads,OverlayHost}){
  const [menuOpen,setMenuOpen]=useState(false);
  const [landing,setLanding]=useState({});
  const [readMessages,setReadMessages]=useState([]);
- const messages=messagePreview.map(entry=>({...entry,unread:entry.unread&&!readMessages.includes(entry.title)}));
+ const messages=messagePreview.map(entry=>({...entry,unread:entry.unread&&!readMessages.includes(entry.id)}));
  function markMessages(entries){
-   setReadMessages(current=>[...new Set([...current,...entries.map(entry=>entry.title)])]);
+   setReadMessages(current=>[...new Set([...current,...entries.map(entry=>entry.id)])]);
  }
 
  const menuCloseTimer=useRef(null),menuOpener=useRef(null);
@@ -513,8 +518,8 @@ function MessageCenter({landing,messages,markMessages}){
  useEffect(()=>{if(landing){setCategory(landing.category);setDetail(null);setQuery('');setDateRange(null);setTreeFilter('');}},[landing]);
  const isUnread=entry=>entry.unread;
  const [from,to]=dateRange?.map(date=>date?.format('YYYY-MM-DD'))||[];
- const rows=messages.filter(entry=>(category==='全部'||(category==='未读'?isUnread(entry):[entry.type,entry.system].includes(category)))&&
-  (entry.title+entry.summary).includes(query.trim())&&(!from||previewDate>=from)&&(!to||previewDate<=to));
+ const rows=messages.filter(entry=>(matchesCategory(entry,category)||entry.system===category)&&
+  (entry.title+entry.summary).includes(query.trim())&&(!from||entry.date.slice(0,10)>=from)&&(!to||entry.date.slice(0,10)<=to));
  const open=(entry,neighbors=rows)=>{setDetail({entry,neighbors});markMessages([entry]);};
  if(detail){
   const {entry,neighbors}=detail,index=neighbors.indexOf(entry);
@@ -523,7 +528,7 @@ function MessageCenter({landing,messages,markMessages}){
     <Button disabled={index<=0} onClick={()=>open(neighbors[index-1],neighbors)}>上一条</Button>
     <Button disabled={index>=neighbors.length-1} onClick={()=>open(neighbors[index+1],neighbors)}>下一条</Button>
    </div></header>
-   <article><h2>{entry.title}</h2><div className="frame-message-meta"><MessageTag entry={entry}/>发布人：示例用户　|　发布时间：{previewTime}</div>
+   <article><h2>{entry.title}</h2><div className="frame-message-meta"><MessageTag entry={entry}/>{recordMetadata(entry,true)}</div>
     <p>{entry.summary}</p>{entry.details&&<><strong>更新概要</strong><ol>{entry.details.map(line=><li key={line}>{line}</li>)}</ol></>}
     <MessageFiles entry={entry}/>
    </article>
@@ -551,9 +556,9 @@ function MessageCenter({landing,messages,markMessages}){
         <Button type="link" disabled={!messages.some(isUnread)} onClick={()=>markMessages(messages)}>全部标记已读</Button>
       </div>
     </div>
-    <div className="frame-message-scroll">{rows.map(entry=><article key={entry.title}>
+    <div className="frame-message-scroll">{rows.map(entry=><article key={entry.id} data-record-id={entry.id}>
      <button className="frame-notice-open" onClick={()=>open(entry)}><MessageTag entry={entry}/><strong>{entry.title}</strong><span className={'frame-preview-dot'+(isUnread(entry)?' unread':'')}/></button>
-     <p>{entry.summary}</p><MessageFiles entry={entry}/><small>发布人：示例用户　|　发布时间：{previewTime}</small>
+     <p>{entry.summary}</p><MessageFiles entry={entry}/><small>{recordMetadata(entry,true)}</small>
     </article>)}{!rows.length&&<div className="frame-menu-empty"><img src={query||dateRange?'no-results.svg':'empty-list.svg'} alt=""/>{query||dateRange?'无搜索结果':'暂无消息'}</div>}</div>
    </section>
  </div>;
@@ -585,13 +590,13 @@ function WorkbenchList({kind,title,openCenter,messages}){
  const isMessage=kind==='messages',entries=isMessage?messages:taskPreview;
  const options=isMessage?messageCategories:taskCategories;
  const [category,setCategory]=useState(options[0]);
- const filter=(entry,label)=>label==='全部'||(label==='未读'?entry.unread:entry.type===label);
+ const filter=matchesCategory;
  return <section className="frame-workbench-list">
   <header><h3>{title}</h3><Button type="link" onClick={()=>openCenter(kind,category)}>查看更多 <RightOutlined/></Button></header>
   <div className="frame-workbench-categories">{options.map(label=><Button size="small" key={label} type={category===label?'primary':'text'} aria-pressed={category===label} onClick={()=>setCategory(label)}>{label} ({entries.filter(entry=>filter(entry,label)).length})</Button>)}</div>
-  {entries.filter(entry=>filter(entry,category)).slice(0,3).map(entry=><article key={entry.title}>
+  {entries.filter(entry=>filter(entry,category)).slice(0,3).map(entry=><article key={entry.id} data-record-id={entry.id}>
     <div>{isMessage?<MessageTag entry={entry}/>:<SystemTag system={entry.system}/>}<strong>{entry.title}</strong></div>
-    <small>{isMessage?'发布人':'发起人'}：{entry.sender||(workbenchEntry?'2688 韩雪':'示例用户')}　{isMessage?'发布时间':'发起时间'}：{entry.date||previewTime}</small>
+    <small>{recordMetadata(entry,isMessage)}</small>
   </article>)}
  </section>;
 }
@@ -606,10 +611,10 @@ function TaskList({landing}){
  const [filters,setFilters]=useState({}),[keyword,setKeyword]=useState(''),[page,setPage]=useState(1),[size,setSize]=useState(50);
  const [detail,setDetail]=useState(null);
  useEffect(()=>{if(landing){setType(landing.category);setPage(1);setDetail(null);setFilters({});setKeyword('');form.resetFields();document.dispatchEvent(new Event('reset-toolbar-search'));}},[form,landing]);
- const rows=taskPreview.map((entry,index)=>({...entry,index:index+1,id:'EOS-250217-00'+(index+1),name:entry.title,system:entry.system==='CRM'?'crm':'pim',module:'商品资料',starter:'示例用户',date:previewDate,duration:'3天'}))
+ const rows=taskPreview.map((entry,index)=>({...entry,index:index+1,name:entry.title,system:entry.system.toLowerCase(),module:'商品资料',starter:entry.sender,duration:'3天'}))
   .filter(row=>row.type===type&&Object.entries(filters).every(([key,value])=>!value||String(row[key]).includes(value))&&Object.values(row).some(value=>String(value).includes(keyword)));
  const searched=!!keyword||Object.values(filters).some(Boolean);
- const visibleColumns=columns.map(column=>column.dataIndex==='actions'?{...column,render:(_,row)=><Button type="link" onClick={()=>setDetail(row)}>{type==='待处理'?'处理':'查看'}</Button>}:column.dataIndex==='system'?{...column,render:key=>systems[key]?.name||'CRM 客户关系'}:column);
+ const visibleColumns=columns.map(column=>column.dataIndex==='actions'?{...column,render:(_,row)=><Button type="link" onClick={()=>setDetail(row)}>{type==='待处理'?'处理':'查看'}</Button>}:column.dataIndex==='system'?{...column,render:key=>demoSystems[key]?.name||(key==='crm'?'CRM 客户关系':key.toUpperCase())}:column);
 
  function changeColumns(prefs){const collect=side=>prefs.filter(p=>p.visible&&p.pin===side).map(p=>({...taskColumns.find(col=>col.dataIndex===p.key),fixed:p.pin||undefined,width:145}));
    setColumns([taskColumns[0],...collect('left'),...collect(null),...collect('right'),...taskColumns.slice(-2)]);}
