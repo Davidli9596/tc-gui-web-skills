@@ -13,8 +13,8 @@
 1. 同驰 Web GUI Skill 发布地址  
    https://github.com/Davidli9596/tc-gui-web-skills/releases
 
-   当前版本：v0.5.4-alpha.43  
-   https://github.com/Davidli9596/tc-gui-web-skills/releases/tag/v0.5.4-alpha.43
+   当前版本：v0.5.4-alpha.44  
+   https://github.com/Davidli9596/tc-gui-web-skills/releases/tag/v0.5.4-alpha.44
 
 2. 同驰软件设计指南  
    https://mastergo.com/goto/YBX3bQVm?page_id=M&file=154565845141502
@@ -91,7 +91,7 @@
 
 ### 5.3 表格与分页
 
-- 复用 Ant Design Table、ListToolbar 和 ListPagination。
+- 复用 Ant Design Table、ListToolbar 和 ListPagination，实际测量普通行高及分页边界；无业务操作时仍保留右侧工具并核对空操作清单。
 - 查询、工具栏、表格及分页遵循统一结构。
 - 工具栏左侧为业务操作，右侧依次为快速搜索、全屏、行密度、列设置。
 - 表格区域左右内距 12px。
@@ -133,7 +133,7 @@
 - 对话框按 Skill 规定的尺寸档位选型，内部四边留白 20px，避免重复叠加内距。
 - 对话框正文独立滚动，底部操作按钮右对齐。
 - 侧边抽屉高度充满，标题栏高度 48px，关闭按钮居右。
-- 抽屉正文上下左右内距均为 20px，正文独立滚动。
+- 通用侧边抽屉直接复用共享 Drawer 的正文四边 20px、标题与正文独立间隔 12px、底栏右对齐布局；正文独立滚动。专项结构的显式内距按对应规则核对。
 - 需要操作时，抽屉底部按钮按公共规则右对齐。
 - 普通只读详情复用 ReadOnlyDetailDrawer，通过标题栏右上角关闭。
 - 普通只读详情字段采用左标签、右值，标签黑色 60%，值为纯黑，字重 400。

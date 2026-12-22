@@ -26,6 +26,36 @@ async function checkQuery(form) {
   page.setDefaultTimeout(5000);
   page.on('pageerror',error=>errors.push(error.message));
   const open=file=>page.goto(pathToFileURL(resolve(file)).href);
+  // Exercise the standard list with many, few and no records.
+  {
+  await open('skill-check.html');
+  const result=page.locator('.inspection-plans .plan-result');
+  await result.locator('.tc-list-pagination').waitFor();
+  const pager=result.locator('.tc-list-pagination');
+  const geometry=()=>result.evaluate(el=>{
+   const table=el.querySelector('.inspection-table');
+   const pager=el.querySelector('.tc-list-pagination');
+   const bottom=el.getBoundingClientRect().bottom;
+   const rect=table.getBoundingClientRect();
+   return {bottom,tableBottom:rect.bottom,pagerTop:pager?.getBoundingClientRect().top,pagerBottom:pager?.getBoundingClientRect().bottom};
+  });
+  let box=await geometry();
+  assert(Math.abs(box.tableBottom-box.pagerTop)<2&&Math.abs(box.pagerBottom-box.bottom)<2,JSON.stringify(box));
+  const normalRow=result.locator('tr[data-row-key]').first();
+  assert.equal((await normalRow.boundingBox()).height,48);
+  const form=page.locator('.inspection-plans .tc-query-grid');
+  for(const name of ['华东门店安全巡检','无匹配的名称']){
+   await form.getByPlaceholder('请输入方案名称').fill(name);
+   await form.getByRole('button',{name:'查询',exact:true}).click();
+   await pager.waitFor({state:'hidden'});
+   box=await geometry();
+   assert(Math.abs(box.tableBottom-box.bottom)<2,JSON.stringify(box));
+  }
+  await form.getByRole('button',{name:'重置',exact:true}).click();
+  await pager.waitFor();
+  box=await geometry();
+  assert(Math.abs(box.tableBottom-box.pagerTop)<2&&Math.abs(box.pagerBottom-box.bottom)<2,JSON.stringify(box));
+  }
   for(const file of ['price-plans.html','price-adjustments.html','framework.html','index.html']){
    await open(file);
    if(errors.length)throw Error(errors.join("\n"));

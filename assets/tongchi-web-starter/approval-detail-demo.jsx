@@ -17,7 +17,7 @@ export default function ApprovalDetailDemo(){
   return <section className="plan-result">
     <div className="plan-table"><Table rowKey="id" pagination={false} dataSource={rows}
       columns={[{title:'流程编号',dataIndex:'id'},{title:'流程名称',dataIndex:'name'},{title:'状态',dataIndex:'status'},
-        {title:'操作',render:(_,row)=> <><Button type="link" onClick={()=>setView({id:row.id,canReview:true})}>查看详情</Button>
+        {title:'操作',className:'tc-table-actions',render:(_,row)=> <><Button type="link" onClick={()=>setView({id:row.id,canReview:true})}>查看详情</Button>
           <Button type="link" onClick={()=>setView({id:row.id,canReview:false})}>无审批权限查看</Button></>}]}/></div>
     {view&&<ApprovalDetailDrawer onClose={()=>setView(null)} canReview={view.canReview}
       record={{title:current.id+' · 采购申请审批',status:currentStatus,details:details.map(([label,children])=>({key:label,label,children})),

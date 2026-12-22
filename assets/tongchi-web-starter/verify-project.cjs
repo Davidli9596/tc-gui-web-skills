@@ -210,8 +210,8 @@ async function verify() {
     if (options.includes('--standard-list')) await assertStandardList(view);
     const expectedActions=expected('actions');
     if(expectedActions!==undefined){
-      const actionGroup=view.locator('.plan-result .tc-list-actions:visible');
-      await actionGroup.waitFor();
+      const actionGroup=view.locator('.plan-result .tc-list-actions');
+      await actionGroup.waitFor({state:'attached'});
       const controls=actionGroup.locator('button:visible,a:visible,[role=button]:visible');
       const actual=await controls.evaluateAll(elements=>elements.map(element=>
         (element.getAttribute('aria-label')||element.innerText).trim().replace(/\s+/g,' ')));

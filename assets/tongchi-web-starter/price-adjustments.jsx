@@ -378,8 +378,7 @@ function ApprovalHistory({record,open,onClose}){
     events.push({role,name:'示例处理人 '+(index+1),color:index===0&&record.status==='审批中'?'blue':'gray',
       action:index===0&&record.status==='审批中'?'待处理':undefined});
   }
-  return <Drawer title="审批详情" rootClassName="workflow-history-drawer" destroyOnHidden size="min(680px,100vw)" open={open} onClose={onClose} mask={{closable:true}}
-    styles={{body:{paddingTop:12}}}>
+  return <Drawer title="审批详情" rootClassName="workflow-history-drawer" destroyOnHidden size="min(680px,100vw)" open={open} onClose={onClose} mask={{closable:true}}>
     <Timeline items={events.map((event,index)=>({color:event.color,key:index,content:<div className="approval-event">
       <span>{event.role}：{event.name}</span>{event.time&&<time>{event.time}</time>}
       {event.action&&<div className="approval-event-action">执行操作：{event.action}</div>}

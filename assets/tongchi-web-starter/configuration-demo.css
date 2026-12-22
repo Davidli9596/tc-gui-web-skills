@@ -229,3 +229,13 @@ button.workflow-group-chip{cursor:pointer}
 .tc-approval-drawer-summary .ant-alert{flex:1;min-width:0}
 .tc-approval-drawer-stamp{width:88px;max-width:25%;height:auto}
 .tc-approval-drawer-actions{display:flex;justify-content:flex-end;gap:8px}
+
+/* The standard direct table and its pager are siblings of the toolbar. */
+.plan-result > .tc-table-region,
+.plan-result > .tc-table-region > .ant-spin-nested-loading,
+.plan-result > .tc-table-region .ant-spin-container { display: flex; flex: 1; min-height: 0; flex-direction: column; }
+.plan-result > .tc-table-region { overflow: hidden; }
+.plan-result > .tc-table-region .ant-table { flex: 1; min-height: 0; overflow: auto; }
+.plan-result > .tc-table-region .ant-table-content { min-height: 100%; }
+.plan-result > .tc-table-region .ant-table-placeholder td { border-bottom: 0; }
+.plan-result > .tc-list-pagination { flex: none; margin: 0; padding: 8px 12px; justify-content: flex-end; }

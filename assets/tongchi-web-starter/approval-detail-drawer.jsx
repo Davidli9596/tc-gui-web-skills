@@ -29,7 +29,6 @@ export default function ApprovalDetailDrawer({record,canReview=false,onReview,on
     }
   }
   return <Drawer open title={record.title} size="min(720px, 100vw)" onClose={onClose}
-    styles={{body:{padding:20},footer:{padding:'8px 20px'}}}
     footer={reviewable&&<div className="tc-approval-drawer-actions">
       <Button danger type="primary" loading={pending==='已驳回'} disabled={pending==='已通过'} onClick={()=>submit('已驳回')}>驳回</Button>
       <Button type="primary" className="workflow-approve-button" loading={pending==='已通过'} disabled={pending==='已驳回'} onClick={()=>submit('已通过')}>通过</Button>

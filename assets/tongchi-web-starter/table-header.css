@@ -22,3 +22,18 @@ th.tc-table-actions,td.tc-table-actions{text-align:left}
 .tc-table-actions .ant-btn.ant-btn-link{padding-inline:0;border-inline:0}
 .ant-table-wrapper .ant-table .ant-table-tbody>tr>td.tc-table-actions{padding-inline:8px}
 .tc-table-actions .link{padding-inline:0;border-inline:0}
+
+/* Ordinary text rows use one standard measured box. Density variants remain
+   defined by the list region and long/multiline content may expand. */
+:is(.plan-result,.workflow-table-region) .ant-table-tbody > tr > td {
+  box-sizing: border-box;
+  height: 48px;
+  padding: 8px;
+  line-height: 22px;
+}
+.tc-table-actions .ant-btn.ant-btn-link {
+  height: 24px;
+  min-height: 24px;
+  padding-block: 0;
+  line-height: 22px;
+}

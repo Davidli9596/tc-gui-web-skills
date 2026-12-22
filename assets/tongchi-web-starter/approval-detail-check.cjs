@@ -32,6 +32,15 @@ const {resolve}=require('node:path');
       await drawer.waitFor({state:'hidden'});
       await pending.getByRole('button',{name:'查看详情',exact:true}).click();
       assert.equal(await drawer.locator('.ant-drawer-body').evaluate(body=>getComputedStyle(body).padding),'20px');
+      const metrics=await drawer.evaluate(el=>{
+       const header=el.querySelector('.ant-drawer-header'),body=el.querySelector('.ant-drawer-body'),footer=el.querySelector('.ant-drawer-footer');
+       const buttons=[...footer.querySelectorAll('button')].map(button=>button.getBoundingClientRect());
+       return {header:header.getBoundingClientRect().height,gap:body.getBoundingClientRect().top-header.getBoundingClientRect().bottom,
+         padding:getComputedStyle(body).padding,buttonGap:buttons[1].left-buttons[0].right,
+         right:footer.getBoundingClientRect().right-buttons[1].right};
+      });
+      assert.deepEqual(metrics,{header:48,gap:12,padding:'20px',buttonGap:8,right:20});
+
       const stamp=drawer.getByRole('img',{name:'审批中',exact:true});
       await stamp.evaluate(image=>image.decode());
       const warning=await drawer.locator('.ant-alert-warning').boundingBox();
