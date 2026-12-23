@@ -2,6 +2,7 @@ const assert=require('node:assert/strict');
 const {chromium}=require('playwright-core');
 const {pathToFileURL}=require('node:url');
 const {resolve}=require('node:path');
+const {assertWorkspaceInsets}=require('./workspace-inset.cjs');
 
 async function checkQuery(form) {
  await form.waitFor();
@@ -31,6 +32,16 @@ async function checkQuery(form) {
   await open('skill-check.html');
   const result=page.locator('.inspection-plans .plan-result');
   await result.locator('.tc-list-pagination').waitFor();
+  const workspaceView=page.locator('.frame-view:visible');
+  await assertWorkspaceInsets(workspaceView,'.plan-query,.plan-result');
+  try{
+   await workspaceView.locator('.inspection-plans').evaluate(el=>{el.style.padding='12px';el.style.boxSizing='border-box';});
+   await assert.rejects(()=>assertWorkspaceInsets(workspaceView,'.plan-query,.plan-result'),/Expected visible business panels/);
+  }finally{
+   await workspaceView.locator('.inspection-plans').evaluate(el=>{el.style.removeProperty('padding');el.style.removeProperty('box-sizing');});
+  }
+  await assertWorkspaceInsets(workspaceView,'.plan-query,.plan-result');
+
   const pager=result.locator('.tc-list-pagination');
   const geometry=()=>result.evaluate(el=>{
    const table=el.querySelector('.inspection-table');

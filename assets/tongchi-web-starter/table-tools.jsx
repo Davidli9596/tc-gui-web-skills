@@ -66,14 +66,16 @@ export function ListToolbar({actions, ...tools}){
   </div>;
 }
 
-export default function TableTools({targetRef,searchOnly=false,initialKeyword='',onSearch=value=>window.searchShipments(value),
+export default function TableTools({targetRef,searchOnly=false,initialKeyword='',initialDensity='standard',onSearch=value=>window.searchShipments(value),
   columns=shipmentColumns,readColumnPreferences,onColumns=value=>window.applyShipmentColumns(value)}={}){
   const [keyword,setKeyword]=useState(initialKeyword);
   const [applied,setApplied]=useState(initialKeyword);
-  const [density,setDensity]=useState('standard');
+  const [density,setDensity]=useState(initialDensity);
   const [fullscreen,setFullscreen]=useState(false);
   const group=()=>targetRef?.current||document.querySelector('.results');
   useEffect(()=>{
+    const region=group();
+    if(region)region.dataset.density=initialDensity;
     const sync=()=>setFullscreen(Boolean((group()&&document.fullscreenElement===group())||group()?.classList.contains('table-expanded')));
     const reset=()=>{setKeyword('');setApplied('')};
     document.addEventListener('fullscreenchange',sync);
@@ -88,7 +90,7 @@ export default function TableTools({targetRef,searchOnly=false,initialKeyword=''
     if(region.classList.contains('table-expanded')){region.classList.remove('table-expanded');setFullscreen(false);return;}
     try{await region.requestFullscreen();}catch{region.classList.add('table-expanded');setFullscreen(true);}
   }
-  function chooseDensity(key){setDensity(key);group().dataset.density=key}
+  function chooseDensity(key){setDensity(key);const region=group();if(region)region.dataset.density=key}
   return <div className="table-tools">
     <form aria-label="快速搜索" className="toolbar-search" onSubmit={event=>{event.preventDefault();search(keyword)}}>
       <Input placeholder="请输入" aria-label="搜索当前结果" value={keyword} onChange={event=>setKeyword(event.target.value)}

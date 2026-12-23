@@ -233,9 +233,15 @@ button.workflow-group-chip{cursor:pointer}
 /* The standard direct table and its pager are siblings of the toolbar. */
 .plan-result > .tc-table-region,
 .plan-result > .tc-table-region > .ant-spin-nested-loading,
+.plan-result > .tc-table-region > .ant-spin,
 .plan-result > .tc-table-region .ant-spin-container { display: flex; flex: 1; min-height: 0; flex-direction: column; }
 .plan-result > .tc-table-region { overflow: hidden; }
 .plan-result > .tc-table-region .ant-table { flex: 1; min-height: 0; overflow: auto; }
 .plan-result > .tc-table-region .ant-table-content { min-height: 100%; }
 .plan-result > .tc-table-region .ant-table-placeholder td { border-bottom: 0; }
+.plan-result > .tc-table-region .ant-table-empty .ant-table-container,
+.plan-result > .tc-table-region .ant-table-empty .ant-table-content,
+.plan-result > .tc-table-region .ant-table-empty .ant-table-content > table { height: 100%; }
+.plan-result > .tc-table-region .ant-table-empty .ant-table-placeholder td { vertical-align: middle; }
+.plan-result > .tc-table-region .ant-table-placeholder .ant-empty { margin: 0; }
 .plan-result > .tc-list-pagination { flex: none; margin: 0; padding: 8px 12px; justify-content: flex-end; }

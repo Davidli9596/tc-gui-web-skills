@@ -31,9 +31,29 @@ th.tc-table-actions,td.tc-table-actions{text-align:left}
   padding: 8px;
   line-height: 22px;
 }
-.tc-table-actions .ant-btn.ant-btn-link {
+:is(.plan-result,.workflow-table-region) .ant-table-tbody td .ant-btn.ant-btn-link {
   height: 24px;
   min-height: 24px;
   padding-block: 0;
   line-height: 22px;
+}
+
+/* Image-rich rows share the three documented row/thumbnail density pairs.
+   The separator is drawn inside the image cell to preserve the measured height. */
+.tc-image-rows { --tc-image-row-height:64px; --tc-thumbnail-size:52px; --tc-image-cell-inset:6px; }
+.tc-image-rows[data-density=comfortable] { --tc-image-row-height:56px; --tc-thumbnail-size:48px; --tc-image-cell-inset:4px; }
+.tc-image-rows[data-density=standard] { --tc-image-row-height:48px; --tc-thumbnail-size:44px; --tc-image-cell-inset:2px; }
+.tc-image-rows .ant-table-wrapper .ant-table .ant-table-tbody > tr > td {
+  height: var(--tc-image-row-height);
+}
+.tc-image-rows .ant-table-wrapper .ant-table .ant-table-tbody > tr > td.tc-image-cell {
+  padding-block: var(--tc-image-cell-inset);
+  border-bottom: 0;
+  box-shadow: inset 0 -1px rgba(0,0,0,.06);
+}
+.tc-image-rows .tc-table-thumbnail {
+  width: var(--tc-thumbnail-size);
+  height: var(--tc-thumbnail-size);
+  flex: none;
+  object-fit: cover;
 }

@@ -3,6 +3,7 @@ const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright-core');
+const { assertWorkspaceInsets } = require('./workspace-inset.cjs');
 
 const [entry = 'skill-check.html', ...options] = process.argv.slice(2);
 const expected = name => options.find(option => option.startsWith(`--${name}=`))?.split('=').slice(1).join('=');
@@ -107,7 +108,7 @@ async function assertStandardList(view) {
     };
   });
   assert(Math.abs(metrics.gap - 8) < 1, 'Expected 8 px between query and results');
-  if (metrics.contentEdges) {
+  if (metrics.contentEdges && expected('workspace-content')===undefined && !(await view.locator('[data-tc-workspace-region]:visible').count())) {
     assert(metrics.contentEdges.every(edge=>Math.abs(edge-12)<1), 'Expected 12 px of workspace padding around the query area');
   }
   assert(metrics.fields.length, 'Populate at least one labelled query field');
@@ -130,7 +131,17 @@ async function assertStandardList(view) {
   assert.equal((await table.locator('.ant-table-thead th').first().boundingBox()).height, 48);
   const firstRow = table.locator('.ant-table-tbody tr[data-row-key]').first();
   assert(await firstRow.count(), 'Populate at least one ordinary row to verify default density');
-  assert.equal((await firstRow.boundingBox()).height, 48, 'Expected a 48 px single-line text row');
+  const imageTable=await table.evaluate(element=>Boolean(element.closest('.tc-image-rows')));
+  const defaultHeight=imageTable?64:48;
+  assert.equal((await firstRow.boundingBox()).height,defaultHeight,
+    `Expected a ${defaultHeight} px default data row`);
+  if(imageTable){
+    const thumbnail=firstRow.locator('.tc-table-thumbnail').first();
+    await thumbnail.waitFor();
+    const size=await thumbnail.boundingBox();
+    assert.equal(size.width,52,'Default image row thumbnail width');
+    assert.equal(size.height,52,'Default image row thumbnail height');
+  }
   assert.equal(await table.locator('.tc-table-actions .anticon').count(), 0, 'Use text-only row actions');
 }
 
@@ -181,6 +192,16 @@ async function verify() {
       return [view.top-content.top, view.left-content.left, content.right-view.right, content.bottom-view.bottom];
     });
     assert(workspaceEdges.every(edge=>Math.abs(edge-12)<1), `Expected 12 px on all workspace edges, measured ${workspaceEdges}`);
+    const panelSelector=expected('workspace-content');
+    if(panelSelector!==undefined){
+      assert(panelSelector.trim(),'--workspace-content requires selectors for visible business panels');
+      await assertWorkspaceInsets(activeView,panelSelector);
+    }else if(await activeView.locator('[data-tc-workspace-region]:visible').count()){
+      await assertWorkspaceInsets(activeView,'[data-tc-workspace-region]');
+    }else if(options.includes('--standard-list')&&!(await activeView.locator('iframe').count())){
+      await assertWorkspaceInsets(activeView,'.plan-query,.plan-result');
+    }
+
     const menuIcons=await page.locator('.frame-global-menu .ant-menu-root > li').evaluateAll(items=>items.map(item=>{
       const icon=item.querySelector(':scope > .ant-menu-submenu-title svg, :scope > .ant-menu-item-icon svg');
       return icon?.innerHTML || '';
@@ -266,12 +287,13 @@ async function verify() {
       const tabs=page.locator('.system-tab:visible');
       const before=await tabs.count();
       await view.locator('.tc-list-actions').getByRole('button',{name:expected('create-label')||'新增',exact:true}).click();
-      const selector={modal:'.ant-modal:visible',drawer:'.ant-drawer:visible',tab:'.frame-view:visible'}[surface];
+      const surfaces={modal:'.ant-modal-container:visible',drawer:'.ant-drawer-content-wrapper:visible'};
+      const selector=surface==='tab'?'.frame-view:visible':surfaces[surface];
       await page.locator(selector).last().waitFor();
       if(surface==='tab')await page.waitForFunction(count=>document.querySelectorAll('.system-tab').length===count+1,before);
       assert.equal(await tabs.count(),before+(surface==='tab'?1:0),'One create action must open exactly its declared surface');
       for(const kind of ['modal','drawer']){
-        assert.equal(await page.locator('.ant-'+kind+':visible').count(),surface===kind?1:0);
+        assert.equal(await page.locator(surfaces[kind]).count(),surface===kind?1:0);
       }
     }
     assert.deepEqual(errors, []);
