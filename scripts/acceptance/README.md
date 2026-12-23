@@ -6,6 +6,8 @@
 - [approval-detail-check.cjs](approval-detail-check.cjs)
 - [approval-template-check.cjs](approval-template-check.cjs)
 - [form-designer-layout.cjs](form-designer-layout.cjs)
+- [form-field-rules-check.cjs](form-field-rules-check.cjs)
+- [form-field-browser-check.cjs](form-field-browser-check.cjs)
 - [lbbc-basic-form-check.cjs](lbbc-basic-form-check.cjs)
 - [lbbc-public-rules-check.cjs](lbbc-public-rules-check.cjs)
 - [lbbc-shared-layout-check.cjs](lbbc-shared-layout-check.cjs)

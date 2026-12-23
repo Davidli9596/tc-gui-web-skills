@@ -2,6 +2,7 @@ import React,{useState} from 'react';
 import {Alert,Button,Checkbox,DatePicker,Empty,Form,Input,InputNumber,Radio,Select,Upload} from 'antd';
 import dayjs from 'dayjs';
 import FormDialog from './shared-form-dialog';
+import {compressFieldImage,formatFieldNumber,validateFieldConfiguration,validateFieldValue} from './form-field-validation';
 
 function TrialControl({field,value,onChange,id}) {
   const settings=field.settings||{};
@@ -14,37 +15,20 @@ function TrialControl({field,value,onChange,id}) {
   switch(field.type) {
     case '多行文字': return <Input.TextArea {...props} rows={3}/>;
     case '链接': return <Input {...props} type="url"/>;
-    case '数字': return <InputNumber {...props}/>;
+    case '数字': return <InputNumber {...props} stringMode formatter={(number,info)=>info.userTyping?info.input:formatFieldNumber(number,settings)} parser={number=>settings.numberStyle==='percent'&&number.includes('%')?String(Number(number.replace(/[%,\s]/g,''))/100):number.replace(/[¥,%\s]/g,'')}/>;
     case '日期': return <DatePicker {...dateProps} value={value?dayjs(value):null}/>;
     case '起止时间': return <DatePicker.RangePicker {...dateProps} value={value?.map(date=>dayjs(date))||null}/>;
     case '单项选择': return choice(<Radio.Group {...props} options={options} className={field.vertical?'tc-designer-vertical':undefined}/>);
-    case '下拉选择': return choice(<Select {...props} options={options}/>);
-    case '多项选择': return choice(settings.dropdown?<Select {...props} mode="multiple" options={options}/>:<Checkbox.Group {...props} options={options} className={field.vertical?'tc-designer-vertical':undefined}/>);
-    case '附件上传': return <Upload beforeUpload={()=>false} fileList={value||[]} onChange={({fileList})=>onChange(fileList)}>
+    case '下拉选择': return choice(<Select aria-label={field.title} {...props} options={options}/>);
+    case '多项选择': return choice(settings.dropdown?<Select aria-label={field.title} {...props} mode="multiple" options={options}/>:<Checkbox.Group {...props} options={options} className={field.vertical?'tc-designer-vertical':undefined}/>);
+    case '附件上传': return <Upload beforeUpload={file=>compressFieldImage(file,settings)} customRequest={({onSuccess})=>onSuccess({})} fileList={value||[]} onChange={({fileList})=>onChange(fileList)}>
       <Button id={id}>选择文件</Button>
     </Upload>;
     default: return <Input {...props}/>;
   }
 }
 
-function validateTrialValue(field,value) {
-  const blank=value==null||value===''||(Array.isArray(value)&&value.length===0)||typeof value==='string'&&!value.trim();
-  if(blank)return field.required?'请填写此字段':null;
-  const settings=field.settings||{};
-  const outside=(number,min,max)=>(min!=null&&number<min)||(max!=null&&number>max);
-  if(settings.limitLength&&outside(Array.from(value).length,settings.minLength,settings.maxLength))return '字数超出允许范围';
-  if(settings.limitRange&&outside(value,settings.min,settings.max))return '数值超出允许范围';
-  if(settings.limitChoices&&outside(value.length,settings.minChoices,settings.maxChoices))return '所选数量超出允许范围';
-  if(field.type==='附件上传') {
-    if(settings.limitCount&&settings.maxFiles!=null&&value.length>settings.maxFiles)return '附件数量超过上限';
-    if(value.some(file=>(file.size??0)>(settings.maxMB??20)*1024*1024))return '附件体积超过上限';
-    const extensions=(settings.fileTypes||'').toLowerCase().split(',').map(ext=>ext.trim()).filter(Boolean);
-    if(settings.limitTypes&&extensions.length&&value.some(file=>!extensions.some(ext=>file.name.toLowerCase().endsWith(ext))))return '附件类型不在允许范围内';
-  }
-  return null;
-}
-
-export default function TrialPreview({fields,onClose}) {
+export default function TrialPreview({fields,onClose,existingValuesByField={}}) {
   const [form]=Form.useForm();
   const [passed,setPassed]=useState(false);
   const initialValues=Object.fromEntries(fields.map(field=>[field.id,field.settings?.defaultValue??field.settings?.files]));
@@ -63,7 +47,7 @@ export default function TrialPreview({fields,onClose}) {
       {visible.map(field=><Form.Item key={field.id} name={String(field.id)} label={field.title||field.type}
         required={field.required} extra={field.description}
         rules={[{validator:(_,value)=>{
-          const error=validateTrialValue(field,value);
+          const error=validateFieldConfiguration({...field,settings:{...field.settings,defaultValue:undefined,files:undefined}})||validateFieldValue(field,value,{existingValues:existingValuesByField[field.id]||[]});
           return error?Promise.reject(new Error(error)):Promise.resolve();
         }}]}>
         <TrialControl field={field}/>

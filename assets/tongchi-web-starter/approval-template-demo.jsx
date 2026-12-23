@@ -3,6 +3,7 @@ import {Button,Checkbox,DatePicker,Empty,Form,Input,InputNumber,Modal,Radio,Sele
 import {AlignLeftOutlined,CopyOutlined,DeleteOutlined,HolderOutlined,CalendarOutlined,CheckSquareOutlined,DownOutlined,FieldNumberOutlined,FontSizeOutlined,LinkOutlined,PaperClipOutlined,ScheduleOutlined,CheckCircleOutlined} from '@ant-design/icons';
 import dayjs from 'dayjs';
 import TrialPreview from './approval-trial-preview';
+import {compressFieldImage,formatFieldNumber,validateFieldValue} from './form-field-validation';
 import UnsavedConfirm from './unsaved-confirm';
 import TabEditor,{EditorMode} from './tab-editor';
 import FormDialog from './shared-form-dialog';
@@ -53,11 +54,7 @@ function FieldPreview({field}) {
   const datetime=format.includes('HH');
   const defaults=settings.defaultValue;
   const inputProps={disabled:true,placeholder,value:defaults||''};
-  const number=defaults==null||defaults===''?'':Number(defaults).toLocaleString('zh-CN',{
-    style:settings.numberStyle==='decimal-amount'?'decimal':settings.numberStyle||'decimal',useGrouping:!!settings.grouping,
-    minimumFractionDigits:Math.min(settings.minDecimals||0,settings.decimals??0),maximumFractionDigits:settings.decimals??0,
-  });
-  const numberText=(settings.showAmount||settings.numberStyle==='decimal-amount')&&number?'¥ '+number:number;
+  const numberText=formatFieldNumber(defaults,settings);
   switch(field.type) {
     case '多行文字': return <Input.TextArea {...inputProps} rows={3}/>;
     case '数字': return <InputNumber disabled placeholder={placeholder} value={defaults??null} formatter={()=>numberText}/>;
@@ -76,12 +73,12 @@ function TypeSettings({field,onChange,numberStyles}) {
   const settings=field.settings||{};
   const set=(key,value)=>onChange({settings:{...settings,[key]:value}});
   const flag=(key,label)=><Checkbox checked={!!settings[key]} onChange={event=>set(key,event.target.checked)}>{label}</Checkbox>;
-  const numeric=(key,label,max)=><label className="tc-designer-setting">{label}
-    <InputNumber aria-label={label} min={0} max={max} value={settings[key]} onChange={value=>set(key,value)}/>
+  const numeric=(key,label,max,min=0,precision)=><label className="tc-designer-setting">{label}
+    <InputNumber aria-label={label} min={min??undefined} max={max} precision={precision} value={settings[key]} onChange={value=>set(key,value)}/>
   </label>;
   const range=(label,flagKey,min,max)=><div className="tc-designer-setting-group">
     {flag(flagKey,label)}
-    {settings[flagKey]&&<div className="tc-designer-range">{numeric(min,'最小值')}{numeric(max,'最大值')}</div>}
+    {settings[flagKey]&&<div className="tc-designer-range">{numeric(min,'最小值',undefined,flagKey==='limitRange'?null:0,flagKey==='limitRange'?undefined:0)}{numeric(max,'最大值',undefined,flagKey==='limitRange'?null:0,flagKey==='limitRange'?undefined:0)}</div>}
   </div>;
   const defaultValue=settings.defaultValue;
   const setDefault=value=>set('defaultValue',value);
@@ -99,12 +96,12 @@ function TypeSettings({field,onChange,numberStyles}) {
   } else if(field.type==='数字') {
     defaultControl=<InputNumber aria-label="默认内容" value={defaultValue} onChange={setDefault}/>;
   } else if(field.type==='附件上传') {
-    defaultControl=<Upload beforeUpload={file=>{
-      const allowed=(settings.fileTypes||'').split(',').map(type=>type.trim().toLowerCase()).filter(Boolean);
-      if(file.size>(settings.maxMB??20)*1024*1024||
-        (settings.limitTypes&&allowed.length&&!allowed.some(type=>file.name.toLowerCase().endsWith(type))))return Upload.LIST_IGNORE;
-      return false;
-    }} maxCount={settings.limitCount?settings.maxFiles:undefined}
+    defaultControl=<Upload beforeUpload={async file=>{
+      const prepared=await compressFieldImage(file,settings);
+      const issue=validateFieldValue(field,[prepared],{checkRequired:false});
+      if(issue){message.error(issue);return Upload.LIST_IGNORE;}
+      return prepared;
+    }} customRequest={({onSuccess})=>onSuccess({})} maxCount={settings.limitCount?settings.maxFiles:undefined}
       accept={settings.limitTypes?settings.fileTypes:undefined} fileList={settings.files||[]}
       onChange={({fileList})=>set('files',fileList)}>
       <Button icon={<PaperClipOutlined/>}>选择默认附件</Button>
@@ -121,7 +118,7 @@ function TypeSettings({field,onChange,numberStyles}) {
       <Form.Item label="显示格式"><Select aria-label="数字样式" value={settings.numberStyle||'decimal'}
         options={numberStyles} onChange={value=>set('numberStyle',value)}/></Form.Item>
       {flag('grouping','显示千位分隔符')}
-      <div className="tc-designer-range">{numeric('decimals','最多小数位',20)}{numeric('minDecimals','最少小数位',20)}</div>
+      <div className="tc-designer-range">{numeric('decimals','最多小数位',20,0,0)}{numeric('minDecimals','最少小数位',20,0,0)}</div>
       {flag('showAmount','显示金额')}
     </>}
     {dateTypes.has(field.type)&&<Form.Item label="显示格式"><Select aria-label="日期格式" value={format} options={dateFormats} onChange={value=>set('format',value)}/></Form.Item>}
@@ -133,7 +130,7 @@ function TypeSettings({field,onChange,numberStyles}) {
       <label className="tc-designer-setting">上传文件最大体积（MB）<InputNumber min={1} value={settings.maxMB??20} onChange={value=>set('maxMB',value)}/></label>
       {flag('compressImages','自动压缩图片')}
       {flag('limitCount','限制文件个数')}
-      {settings.limitCount&&numeric('maxFiles','最多文件数')}
+      {settings.limitCount&&numeric('maxFiles','最多文件数',undefined,1,0)}
       {flag('limitTypes','限制文件类型')}
       {settings.limitTypes&&<Input aria-label="文件类型" placeholder=".pdf,.png" value={settings.fileTypes||''} onChange={event=>set('fileTypes',event.target.value)}/>}
     </>}
@@ -207,7 +204,7 @@ function FieldProperties({field,onChange,fields,numberStyles}) {
 }
 
 const defaultNumberStyles=[{label:'数字',value:'decimal'},{label:'金额',value:'decimal-amount'},{label:'百分比',value:'percent'}];
-export function Designer({fields,setFields,meta,onMetaChange,systemOptions=[],numberStyles=defaultNumberStyles}) {
+export function Designer({fields,setFields,meta,onMetaChange,systemOptions=[],numberStyles=defaultNumberStyles,existingValuesByField={}}) {
   const [review,setReview]=useState(false);
   const [selected,select]=useState(null);
   const [dragging,setDragging]=useState(false);
@@ -307,7 +304,7 @@ export function Designer({fields,setFields,meta,onMetaChange,systemOptions=[],nu
           <Form.Item label="表单说明"><Input.TextArea aria-label="表单说明" autoSize={{minRows:1,maxRows:3}} value={meta?.description||''} onChange={event=>onMetaChange({description:event.target.value})}/></Form.Item>
           <Button onClick={()=>setReview(true)}>试填预览</Button>
         </Form>}
-        {review&&<TrialPreview fields={fields} onClose={()=>setReview(false)}/>}
+        {review&&<TrialPreview fields={fields} existingValuesByField={existingValuesByField} onClose={()=>setReview(false)}/>}
 
         {fields.length?fields.map((item,index)=><article key={item.id} className="tc-designer-field" data-field-id={item.id} data-insert-before={insertion===index} data-insert-after={insertion===fields.length&&index===fields.length-1} data-selected={item.id===selected} onClick={()=>select(item.id)}>
           <div className="tc-designer-field-header"><button type="button" className="tc-designer-field-title" aria-pressed={item.id===selected}>

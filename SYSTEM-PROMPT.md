@@ -13,8 +13,8 @@
 1. 同驰 Web GUI Skill 发布地址  
    https://github.com/Davidli9596/tc-gui-web-skills/releases
 
-   当前版本：v0.5.4-alpha.47  
-   https://github.com/Davidli9596/tc-gui-web-skills/releases/tag/v0.5.4-alpha.47
+   当前版本：v0.5.4-alpha.48  
+   https://github.com/Davidli9596/tc-gui-web-skills/releases/tag/v0.5.4-alpha.48
 
 2. 同驰软件设计指南  
    https://mastergo.com/goto/YBX3bQVm?page_id=M&file=154565845141502
@@ -172,7 +172,7 @@
 - 字段库、画布、属性面板采用共享三栏布局。
 - 点击、拖拽、排序、复制及删除真实可用。
 - 表单设计的双栏引用、三栏画布、白色表单卡片及属性面板复用 EditorMode，实际填满可用高度；逐个新增/编辑入口、每种适用模式在 1440、1024、800 px 等桌面与受限视口测量实际底边，正文溢出独立滚动、固定底栏。使用 `--form-designer` 或共享 `assertDesignerLayout` 验收。
-- 不同组件提供对应的属性及校验规则。
+- 十种字段按共享表单设计规范逐项校验属性、配置、默认值、正负例及边界。数字最大精度拒绝超限、最少精度显示补零；真实试填校验不得仅展示设置。所有含手工设计场景必须执行 `form-field-rules-check.cjs` 和 `form-field-browser-check.cjs <实际交付URL>`，并记录各字段结果、真实接口未验证项。
 - 字段说明实时映射到画布，文字颜色为黑色 60%。
 - 模块标题及空状态尺寸遵循专项规范。
 - 系统与菜单按实际编码和名称检索、选中回显；字段属性按类型支持选项增删拖动、颜色、其他及条件显隐，实际试填验证相关联动。

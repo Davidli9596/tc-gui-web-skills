@@ -6,6 +6,7 @@ import FormDialog from './shared-form-dialog';
 import TabEditor,{EditorMode} from './tab-editor';
 import UnsavedConfirm from './unsaved-confirm';
 import {ListToolbar} from './table-tools';
+import {validateFieldConfiguration} from './form-field-validation';
 import {Designer,ReferencePicker} from './approval-template-demo';
 import {approvalReferenceCatalog,approvalReferenceValid} from './prd-reference-catalog';
 import emptyContent from './empty-content.svg';
@@ -214,6 +215,8 @@ function activationIssue(value,kind){
  ].find(([failed])=>failed);
  if(invalid)return {tab:invalid[2],message:invalid[1]};
  for(const field of value.fields){
+  const fieldIssue=validateFieldConfiguration(field);
+  if(fieldIssue)return {tab:'1',message:field.title+'：'+fieldIssue};
   const settings=field.settings||{},validOptions=new Set([...field.options.map(option=>option.id),...(settings.other?['other']:[])]);
   if(settings.logic&&(settings.logicRules||[]).some(rule=>!validOptions.has(rule.option)||!value.fields.some(item=>item.id===rule.target&&item.id!==field.id)))return {tab:'1',message:'请完善'+field.title+'的逻辑联动规则'};
  }
