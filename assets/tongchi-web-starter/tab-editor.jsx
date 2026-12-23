@@ -7,3 +7,7 @@ export default function TabEditor({title, actions, children}) {
     <footer>{actions}</footer>
   </section>;
 }
+
+export function EditorMode({children,hidden=false}) {
+  return <div className="tc-editor-mode" data-tc-editor-mode hidden={hidden}>{children}</div>;
+}

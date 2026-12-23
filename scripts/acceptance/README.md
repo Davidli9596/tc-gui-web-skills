@@ -1,19 +1,24 @@
 # 验收脚本入口
 
-本目录转发到共享 starter 的唯一实现。共享 starter 在初始化项目时携带全部原有脚本，使生成项目离线可独立验收。命令见 [验收与交付](../../workflows/verify-and-deliver.md)。
+本目录转发共享 starter 的唯一实现。初始化项目携带全部脚本，可独立验收。命令、适用条件见 [验收与交付](../../workflows/verify-and-deliver.md)。
 
 - [acceptance.cjs](acceptance.cjs)
 - [approval-detail-check.cjs](approval-detail-check.cjs)
 - [approval-template-check.cjs](approval-template-check.cjs)
+- [form-designer-layout.cjs](form-designer-layout.cjs)
 - [lbbc-basic-form-check.cjs](lbbc-basic-form-check.cjs)
 - [lbbc-public-rules-check.cjs](lbbc-public-rules-check.cjs)
 - [lbbc-shared-layout-check.cjs](lbbc-shared-layout-check.cjs)
 - [lbbc-workspace-inset-check.cjs](lbbc-workspace-inset-check.cjs)
 - [prd-approval-check.cjs](prd-approval-check.cjs)
 - [prd-basic-form-layout-check.cjs](prd-basic-form-layout-check.cjs)
+- [prd-binding-check.cjs](prd-binding-check.cjs)
 - [prd-coverage-extra.cjs](prd-coverage-extra.cjs)
+- [prd-designer-details-check.cjs](prd-designer-details-check.cjs)
+- [prd-editor-designer-check.cjs](prd-editor-designer-check.cjs)
 - [prd-flow-design-check.cjs](prd-flow-design-check.cjs)
 - [prd-public-rules-check.cjs](prd-public-rules-check.cjs)
+- [prd-query-coverage-check.cjs](prd-query-coverage-check.cjs)
 - [prd-shared-layout-check.cjs](prd-shared-layout-check.cjs)
 - [prd-workspace-inset-check.cjs](prd-workspace-inset-check.cjs)
 - [selector-fields.cjs](selector-fields.cjs)

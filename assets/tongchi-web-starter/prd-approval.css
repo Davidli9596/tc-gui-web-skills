@@ -60,3 +60,10 @@
 .prd-record-card header { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .prd-record-duration { margin-left: auto; color: rgba(0,0,0,.6); }
 .prd-record-card p { margin: 8px 0 0; }
+
+
+
+
+.prd-instance-stamp { width: 80px; height: 80px; margin-inline-start: auto; }
+.prd-instance-diagram .prd-readonly-node { cursor: default; max-width: 100%; }
+.prd-readonly-node p { margin: 12px; color: rgba(0,0,0,.6); }

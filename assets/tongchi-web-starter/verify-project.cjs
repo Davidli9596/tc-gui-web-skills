@@ -4,6 +4,7 @@ const { resolve } = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright-core');
 const { assertWorkspaceInsets } = require('./workspace-inset.cjs');
+const { verifyDesignerModes } = require('./form-designer-layout.cjs');
 
 const [entry = 'skill-check.html', ...options] = process.argv.slice(2);
 const expected = name => options.find(option => option.startsWith(`--${name}=`))?.split('=').slice(1).join('=');
@@ -295,6 +296,14 @@ async function verify() {
       for(const kind of ['modal','drawer']){
         assert.equal(await page.locator(surfaces[kind]).count(),surface===kind?1:0);
       }
+    }
+    if(options.includes('--form-designer')){
+      if(expected('designer-confirm')){
+        const modal=page.locator('.ant-modal-container:visible').last();
+        await modal.getByRole('button',{name:expected('designer-confirm'),exact:true}).click();
+      }
+      const editor=page.locator('.frame-view:not([hidden])').first();
+      await verifyDesignerModes(page,editor,{tab:expected('designer-tab')||'表单设计'});
     }
     assert.deepEqual(errors, []);
     console.log('PASS: rendered Tongchi framework and React-rendered Ant Design controls in the deliverable');

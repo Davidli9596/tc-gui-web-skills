@@ -1,16 +1,16 @@
 {
   "name": "tc-gui-web-starter",
-  "version": "0.5.4-alpha.46",
+  "version": "0.5.4-alpha.47",
   "private": true,
   "scripts": {
     "build": "esbuild components.jsx --bundle --minify --format=iife --legal-comments=eof --loader:.csv=dataurl --loader:.svg=dataurl --outfile=ant-components.js",
     "test": "node verify-project.cjs skill-check.html ant-table ant-btn ant-select --standard-list --detail-style --edit && node acceptance.cjs && node workbench-layout-check.cjs && node shared-list-rules.cjs && node approval-template-check.cjs && node approval-detail-check.cjs && npm run test:shipments",
     "test:selectors": "node selector-fields.cjs",
-    "test:crm": "node verify-project.cjs crm-demo.html ant-table ant-btn ant-select --standard-list --detail-style --edit --system=crm --selection --route=crm:customer-list --menus=\u5ba2\u6237\u7ba1\u7406,\u5ba2\u6237\u5217\u8868",
+    "test:crm": "node verify-project.cjs crm-demo.html ant-table ant-btn ant-select --standard-list --detail-style --edit --system=crm --selection --route=crm:customer-list --menus=客户管理,客户列表",
     "test:shipments": "node verify-project.cjs index.html ant-table ant-btn ant-select --standard-list --system=tms --route=tms:shipments",
     "verify:project": "node verify-project.cjs",
     "test:goods": "node lbbc-basic-form-check.cjs && node lbbc-public-rules-check.cjs && node lbbc-shared-layout-check.cjs && node lbbc-workspace-inset-check.cjs",
-    "test:approval": "node prd-approval-check.cjs && node prd-public-rules-check.cjs && node prd-basic-form-layout-check.cjs && node prd-coverage-extra.cjs && node prd-flow-design-check.cjs && node prd-shared-layout-check.cjs && node prd-workspace-inset-check.cjs"
+    "test:approval": "node prd-approval-check.cjs && node prd-public-rules-check.cjs && node prd-basic-form-layout-check.cjs && node prd-coverage-extra.cjs && node prd-flow-design-check.cjs && node prd-shared-layout-check.cjs && node prd-workspace-inset-check.cjs && node prd-designer-details-check.cjs && node prd-query-coverage-check.cjs && node prd-binding-check.cjs && node prd-editor-designer-check.cjs"
   },
   "dependencies": {
     "@ant-design/icons": "6.3.4",

@@ -42,6 +42,12 @@ const scenarios={
   rows:['消防通道畅通','收银台整洁','冷柜温度达标','商品价签准确','门店标识完好','清洁记录完整','临期商品检查'].map((name,index)=>({key:'CHK-'+(index+1),name,category:['安全管理','服务规范','商品管理'][index%3]}))}
 
 };
+// Local approval configuration dictionaries. Production identities are resolved by EIAM.
+scenarios.userGroup={title:'选择用户组',description:'用户组表格与已选',result:'table',width:880,
+ rows:[{key:'UG-01',name:'采购业务组'},{key:'UG-02',name:'财务复核组'}]};
+scenarios.role={title:'选择角色',description:'角色表格与已选',result:'table',width:880,
+ rows:[{key:'ROLE-01',name:'采购审批人'},{key:'ROLE-02',name:'财务审核员'}]};
+export function selectorRows(kind){return scenarios[kind]?.rows||[];}
 const categoryRows=[
  {key:'01',name:'香烟',level:1},
  {key:'0101',name:'国产香烟',level:2,parent:'01'},

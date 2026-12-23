@@ -15,7 +15,7 @@ const {resolve}=require('node:path');
     category:'采购类',module:'商品管理',source:'manual',fields:[],nodes:[],extra:{},state:'草稿',
     creator:'Admin',updater:'Admin',created:'2026-12-01 09:00:00',updated:'2026-12-01 09:00:00'
    }));
-   localStorage.setItem('tc-prd-6949-alpha45-fresh:templates',JSON.stringify(records));
+   localStorage.setItem('tc-prd-6949-alpha47:templates',JSON.stringify(records));
   });
   await page.goto(pathToFileURL(resolve(__dirname,'approval.html')).href);
   const list=page.locator('.frame-view:visible .prd-results');
@@ -46,6 +46,7 @@ const {resolve}=require('node:path');
   assert.deepEqual(await pager.boundingBox(),before);
   await pager.locator('.ant-pagination-item-2').click();
   assert.equal(await rows.count(),1);
+  assert.equal(await rows.first().locator('td').first().innerText(),'1');
   await geometry(true);
   const form=page.locator('.frame-view:visible .tc-query-grid');
   for(const [keyword,count] of [['验收同组',50],['验收独立记录',1],['zz无匹配记录',0]]){

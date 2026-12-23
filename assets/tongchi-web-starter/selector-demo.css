@@ -101,3 +101,5 @@ body{margin:0;background:#f7f8fa;color:#1f1f1f;font:14px system-ui,sans-serif}
 .selector-results > .plan-query{flex:none;padding:0 0 12px;overflow-x:auto}
 .selector-results > .plan-query .tc-query-grid{padding-inline:0}
 .selector-brand-logo{display:block;width:28px;height:28px;object-fit:contain}
+
+.tc-person-field{width:100%;min-width:0}

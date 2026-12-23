@@ -79,3 +79,9 @@
 ### 审批详情抽屉
 
 复用 `ApprovalDetailDrawer` 时按 [审批详情抽屉](../common/patterns/approval-detail.md#审批详情抽屉) 检查状态章、警告、正文、审批意见及操作栏。验收逐一覆盖八种状态与有、无权限的 16 种组合，以及提交成功后即时刷新和重新打开详情。
+
+### 表单设计器填充和选人专项
+
+凡实际业务包含表单设计器，必须在每个新增及编辑入口切换适用的系统引用与手动设计模式并执行 [共享断言](../common/patterns/form-designer.md#共享组件及实际高度验收)。`verify-project.cjs <入口> ... --form-designer` 可从活动编辑页进入表单设计，列表新增时叠加 `--create-surface=tab`；业务明确先开新增方式对话框时使用 `--create-surface=modal --designer-confirm=确定`，只验证到新增编辑页，不保存。若字段设计器只有一个模式，逐实际入口调用 `assertDesignerLayout(view, mode)`。真实桌面及受限视口分别测量可用高度、双栏/三栏、白色画布和固定底栏，专项脚本不能仅通过 outer inset。
+
+涉及人员或组织来源时验证实际适用的每种选择器打开、取消、确认、回填及来源切换；涉及选项联动时在试填实际选择并核对目标字段显隐、排序及回填。EOS 审批中心使用 [EOS 专项](../business-lines/eos/approval-center/index.md) 的完整功能和查询清单执行 `npm run test:approval`，真实引擎、数据授权、接口缺口如实报告。

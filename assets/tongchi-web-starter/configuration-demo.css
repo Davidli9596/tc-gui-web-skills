@@ -201,7 +201,7 @@ button.workflow-group-chip{cursor:pointer}
 .plan-step-page:not(.workflow-detail):not(.plan-create-steps)>.plan-step-body{background:#fff}
 
 
-.tc-tab-editor-body>.ant-tabs :is(.ant-tabs-body-holder,.ant-tabs-body,.ant-tabs-content-active:has(.tc-designer)){display:flex;flex-direction:column;flex:1}
+.tc-tab-editor-body>.ant-tabs :is(.ant-tabs-body-holder,.ant-tabs-body,.ant-tabs-content-active:has(.tc-designer,.tc-editor-reference)){display:flex;flex-direction:column;flex:1}
 .tc-editor-mode:not([hidden]){display:flex;flex-direction:column;flex:1}
 .tc-editor-mode>:is(.tc-designer,.tc-editor-reference){flex:1}
 .tc-tab-editor-body{display:flex;flex-direction:column}
@@ -245,3 +245,14 @@ button.workflow-group-chip{cursor:pointer}
 .plan-result > .tc-table-region .ant-table-empty .ant-table-placeholder td { vertical-align: middle; }
 .plan-result > .tc-table-region .ant-table-placeholder .ant-empty { margin: 0; }
 .plan-result > .tc-list-pagination { flex: none; margin: 0; padding: 8px 12px; justify-content: flex-end; }
+
+/* Both form-source modes fill the active editor pane; narrow stacked sections scroll in the editor body. */
+.tc-tab-editor-body .tc-editor-reference > section{display:flex;flex-direction:column;min-height:0}
+.tc-tab-editor-body .tc-editor-reference-list{flex:1;max-height:none;min-height:0}
+.tc-reference-selected{font-weight:400;color:rgba(0,0,0,.6);overflow-wrap:anywhere}
+.tc-designer-meta{margin-block:8px 12px}
+.tc-designer-meta .ant-form-item{margin-bottom:12px}
+.tc-designer-logic{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-block:8px}
+.tc-designer-logic .ant-select{flex:1 1 110px;min-width:0}
+.tc-designer-option input[type=color]{flex:none;width:28px;height:28px;padding:2px}
+.tc-designer-option [draggable=true]{flex:none;cursor:grab;color:rgba(0,0,0,.6)}

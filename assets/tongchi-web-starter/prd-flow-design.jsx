@@ -5,6 +5,7 @@ import {ApartmentOutlined,CopyOutlined,DeleteOutlined,FullscreenOutlined,PlusOut
 import ConfirmBubble from './confirm-bubble';
 import Drawer from './shared-drawer';
 import FormDialog from './shared-form-dialog';
+import PersonnelInput from './personnel-input';
 
 const types=['审批','填写','抄送','条件分支','并行分支'];
 const calendar=['自然日','工作日（周一至周五）','法定工作日'];
@@ -223,7 +224,7 @@ function TimeoutSettings({node,fields,onClose,onSave,readonly}){
      const update=changes=>updateAction(action.id,changes);
      return <Card size="small" key={action.id} className="prd-flow-spaced" title={action.type}
       extra={!readonly&&<Button type="link" danger onClick={()=>patch({actions:value.actions.filter(item=>item.id!==action.id)})}>删除动作</Button>}>
-      {action.type==='自动转办'&&<Text label="转办对象" value={action.person} onChange={person=>update({person})}/>}
+      {action.type==='自动转办'&&<Form.Item label="转办对象">{readonly?<Input value={action.person} disabled/>:<PersonnelInput label="转办对象" value={action.person} onChange={person=>update({person})}/>}</Form.Item>}
       {notify.includes(action.type)&&<>
        <FormSelect label="消息通知" items={choices(['引用消息模板','自定义消息'])} value={action.messageMode} onChange={messageMode=>update({messageMode})}/>
        {action.messageMode==='引用消息模板'?<>
@@ -253,6 +254,8 @@ function NodeSettings({node,nodes,fields,patch,readonly,onClose,move}){
  const approval=node.type==='审批';
  const filling=node.type==='填写';
  const personLabel=approval?'默认处理人':filling?'默认填写人':'默认抄送人';
+ const sourceKinds={'从用户选择':'user','从用户组选择':'userGroup','从角色选择':'role','从部门选择':'department','从职位选择':'position'};
+ const sourceKind=sourceKinds[node.assigneeSource]||'user';
  const flag=(label,key)=><Form.Item><Checkbox checked={Boolean(node[key])} onChange={e=>patch({[key]:e.target.checked})}>{label}</Checkbox></Form.Item>;
  return <Drawer title={node.type+'配置'} size={650} open onClose={onClose} mask={{closable:false}}>
   <Form layout="vertical" disabled={readonly}>
@@ -264,16 +267,17 @@ function NodeSettings({node,nodes,fields,patch,readonly,onClose,move}){
    </Space></Form.Item>}
    {isBranch(node)?<Branches node={node} fields={fields} destinations={later(nodes,index)} patch={patch} readonly={readonly}/>:
     <>
-     <FormSelect label="处理人来源" items={choices(approval?['从用户选择','从角色选择','从职位选择','发起人本人','发起人主管']:['从用户选择'])}
-      value={node.assigneeSource||'从用户选择'} onChange={assigneeSource=>patch({assigneeSource,assignee:['发起人本人','发起人主管'].includes(assigneeSource)?assigneeSource:''})}/>
-     <Text label={personLabel} value={node.assignee} onChange={assignee=>patch({assignee})}/>
+     <FormSelect label="处理人来源" items={choices(approval?['从用户选择','从用户组选择','从角色选择','从部门选择','从职位选择']:['从用户选择'])}
+      value={node.assigneeSource||'从用户选择'} onChange={assigneeSource=>patch({assigneeSource,assignee:''})}/>
+     <Form.Item label={personLabel}>{readonly?<Input value={node.assignee} disabled/>:<PersonnelInput label={personLabel} kind={sourceKind} value={node.assignee} onChange={assignee=>patch({assignee})}/>}</Form.Item>
      {(approval||filling)&&<>
       <FormSelect label="处理人为空时" items={choices(['自动跳过','流程报异常','指定人员'])} value={node.emptyHandler||'自动跳过'} onChange={emptyHandler=>patch({emptyHandler})}/>
-      {node.emptyHandler==='指定人员'&&<Text label="备用处理人" value={node.backup} onChange={backup=>patch({backup})}/>}
+      {node.emptyHandler==='指定人员'&&<Form.Item label="备用处理人">{readonly?<Input value={node.backup} disabled/>:<PersonnelInput label="备用处理人" value={node.backup} onChange={backup=>patch({backup})}/>}</Form.Item>}
      </>}
      {approval&&<>
       <FormSelect label="处理人重复时" items={choices(['不跳过','跳过重复处理人','仅跳过相邻重复处理人'])} value={node.dedup||'不跳过'} onChange={dedup=>patch({dedup})}/>
-      <Form.Item label="需填写反馈的操作"><Checkbox.Group options={['通过','驳回','撤回','作废']} value={node.feedback??['通过','驳回','撤回','作废']} onChange={feedback=>patch({feedback})}/></Form.Item>
+      <Form.Item><Checkbox checked={node.feedbackEnabled!==false} onChange={event=>patch({feedbackEnabled:event.target.checked})}>处理人反馈</Checkbox></Form.Item>
+      {node.feedbackEnabled!==false&&<Form.Item label="需填写反馈的操作"><Checkbox.Group options={['通过','驳回','撤回','作废']} value={node.feedback??['通过','驳回','撤回','作废']} onChange={feedback=>patch({feedback})}/></Form.Item>}
       {flag('转交','transfer')}{node.transfer&&<Text label="转交范围" value={node.transferScope??'工作区所有成员'} onChange={transferScope=>patch({transferScope})}/>}
       {flag('加签','addSigner')}{node.addSigner&&<>
        <FormSelect label="加签方式" items={choices(['前加签','后加签'])} value={node.signerMode||'后加签'} onChange={signerMode=>patch({signerMode})}/>
