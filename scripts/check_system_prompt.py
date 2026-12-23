@@ -34,7 +34,7 @@ def review_snapshot():
         raise ValueError("SKILL.md 缺少统一使用入口")
 
     paths = [ROOT / "SKILL.md", PROMPT]
-    for directory in ("modules", "references", "schemas"):
+    for directory in ("common", "references", "business-lines", "workflows", "demos"):
         paths.extend(sorted((ROOT / directory).rglob("*.md")))
     return {"version": version, "reviewed_files": {
         str(path.relative_to(ROOT)): digest(path) for path in sorted(paths)

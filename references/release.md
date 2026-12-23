@@ -23,7 +23,7 @@ GitHub 仓库根目录对应本 Skill 目录。首次发布前配置 `origin`，
 每次发布 Skill（包括只更新公共规则、样板或版本），逐项复核根目录 `SYSTEM-PROMPT.md` 与本次规则变更。该文件是所有产品统一使用入口。版本链接必须对应本次 `VERSION`，发布列表地址及两份 MasterGo 设计资料链接完整保留。
 
 - 核对新增、修改、改版、迁移的适用范围，需求解析、功能基线、前置复用清单、公共规则、专项规则、实际入口验收与交付条件。规则新增或变更时同步更新提示词对应内容，保持详细条款以当前 Skill 专项为准。
-- 人工逐项核对后运行 `python3 scripts/check_system_prompt.py --record-review`，记录当前版本、提示词和规则文件的审阅指纹。随后运行 `python3 scripts/check_system_prompt.py`，必须输出 `PASS`。指纹用于检测修改后未重新复核的情况，实际规则语义仍需人工核对。
+- 人工逐项核对后运行 `python3 scripts/check_system_prompt.py --record-review`，记录当前版本、提示词和规则文件的审阅指纹。随后运行 `python3 scripts/check_system_prompt.py` 和 `python3 scripts/check_structure.py`，必须均输出 `PASS`。指纹用于检测修改后未重新复核的情况，实际规则语义仍需人工核对。
 - 在待发布归档解压的干净目录再次执行检查，确认文件和审阅记录随包交付。任何失败须修复并复核，方可提交、交付或发布。
 
 ## 使用者

@@ -13,8 +13,8 @@
 1. 同驰 Web GUI Skill 发布地址  
    https://github.com/Davidli9596/tc-gui-web-skills/releases
 
-   当前版本：v0.5.4-alpha.45  
-   https://github.com/Davidli9596/tc-gui-web-skills/releases/tag/v0.5.4-alpha.45
+   当前版本：v0.5.4-alpha.46  
+   https://github.com/Davidli9596/tc-gui-web-skills/releases/tag/v0.5.4-alpha.46
 
 2. 同驰软件设计指南  
    https://mastergo.com/goto/YBX3bQVm?page_id=M&file=154565845141502
@@ -22,7 +22,7 @@
 3. 同驰软件设计组件  
    https://mastergo.com/goto/YBX8n26x?page_id=1020:050222&file=152702635293674
 
-每次执行任务前，必须通过 Skill 的 scripts/update.py 检查最新发布版本，包括预发布版本，并读取最新版 SKILL.md、SYSTEM-PROMPT.md、设计规范总入口 references/tongchi/design.md 及本次任务涉及的专项规则。若更新成功，应重新读取新版本规则及使用入口。Skill 的完整规则持续生效，本提示词用于强化执行要求；专项规则存在更精确的尺寸、条件或例外时，按当前 Skill 的权威规定执行。
+每次执行任务前，必须通过 Skill 的 scripts/update.py 检查最新发布版本，包括预发布版本，并读取最新版 SKILL.md、SYSTEM-PROMPT.md、公共规范总入口 common/index.md、适用 business-lines/index.md、workflows/README.md 和 demos/index.md 及本次任务涉及的专项规则。若更新成功，应重新读取新版本规则及使用入口。Skill 的完整规则持续生效，本提示词用于强化执行要求；专项规则存在更精确的尺寸、条件或例外时，按当前 Skill 的权威规定执行。
 
 如资料无法访问或运行环境受限，应记录缺失内容及影响范围，先推进已确认的部分，禁止凭空补写规范或虚报验收结果。
 

@@ -1,8 +1,5 @@
-# tc-gui-web-skills
+# 同驰 Web GUI Skills
 
-同驰 Web GUI 设计规范与可运行项目样板。
+统一入口 [SKILL.md](SKILL.md) · [系统提示词](SYSTEM-PROMPT.md) · [公共规范](common/index.md) · [业务线](business-lines/index.md) · [执行流程](workflows/README.md) · [标准 Demo](demos/index.md) · [待补资料](MATERIALS-NEEDED.md) · [发布更新](references/release.md)。
 
-- 安装入口：[SKILL.md](SKILL.md)
-- 项目交付与验收：[统一基线](references/implementation-baseline.md)
-- 巡检验收：安装或下载完整目录后，在本机浏览器打开 `assets/tongchi-web-starter/skill-check.html`。
-- 版本发布与自动更新：[发布说明](references/release.md)
+共享运行实现位于 `assets/tongchi-web-starter/`，由初始化脚本复制并构建。Demo 索引指向唯一运行时，避免复制产生版本差异。

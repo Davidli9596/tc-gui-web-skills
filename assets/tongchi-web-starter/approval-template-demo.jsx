@@ -12,9 +12,9 @@ const fieldTypes=[
   ['链接',LinkOutlined],['日期',CalendarOutlined],['起止时间',ScheduleOutlined],
   ['单项选择',CheckCircleOutlined],['下拉选择',DownOutlined],['多项选择',CheckSquareOutlined],['附件上传',PaperClipOutlined],
 ];
-const systems={'EOS 同驰云枢':['流程模板','流程实例'],'PIM 商品中台':['最大商品数申请单','新品引入申请单','调价申请单'],'WMS 仓储管理':['采购入库单','调拨出库单']};
+export const systems={'EOS 同驰云枢':['流程模板','流程实例'],'PIM 商品中台':['最大商品数申请单','新品引入申请单','商品关键信息变更申请','商品封存申请','商品淘汰申请','老品新开申请','调价申请单','第三方参考价设置单','社会商品维护单','供价反馈单'],'WMS 仓储管理':['采购入库单','调拨出库单']};
 
-function ReferencePicker({system,menu,onChange}) {
+export function ReferencePicker({system,menu,onChange}) {
   const [systemFilter,setSystemFilter]=useState('');
   const [menuFilter,setMenuFilter]=useState('');
   return <div className="tc-editor-reference">
@@ -22,7 +22,7 @@ function ReferencePicker({system,menu,onChange}) {
         <div className="tc-editor-reference-list">{Object.keys(systems).filter(name=>name.includes(systemFilter)).map(name=><Button key={name} type="text" aria-pressed={system===name} onClick={()=>{onChange({system:name,menu:''});setMenuFilter('')}}>{name}</Button>)}</div>
       </section>
       <section><h3>选择菜单</h3><Input aria-label="搜索菜单" placeholder="请输入菜单名称" value={menuFilter} onChange={event=>setMenuFilter(event.target.value)}/>
-        <div className="tc-editor-reference-list">{systems[system].filter(name=>name.includes(menuFilter)).map(name=><Button key={name} type="text" aria-pressed={menu===name} onClick={()=>onChange({system,menu:name})}>{name}</Button>)}</div>
+        <div className="tc-editor-reference-list">{(systems[system]||[]).filter(name=>name.includes(menuFilter)).map(name=><Button key={name} type="text" aria-pressed={menu===name} onClick={()=>onChange({system,menu:name})}>{name}</Button>)}</div>
       </section>
   </div>;
 }
@@ -171,7 +171,7 @@ function FieldProperties({field,onChange}) {
   </Form>;
 }
 
-function Designer({fields,setFields}) {
+export function Designer({fields,setFields}) {
   const [selected,select]=useState(null);
   const [dragging,setDragging]=useState(false);
   const nextId=useRef(Math.max(0,...fields.map(field=>field.id)));

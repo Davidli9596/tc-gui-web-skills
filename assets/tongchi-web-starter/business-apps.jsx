@@ -1,10 +1,40 @@
 import React from 'react';
-import {ApartmentOutlined,TeamOutlined} from '@ant-design/icons';
+import {ApartmentOutlined,TeamOutlined,InboxOutlined,SettingOutlined} from '@ant-design/icons';
 import Customers from './crm-customers';
 import ApprovalDetailDemo from './approval-detail-demo';
 import ApprovalTemplateDemo from './approval-template-demo';
 
+import {TemplatePage, FlowPage, InstancePage} from './prd-approval';
+
+import {LbbcRoutePage} from './lbbc-demo';
+
 export const businessApps={
+ lbbc:{
+  system:'lbbc',name:'LBBCBP 萝卜白菜筑界',short:'LBBCBP',
+  groups:[
+   {key:'products',label:'商品',icon:<InboxOutlined/>,children:[
+    {key:'product-list',label:'商品列表'},{key:'product-category',label:'商品类目'},{key:'product-tags',label:'商品标签'},{key:'after-sale',label:'售后模板'},{key:'goods-pool',label:'货品池'},{key:'meal-card-pool',label:'饭卡商品池'}
+   ]},
+   {key:'settings',label:'设置',icon:<SettingOutlined/>,children:[
+    {key:'synonyms',label:'搜索同义词'},{key:'shipping',label:'运费设置'},{key:'delivery-area',label:'可配送区域设置'}
+   ]}
+  ],defaultRoute:'product-list',
+  pages:{'product-list':LbbcRoutePage,'product-category':LbbcRoutePage,'product-tags':LbbcRoutePage,'after-sale':LbbcRoutePage,'goods-pool':LbbcRoutePage,'meal-card-pool':LbbcRoutePage,'synonyms':LbbcRoutePage,'shipping':LbbcRoutePage,'delivery-area':LbbcRoutePage}
+ },
+
+ 'approval-prd':{
+  system:'eos',
+  name:'EOS 同驰云枢',
+  short:'EOS',
+  groups:[{key:'approval',label:'审批中心',icon:<ApartmentOutlined/>,children:[
+   {key:'templates',label:'流程模板'},
+   {key:'flows',label:'流程管理'},
+   {key:'instances',label:'流程实例'},
+  ]}],
+  defaultRoute:'templates',
+  pages:{templates:TemplatePage,flows:FlowPage,instances:InstancePage},
+ },
+
  approval:{
   system:'eos',
   name:'EOS 同驰云枢',

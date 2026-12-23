@@ -1,0 +1,62 @@
+.prd-list { display: grid; gap: 8px; min-width: 0; }
+.prd-results, .prd-editor { background: #fff; min-width: 0; }
+.prd-results .ant-table-cell:last-child { white-space: nowrap; }
+.prd-editor { padding: 0 20px; height: 100%; min-height: 0; overflow: auto; }
+.prd-editor h2 { font-size: 18px; margin: 0; padding: 12px 0; font-weight: 600; }
+.prd-editor h3 { font-size: 14px; }
+.prd-editor > .ant-tabs, .prd-detail-head { margin: 0 -20px; }
+.prd-editor > .ant-tabs > .ant-tabs-nav { padding-inline: 20px; }
+.prd-editor > .ant-tabs > .ant-tabs-body-holder { padding: 0 20px 16px; }
+.prd-detail-head { padding: 12px 20px; display: flex; gap: 12px; align-items: center; }
+.prd-fields { max-width: 580px; }
+.prd-source, .prd-nodes > .ant-tag { margin-bottom: 12px; }
+.prd-create-options { display: grid; gap: 8px; margin-bottom: 12px; width: 100%; }
+.prd-create-options label { border: 1px solid #e5e6eb; padding: 12px; border-radius: 4px; }
+.prd-create-options label:has(input:checked) { background: #edf5fc; border-color: #3370ff; }
+.prd-create-options strong + span { display: block; color: rgba(0,0,0,.6); }
+.prd-diagram { max-width: 460px; margin: 16px auto; }
+.prd-history-value { max-width: 340px; max-height: 96px; overflow: auto; white-space: normal; overflow-wrap: anywhere; }
+/* The results occupy the room between the query controls and workspace edge. */
+.frame-view > .prd-list { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.frame-view > .prd-list > .plan-query { flex: none; }
+.frame-view > .prd-list > .prd-results { flex: 1; min-height: 0; }
+.prd-results .ant-table-cell-fix-right { background: #fff; }
+.prd-flow-spaced { margin-block: 12px; }
+.prd-condition-list { display: grid; gap: 8px; margin-bottom: 8px; }
+
+.eos-muted{color:#86909c;font-size:12px}
+.eos-flow-designer{background:#f7f8fa;min-height:100%;position:relative}
+.eos-flow-tools{display:flex;justify-content:space-between;align-items:center;background:#fff;padding:12px;border:1px solid #e5e6eb;position:sticky;top:0;z-index:2}
+.eos-flow-canvas{display:flex;flex-direction:column;align-items:center;padding:40px 20px 60px}
+.eos-terminal{border-radius:24px;background:#fff;border:1px solid #c9cdd4;padding:10px 36px;font-weight:500}
+.eos-terminal.start{background:#3370ff;color:#fff;border:0}
+.eos-terminal.end{background:#e5e6eb;color:#4e5969}
+.eos-connector{height:24px;width:2px;background:#c9cdd4;flex-shrink:0}
+.eos-node{background:#fff;width:340px;border:1px solid #e5e6eb;border-radius:6px;box-shadow:0 2px 6px #00000008;cursor:pointer;overflow:hidden}
+.eos-node.selected{border-color:#3370ff;box-shadow:0 0 0 1px #3370ff}
+.eos-node>header{display:flex;justify-content:space-between;align-items:center;padding:6px 12px;background:#e8f3ff;color:#165dff}
+.eos-node>header.node-填写节点{background:#e8fffb;color:#0e8c77}
+.eos-node>header.node-抄送节点{background:#fff7e8;color:#ad6800}
+.eos-node>header.node-条件分支,.eos-node>header.node-并行分支{background:#f5e8ff;color:#722ed1}
+.eos-node>strong,.eos-node>p,.eos-node>.eos-muted{display:block;margin:12px 16px}
+.eos-node>p{color:#4e5969}
+.eos-branches{display:flex;gap:8px;padding:0 12px 12px;flex-wrap:wrap}
+.eos-branches span{padding:6px;background:#f7f8fa;flex:1;font-size:12px}
+.eos-fullscreen{position:fixed;inset:0;z-index:900;overflow:auto}
+.eos-node { max-width: 100%; }
+.eos-node:focus-visible { outline: 2px solid #3370ff; }
+@media (max-width: 640px) { .eos-flow-tools { flex-wrap: wrap; gap: 8px; } }
+.tc-form-dialog { --tc-dialog-inset: 40px; }
+.tc-form-dialog .ant-modal-footer > .ant-btn + .ant-btn { margin-inline-start: 0; }
+@media (max-width: 559px) { .tc-form-dialog { --tc-dialog-inset: 16px; } }
+
+.prd-entry-form { padding-block: 20px; }
+.prd-entry-form .ant-form-item-row { flex-wrap: nowrap; }
+.prd-entry-form .ant-form-item-control { min-width: 0; }
+.prd-entry-form .ant-select { width: 100%; }
+.frame-view > .tc-tab-editor > header > h2 { font-size: 18px; line-height: 24px; margin: 0; font-weight: 600; }
+
+.prd-record-card { border: 1px solid #e5e6eb; border-radius: 4px; padding: 12px; }
+.prd-record-card header { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.prd-record-duration { margin-left: auto; color: rgba(0,0,0,.6); }
+.prd-record-card p { margin: 8px 0 0; }
