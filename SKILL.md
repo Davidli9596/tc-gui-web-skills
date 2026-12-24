@@ -5,6 +5,9 @@ description: 按同驰共享 GUI 规范和业务页面模式生成、修改、�
 
 # 同驰 Web GUI Skill
 
+所有业务新建、修改、改版、迁移必须执行[业务入口与交付强制验收](workflows/business-delivery.md)。先核对原始需求、业务、角色、系统、路由、菜单、页签、复用清单及版本。多份 PRD 必须逐份登记 sources 与 coverage，按版本合并，保留每条来源与测试编号。缺失、未验证、来源不一致均阻断正式交付。初始化必须指定 --app 和 --plan。禁止回退到 TMS 等无关样板。根 index.html 与目标业务一致。执行 scripts/package_demo.py，分别实测源码、构建、ZIP 解压入口及实际预览；逐项复核 PRD、权限、字段、数据和操作。版本冲突、未验证或内容不符时禁止正式交付，预览须明确标识。
+
+
 适用于所有业务线 Demo 的新建、增量修改、改版和迁移。使用 [统一系统提示词](SYSTEM-PROMPT.md) 作为统一入口。设计依据见 [设计指南](references/design-guidelines.md) 与 [设计组件](references/design-components.md)。
 
 ## 开工前

@@ -1,13 +1,13 @@
 {
-  "version": "0.5.4-alpha.50",
+  "version": "0.5.4-alpha.51",
   "reviewed_files": {
-    "SKILL.md": "950a9671e6b77d92f6d1d5bcac37e6869c14b89c31e6f3402268f8d73b229c1e",
-    "SYSTEM-PROMPT.md": "2cca64563c268d1a2a88ecea47235d664cdfb7f3d0e243fe095e1d0f141b02cb",
+    "SKILL.md": "762d554808e398efe3f4cbb9c96a7f94a1fa2dfe3babfda9bdebd1586de13848",
+    "SYSTEM-PROMPT.md": "b5c6dad5e06dffb48d831afd2be0a7ddb9b27559ac5dfb8658bc99b5ef09686a",
     "business-lines/README.md": "08cad25a3dd884db0329cf6ff2712872736abf73a4a2a1a95adc7c51e11ae102",
     "business-lines/crm/customers.md": "543b3ab947575b2297470a398546a6a89b1ed45a8f64c0e77f37b43236a9bcee",
     "business-lines/crm/index.md": "368f586646e030b67977dcd49dc7d2f913456ef4b193cf004c529bbc3f88f8c0",
     "business-lines/csw/index.md": "4a3966dcdd17ed57e748f3e6847d25ee0ea37c827c72db42daf82d4e8fbef8c4",
-    "business-lines/eiam/index.md": "44d41d18c8ef47e74c4de3606a2ab5fde476ae338e1c8a44847a4c4d8b723b1b",
+    "business-lines/eiam/index.md": "127228700c5dc61143a49177107be0a4029e3d5255717f8c31e6523dd910b4ef",
     "business-lines/eos/approval-center/change-records.md": "fc2d9b4d5ca1f9906165c8ec89907ee9295ada14995c57d9e3f39300c421eb71",
     "business-lines/eos/approval-center/index.md": "93cac8a7106f728e989e1cfa0a01be584d6cfebb793a66d2b2b976b26adb9c63",
     "business-lines/eos/approval-center/workflow-designer.md": "32868bafcefa2424feed1e950712057ba6587ff85e0e8f474e4e96d5c2dc28b3",
@@ -42,7 +42,7 @@
     "business-lines/tms/index.md": "b5de4fde392ca014996d14a6afbabc28af9e7e8743a19aee26a603cdb926d8ce",
     "business-lines/tms/inspection-plans.md": "9a38c73de319d2a146528161546a79f3b9dfa8f82fa68706c6e133b36b8a8679",
     "business-lines/tms/routes.md": "625e74117d9d227c8f7d5c08210bb61a158c0276cf2d9b2688346429a4bd0b77",
-    "business-lines/tms/shipment-import.md": "5faecb1adeb25d312b0ca117a53de9ed4e1a4e4c86c8a37703590293014a9a1e",
+    "business-lines/tms/shipment-import.md": "ff32a4405f23878a5871bb81ac33501e700c296ca6d41279e4a8f78984eff94c",
     "business-lines/wms/index.md": "7dc9e706b0eda85fc4eb7a3312599a5de40136f2d5368f608d4f46c5a4499099",
     "common/component-guidelines.md": "c3ee4b1a9a7dec56e81f26cda4cfd5b6fb7e9307c174f59b98930a0482c33770",
     "common/components.md": "e4b27d3e2b553a846f1e1a96dd3a12cbb99bb6a75b9bd11bbb6755fa0b02d88c",
@@ -82,7 +82,7 @@
     "demos/business/pim-price-adjustments/index.md": "dd23cd553b93e86c08b806faa11b27c571bc11d0a73875e8c7883863a16222cc",
     "demos/business/pim-price-plans/index.md": "2e6951c56cccabe59229b3d6b479ece00f408a1214983517094b267107342a7a",
     "demos/business/pim-product-changes/index.md": "eb53cf4baa8c687fb807a6bda299f363378b2d1c484fad5b8437c7eb8e5ab665",
-    "demos/business/tms-shipment-import/index.md": "33c7028823ce10c036aa3f92bc7f247653e38ff9b77ab1e012538a1c00780e55",
+    "demos/business/tms-shipment-import/index.md": "02d8642dc9a626f7ef67ed3e0098756188186f3a2e48380178e62bcdc08b453c",
     "demos/common/form/index.md": "a1b6503f3451592027895d0649b574259e759cb8b218d2cf4024ec7df7dc4120",
     "demos/common/framework/index.md": "c6ae999c4ed060e758eac10ad3b0195ca5269a2225c6f08429d40c19e010af90",
     "demos/common/list/index.md": "fa0aa067713196365a409f6cbdc37b6495cb4af82a6bd0ee0a55bd885fde2bb9",
@@ -99,12 +99,13 @@
     "references/pending-decisions-source.md": "099f57aaf01765c21609f4b4b789a6a7f6db45eee3d79e4f0536e5f7acb13ea0",
     "references/release.md": "ad71e8908ff667e841cb24c7e68ef5b3505f7dbbfea7b5e9688917f93371232e",
     "workflows/README.md": "e43f1f3c151580bcb7287d145c9a18aefeff0e8fb6e35b6a41527a4b5088731b",
-    "workflows/analyze-requirements.md": "19f30e1f460fc5ac49b4ec69201628967d2c80c6e23bc694d7da5325c72f5d90",
-    "workflows/integrate-business.md": "01704ae420a27c1d2985d36bfe0279d978f0abaecf8dfff3af61ae779c1efd55",
+    "workflows/analyze-requirements.md": "526de459dd3ef3a293adbe37d49462094472cb6ab7401b2994eb2afede0a560c",
+    "workflows/business-delivery.md": "0c56c7c17f7188a72223bb52c461b8ebbc02b795cbfe630eb6277c8f9be4ea65",
+    "workflows/integrate-business.md": "78c88a9355cf7a05b07a29ee0f3b50780560adb9b25791639b353fcc14b409ce",
     "workflows/migrate-page.md": "ca63c06744a3ab14e41a825d9627a0e4883520829d5c11fc07d61a63ea8241fc",
     "workflows/modify-page.md": "2fdcfd26cfe7cf79b8645bfa7360edfe18361add7d9a0f38be927b3a534a2c02",
-    "workflows/new-page.md": "aeb7f8c1f9e0ca0535ebe7c7bbaef113bc0d0060fabb79e0005f42bd1de472a5",
+    "workflows/new-page.md": "c670e9f4f992cbfbc49b11567eb5667dd27459db0af2c45304c66fe29fb4135b",
     "workflows/redesign-page.md": "762e6c68af17f3d7a36948bcaa59a633a057ebbe459bafa513c1a0cc34f6b1ab",
-    "workflows/verify-and-deliver.md": "65acf2692bbcda36de3c6685ac798fab8369b80cd554f493f90ba567459dd82b"
+    "workflows/verify-and-deliver.md": "14b3385282dbbc4f6125d3216010174a4657952ef88f16d81bfa4af155176384"
   }
 }

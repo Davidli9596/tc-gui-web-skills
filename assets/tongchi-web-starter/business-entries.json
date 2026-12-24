@@ -1,0 +1,7 @@
+{
+ "eiam":{"entry":"eiam.html","system":"eiam","extra":["workbench.html"]},
+ "crm":{"entry":"crm-demo.html","system":"crm"},
+ "approval-prd":{"entry":"approval.html","system":"eos"},
+ "lbbc":{"entry":"lbbc-demo.html","system":"lbbc"},
+ "tms":{"entry":"tms-shipments.html","system":"tms","extra":["framework.html","tms-shipments.html"]}
+}

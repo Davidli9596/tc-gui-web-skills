@@ -6,9 +6,21 @@ const { chromium } = require('playwright-core');
 const { assertWorkspaceInsets } = require('./workspace-inset.cjs');
 const { verifyDesignerModes } = require('./form-designer-layout.cjs');
 
-const [entry = 'skill-check.html', ...options] = process.argv.slice(2);
+const [entry = 'index.html', ...options] = process.argv.slice(2);
 const expected = name => options.find(option => option.startsWith(`--${name}=`))?.split('=').slice(1).join('=');
 const componentClasses = options.filter(option => !option.startsWith('--'));
+const planFile=resolve(__dirname,'business-plan.json');
+if(require('node:fs').existsSync(planFile)){
+  const plan=JSON.parse(readFileSync(planFile));
+  const url=/^(?:https?|file):/.test(entry)?new URL(entry):pathToFileURL(resolve(entry));
+  const route=url.searchParams.get('route')||plan.route.slice(plan.system.length+1);
+  const page=plan.pages.find(spec=>spec.route===route);
+  assert(page,'未知业务路由');
+  for(const [key,value] of Object.entries({system:plan.system,route:plan.system+':'+route,menus:(page.menus||plan.menus).join(','),'skill-version':plan.version})){
+    if(expected(key)===undefined)options.push('--'+key+'='+value);
+    assert.equal(expected(key),value,'验收参数与需求不一致 '+key);
+  }
+}
 const requiredComponents = componentClasses.length ? componentClasses : ['ant-table', 'ant-btn'];
 
 async function assertComponent(locator, component) {
@@ -174,7 +186,7 @@ async function verify() {
     page.setDefaultTimeout(6500);
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    await page.goto(/^https?:\/\//.test(entry) ? entry : pathToFileURL(resolve(entry)).href);
+    await page.goto(/^(?:https?|file):\/\//.test(entry) ? entry : pathToFileURL(resolve(entry)).href);
     for (const selector of ['.eos-frame', '.frame-top', '.frame-global', '.frame-view:not([hidden])']) {
       await page.locator(selector).first().waitFor({ state: 'visible', timeout: 5000 });
     }

@@ -1,0 +1,245 @@
+{
+  "app": "eiam",
+  "system": "eiam",
+  "name": "EIAM 身份权限",
+  "version": "0.5.4-alpha.51",
+  "mode": "preview",
+  "source": "EIAM 五份需求的重点回归，非完整业务交付",
+  "roles": [
+    "演示管理员"
+  ],
+  "reuse": [
+    "Framework",
+    "QueryForm",
+    "ListToolbar",
+    "Drawer",
+    "FormDialog",
+    "UnsavedConfirm"
+  ],
+  "route": "eiam:users",
+  "menus": [
+    "身份权限",
+    "用户管理",
+    "初始化配置",
+    "用户组成员管理",
+    "数据字典"
+  ],
+  "tabs": [
+    "用户管理"
+  ],
+  "pages": [
+    {
+      "route": "users",
+      "headers": [
+        "序号",
+        "工号",
+        "姓名",
+        "手机号码",
+        "所属部门",
+        "职位",
+        "用户类别",
+        "账号状态",
+        "操作"
+      ],
+      "actions": [],
+      "sample": "林晓"
+    },
+    {
+      "route": "init",
+      "headers": [
+        "序号",
+        "需求编码",
+        "需求名称",
+        "产品版本号",
+        "所属系统",
+        "状态",
+        "创建人",
+        "创建时间",
+        "更新人",
+        "更新时间",
+        "操作"
+      ],
+      "actions": [
+        "新增"
+      ],
+      "sample": "初始化配置示例"
+    },
+    {
+      "route": "groups",
+      "headers": [
+        "序号",
+        "工号",
+        "姓名",
+        "所属部门",
+        "职位",
+        "操作"
+      ],
+      "actions": [
+        "新增",
+        "批量删除"
+      ],
+      "sample": "陆晨"
+    },
+    {
+      "route": "dict",
+      "headers": [
+        "序号",
+        "字典编码",
+        "字典名称",
+        "字典类型",
+        "所属系统",
+        "字典项数量",
+        "字典描述",
+        "创建人",
+        "创建时间",
+        "更新人",
+        "更新时间",
+        "操作"
+      ],
+      "actions": [
+        "新增",
+        "导出"
+      ],
+      "sample": "账号状态"
+    }
+  ],
+  "cases": [
+    "5893 用户查询与详情",
+    "6399 分页及成员区布局",
+    "6792 新增保护、校验、保存、执行与发布",
+    "6445 成员去重与分组隔离",
+    "6548 字典只读详情及编辑停用",
+    "工作台返回"
+  ],
+  "runner": "eiam-regression.cjs",
+  "sources": {
+    "5893": "https://cckg.yuque.com/gx3nnr/uw701d/qm40ha8dtorggwce",
+    "6399": "https://cckg.yuque.com/gx3nnr/uw701d/qroxw1ll2diizisv",
+    "6445": "https://cckg.yuque.com/gx3nnr/uw701d/rtgu8zrgawff53tl",
+    "6548": "https://cckg.yuque.com/gx3nnr/uw701d/dfx6gbr465gbqzyc",
+    "6792": "https://cckg.yuque.com/gx3nnr/uw701d/ukp4el6wqb69uoig"
+  },
+  "coverage": {
+    "5893": [
+      {
+        "section": "2.1 用户管理",
+        "feature": "按姓名筛选、重置、用户详情",
+        "status": "tested",
+        "case": "5893 用户查询与详情"
+      },
+      {
+        "section": "2.2 用户组管理",
+        "feature": "用户组维护",
+        "status": "missing"
+      },
+      {
+        "section": "角色权限",
+        "feature": "角色授权、权限报表、互斥管理",
+        "status": "missing"
+      },
+      {
+        "section": "系统管理与日志",
+        "feature": "系统菜单维护、登录日志与 MIS 同步",
+        "status": "missing"
+      }
+    ],
+    "6399": [
+      {
+        "section": "全局优化",
+        "feature": "分页吸底和左树内距",
+        "status": "tested",
+        "case": "6399 分页及成员区布局"
+      },
+      {
+        "section": "用户选择器",
+        "feature": "切换部门保留勾选",
+        "status": "tested",
+        "case": "6445 成员去重与分组隔离"
+      },
+      {
+        "section": "下载中心",
+        "feature": "来源分类、文件时效与命名",
+        "status": "unverified"
+      },
+      {
+        "section": "互斥管理",
+        "feature": "互斥规则导出及字段",
+        "status": "missing"
+      },
+      {
+        "section": "菜单管理",
+        "feature": "说明与重复校验",
+        "status": "missing"
+      }
+    ],
+    "6445": [
+      {
+        "section": "3.2 关联去重",
+        "feature": "同组成员禁选、跨组隔离",
+        "status": "tested",
+        "case": "6445 成员去重与分组隔离"
+      },
+      {
+        "section": "登录与角色自动化",
+        "feature": "会话期限、职位联动、角色来源",
+        "status": "missing"
+      },
+      {
+        "section": "冲突告警与日志",
+        "feature": "告警处置、登录及操作日志",
+        "status": "missing"
+      }
+    ],
+    "6548": [
+      {
+        "section": "1 数据字典",
+        "feature": "详情只读、编辑停用、刷新回填",
+        "status": "tested",
+        "case": "6548 字典只读详情及编辑停用"
+      },
+      {
+        "section": "1 数据字典",
+        "feature": "三种导出范围与文件逐列核对",
+        "status": "unverified"
+      },
+      {
+        "section": "2–8 系统配置",
+        "feature": "菜单、权限点、个人中心、MIS 映射、角色和日志",
+        "status": "missing"
+      }
+    ],
+    "6792": [
+      {
+        "section": "初始化配置",
+        "feature": "新增、校验、关闭保护、保存、执行、发布与撤销",
+        "status": "tested",
+        "case": "6792 新增保护、校验、保存、执行与发布"
+      },
+      {
+        "section": "工作台",
+        "feature": "显式切换及返回",
+        "status": "tested",
+        "case": "工作台返回"
+      },
+      {
+        "section": "JSON",
+        "feature": "文件逐行导入、错误定位与部分成功",
+        "status": "missing"
+      },
+      {
+        "section": "操作日志与角色权限日志",
+        "feature": "发布与撤销留痕",
+        "status": "missing"
+      },
+      {
+        "section": "表单",
+        "feature": "多系统授权切换与实服权限验证",
+        "status": "unverified"
+      }
+    ]
+  },
+  "integrationStatus": {
+    "真实认证": "未验证",
+    "TCMIS 同步": "未验证"
+  }
+}

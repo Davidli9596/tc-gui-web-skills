@@ -34,7 +34,7 @@ def main():
         assert (ROOT / directory / 'index.md').is_file()
     for path in STARTER.glob('*.cjs'):
         assert (ROOT / 'scripts/acceptance' / path.name).is_file(), path.name
-    for path in ('skill-check.html', 'approval.html', 'lbbc-demo.html', 'workbench.html', 'crm-demo.html', 'index.html'):
+    for path in ('skill-check.html', 'approval.html', 'lbbc-demo.html', 'workbench.html', 'crm-demo.html', 'index.html', 'eiam.html', 'tms-shipments.html', 'business-entries.json', 'eiam-preview.json'):
         assert (STARTER / path).is_file(), path
     print(f'PASS STRUCTURE {version}: {len(documents)} documents, {links} local references')
 

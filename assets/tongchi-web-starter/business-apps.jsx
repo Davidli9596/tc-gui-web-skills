@@ -8,7 +8,12 @@ import {TemplatePage, FlowPage, InstancePage} from './prd-approval';
 
 import {LbbcRoutePage} from './lbbc-demo';
 
+import Eiam from './eiam';
 export const businessApps={
+ eiam:{system:'eiam',name:'EIAM 身份权限',short:'EIAM',defaultRoute:'users',workbench:'workbench.html?from=eiam',
+  groups:[{key:'identity',label:'身份权限',icon:<TeamOutlined/>,children:[
+    {key:'users',label:'用户管理'},{key:'init',label:'初始化配置'},{key:'groups',label:'用户组成员管理'},{key:'dict',label:'数据字典'}]}],
+  pages:{users:Eiam,init:Eiam,groups:Eiam,dict:Eiam}},
  lbbc:{
   system:'lbbc',name:'LBBCBP 萝卜白菜筑界',short:'LBBCBP',
   groups:[

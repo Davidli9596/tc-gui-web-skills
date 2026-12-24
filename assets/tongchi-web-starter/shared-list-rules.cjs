@@ -67,7 +67,7 @@ async function checkQuery(form) {
   box=await geometry();
   assert(Math.abs(box.tableBottom-box.pagerTop)<2&&Math.abs(box.pagerBottom-box.bottom)<2,JSON.stringify(box));
   }
-  for(const file of ['price-plans.html','price-adjustments.html','framework.html','index.html']){
+  for(const file of ['price-plans.html','price-adjustments.html','framework.html','tms-shipments.html']){
    await open(file);
    if(errors.length)throw Error(errors.join("\n"));
    if(file==='framework.html'){
@@ -86,7 +86,7 @@ async function checkQuery(form) {
     assert.deepEqual(separator,[0,0,'1px','0px'],'The separator must span the complete toolbar');
    }
 
-   const view=file==='index.html'?page.frameLocator('iframe[title=运单工作区]'):page;
+   const view=file==='tms-shipments.html'?page.frameLocator('iframe[title=运单工作区]'):page;
    const form=view.locator('.tc-query-grid:visible').first();
    for(const width of [1440,1050,800]){
     await page.setViewportSize({width,height:1000});

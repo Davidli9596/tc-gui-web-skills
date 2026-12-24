@@ -1,0 +1,25 @@
+"""Validate an independently reviewed multi-source business plan, before build and packaging."""
+def validate(plan):
+    def require(value,msg):
+        if not value:raise ValueError(msg)
+    sources=plan.get('sources',{})
+    require(isinstance(sources,dict) and sources and all(str(k).strip() and isinstance(v,str) and v.strip() for k,v in sources.items()),'未列明需求来源')
+    inventory=plan.get('coverage',{})
+    require(sources.keys()==inventory.keys(),'来源与覆盖清单不一致')
+    require(plan.get('pages') and plan.get('roles') and plan.get('reuse'),'缺少页面、角色或复用清单')
+    routes=[p['route'] for p in plan['pages']]
+    require(len(set(routes))==len(routes) and plan['route'] in [plan['system']+':'+r for r in routes],'默认路由与页面清单不一致')
+    for k,items in inventory.items():
+        require(items and all(row.get('feature') and row.get('section') and row.get('status') in ('tested','missing','unverified','superseded') for row in items),'需求未拆解 '+k)
+        for row in items:
+            if row['status']=='superseded':
+                require(row.get('by') in sources and row['by']!=k and row.get('reason'),'缺少版本变更依据')
+            elif row['status']=='tested':
+                require(row.get('case') in plan['cases'],'缺少功能用例 '+k)
+            else:require(plan['mode']=='preview','存在缺失或未验证功能 '+k+' '+row['feature'])
+    if plan['mode']=='delivery':
+        requirements=plan.get('requirements',[])
+        require(plan.get('reviewed') is True and [r['id'] for r in requirements]==plan['cases'],'未核对完整需求')
+        require(set(plan['roles'])=={r['role'] for r in requirements},'角色未覆盖')
+        require(all(any(row.get('case')==r['id'] for row in inventory[r['source']]) for r in requirements),'用例来源不匹配')
+        require(all(r.get(k) for r in requirements for k in ['permission','entry','expected']),'缺少权限或预期结果')

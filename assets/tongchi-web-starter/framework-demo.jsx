@@ -79,6 +79,7 @@ function HeaderPreview({kind,onViewAll,messages}){
 
 const inspectionEntry=location.pathname.endsWith('/skill-check.html');
 const appKey=document.querySelector('#frameworkDemo')?.dataset.app;
+if(appKey!==undefined&&!Object.hasOwn(businessApps,appKey))throw Error('业务未注册 '+appKey);
 const app=businessApps[appKey];
 const demoSystems={
  eos:{name:'EOS 同驰云枢',short:'EOS',groups:[
@@ -96,7 +97,8 @@ const demoSystems={
   {key:'delivery',label:'配送管理',icon:<TruckOutlined/>,children:[{key:'shipments',label:'运单列表'},{key:'orders',label:'承运订单'},{key:'dispatch',label:'运输调度'},...(inspectionEntry?[{key:'inspection',label:'门店巡检方案'}]:[])]}
  ]}
 };
-const systems=app?{[app.system]:app}:demoSystems;
+const fromEiam=workbenchEntry&&new URLSearchParams(location.search).get('from')==='eiam';
+const systems=fromEiam?{eos:demoSystems.eos}:app?{[app.system]:app}:demoSystems;
 function leaves(items,path=[]){
  return items.flatMap(item=>item.children?leaves(item.children,[...path,item.key]):[path.length?{...item,path}:{...item,path:[]}]);
 }
@@ -115,7 +117,7 @@ const demoMenuInformation={
  'eos:message-manage':{code:'223240',description:'查看和管理已发布的消息。'}
 };
 const demoSearchFields=['name','system','code'];
-const initial=app?[]:['pim:reference-price','pim:price','eos:workbench','eos:task-list'].map(key=>({...byKey(key),title:byKey(key).label,fixed:key==='pim:reference-price'}));
+const initial=fromEiam?[{...byKey('eos:workbench'),title:'工作台',fixed:true}]:app?[]:['pim:reference-price','pim:price','eos:workbench','eos:task-list'].map(key=>({...byKey(key),title:byKey(key).label,fixed:key==='pim:reference-price'}));
 const requestedRoute=new URLSearchParams(location.search).get('route');
 const appRoute=app&&byKey(app.system+':'+(requestedRoute&&Object.hasOwn(app.pages,requestedRoute)?requestedRoute:app.defaultRoute));
 const initialState=appRoute?{tabs:[{...appRoute,title:appRoute.label}],active:appRoute.key,recent:[appRoute.key]}:{tabs:initial,active:workbenchEntry?'eos:workbench':'eos:task-list',recent:workbenchEntry?['eos:workbench','eos:task-list','pim:price','pim:reference-price']:['eos:task-list','eos:workbench','pim:price','pim:reference-price']};
@@ -235,6 +237,8 @@ function Framework({onReset,openShipments,downloads,OverlayHost}){
  const activePage=byKey(active)||byKey(tabs.find(tab=>tab.key===active)?.parentKey),system=activePage?.system||Object.keys(systems)[0];
  const activeMenu=activePage?.key.split(':')[1];
  function choose(key){
+   if(fromEiam&&key==='eiam:users'){location.assign('index.html');return;}
+   if(app?.workbench && key==='eos:workbench'){location.assign(app.workbench);return;}
    const existing=tabs.find(tab=>tab.key===key);
    if(existing?.parentKey){setState(old=>({...old,active:key,recent:[key,...old.recent.filter(id=>id!==key)]}));return;}
    const page=byKey(key);
@@ -406,7 +410,7 @@ function Framework({onReset,openShipments,downloads,OverlayHost}){
      <SystemTabs tabs={tabs} active={active} onActivate={choose} onClose={key=>closeMany([key])} contextItems={contextItems} onContext={context} onReorder={reorderTabs} showTitleTooltip={false} tabInformation={tabHints?tab=>demoMenuInformation[tab.key]||{description:'打开'+tab.title+'。'}:undefined}/>
      <div className="frame-content" ref={content}>
        {tabs.map(tab=><div key={tab.key+'-'+(tab.version||0)} className="frame-view" data-tc-route={tab.key} hidden={active!==tab.key}>
-        {app?React.createElement(app.pages[(tab.parentKey||tab.key).slice(app.system.length+1)],{route:(tab.parentKey||tab.key).slice(app.system.length+1),workspacePage:tab.page,openWorkspaceTab:page=>openWorkspaceTab(tab.parentKey||tab.key,page),closeWorkspaceTab:()=>closeMany([tab.key]),registerCloseGuard:guard=>{if(guard)tabCloseGuards.current.set(tab.key,guard);else tabCloseGuards.current.delete(tab.key)},onExport:(rows,spec)=>{setTool('下载中心');downloads.exportShipments(rows,spec)}}):tab.key==='eos:task-list'?<TaskList landing={landing[tab.key]}/>:tab.key==='eos:message-list'?<MessageCenter landing={landing[tab.key]} messages={messages} markMessages={markMessages}/>:tab.key==='eos:workbench'?<Workbench openCenter={openCenter} choose={choose} messages={messages}/>:tab.key==='tms:routes'?<RoutesPreview/>:tab.key==='tms:inspection'?<InspectionPlans/>:tab.key==='tms:shipments'?<iframe ref={shipmentFrame} className="frame-shipment-content" title="运单工作区" src={`index.html?${shipmentContentParams}`}/>:<div className="frame-module"><strong>{tab.title}</strong><Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="导航样板页面"/></div>}
+        {app?React.createElement(app.pages[(tab.parentKey||tab.key).slice(app.system.length+1)],{route:(tab.parentKey||tab.key).slice(app.system.length+1),workspacePage:tab.page,openWorkspaceTab:page=>openWorkspaceTab(tab.parentKey||tab.key,page),closeWorkspaceTab:()=>closeMany([tab.key]),registerCloseGuard:guard=>{if(guard)tabCloseGuards.current.set(tab.key,guard);else tabCloseGuards.current.delete(tab.key)},onExport:(rows,spec)=>{setTool('下载中心');downloads.exportShipments(rows,spec)}}):tab.key==='eos:task-list'?<TaskList landing={landing[tab.key]}/>:tab.key==='eos:message-list'?<MessageCenter landing={landing[tab.key]} messages={messages} markMessages={markMessages}/>:tab.key==='eos:workbench'?<Workbench openCenter={openCenter} choose={choose} messages={messages}/>:tab.key==='tms:routes'?<RoutesPreview/>:tab.key==='tms:inspection'?<InspectionPlans/>:tab.key==='tms:shipments'?<iframe ref={shipmentFrame} className="frame-shipment-content" title="运单工作区" src={`tms-shipments.html?${shipmentContentParams}`}/>:<div className="frame-module"><strong>{tab.title}</strong><Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="导航样板页面"/></div>}
        </div>)}
        {!active&&<div className="frame-module frame-no-route"><Button type="primary" onClick={openMenu}>打开菜单导航</Button></div>}
      </div>
@@ -577,7 +581,12 @@ function MessageCenter({landing,messages,markMessages}){
  </div>;
 }
 
-const subsystemCards=[
+const subsystemCards=fromEiam?[
+ ['EOS','同驰云枢','#7a37e5','eos:workbench'],['EIAM','身份权限','#55bfb8','eiam:users'],
+ ['CRM','客户管理','#4169ef'],['SRM','供应商管理','#e68c3a'],['PIM','商品中台','#e68c3a'],['PMS','促销管理','#4169ef'],
+ ['OMP','统一订单','#89a0ef'],['WMS','仓库管理','#71c768'],['TMS','运输管理','#d63b8e'],['CSW','客服工作台','#55bfb8'],
+ ['FMS','财务中台','#ed8789',null,'建设中'],['LBBCBP','萝卜白菜筑界','#e45b38',null,'建设中']
+]:[
  ['PIM','商品中台','#e68c3a','pim:catalogue'],['EOS','同驰云枢','#7a37e5','eos:workbench'],['TMS','运输管理','#d63b8e','tms:routes'],
  ['CRM','客户关系','#4169ef'],['EIAM','身份权限','#55bfb8'],['LBBP','供应链策略','#e45b38'],['WMS','仓储管理','#71c768'],
  ['FMS','财务中台','#ed8789',null,'建设中'],['OMP','统一订单','#89a0ef',null,'建设中']
@@ -589,7 +598,7 @@ function Workbench({openCenter,choose,messages}){
    <WorkbenchList kind="messages" title="消息列表" openCenter={openCenter} messages={messages}/>
   </div>
   <section className="frame-subsystems"><h3>子系统中枢</h3><div className="frame-subsystem-grid">
-   {subsystemCards.map(([code,label,color,key,status])=><Tooltip key={code} title={!key?(status?'该系统正在建设中':'暂无访问权限'):null}>
+   {subsystemCards.map(([code,label,color,key,status])=><Tooltip key={code} title={!key?(status?'该系统正在建设中，敬请期待':'暂无访问权限，请联系信息IT专员开通'):null}>
     <span><button type="button" disabled={!key} onClick={()=>choose(key)} className="frame-subsystem-card">
      <span className="frame-subsystem-icon" style={{backgroundColor:color}}>{code}</span>
      <span><strong>{code} {label}</strong><small>{label}业务入口</small></span>
