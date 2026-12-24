@@ -88,3 +88,6 @@
 
 
 含手工表单设计时，必须执行 `form-field-rules-check.cjs` 与 `form-field-browser-check.cjs <实际交付URL>`，依[十种字段边界规则](../common/patterns/form-designer.md#十种字段属性及边界强制验收)逐项验证属性、默认值、正负例和边界；保留真实输入值、错误或成功反馈、配置保存回填结果。
+
+
+含手工表单设计及字段关联的实际交付入口必须执行 [字段身份及持久化验收](../common/patterns/form-designer.md#字段身份与保存持久化)。在十类字段边界脚本之外执行 `form-field-persistence-check.cjs <实际URL>`；含节点权限、条件、日期超时等引用时，按业务实测删除重建、复制、改名、刷新、跨单据切换、失效隔离及启用阻断/恢复。EOS 执行 `prd-field-node-linkage-check.cjs <实际URL>` 与 `prd-reference-node-linkage-check.cjs <实际URL>`。

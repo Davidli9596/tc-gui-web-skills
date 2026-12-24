@@ -23,11 +23,11 @@ const condition=()=>({id:makeId(),join:'且',operator:'等于',value:''});
 const timeoutInitial=()=>({mode:'自定义时间',amount:1,unit:'天',time:'09:00',calendar:'自然日',actions:[]});
 const actionInitial=type=>({id:makeId(),type,messageMode:'引用消息模板',repeat:false});
 const references={
- '采购入库单':[{id:'reference:code',title:'入库单号',type:'单行文字'},{id:'reference:date',title:'入库日期',type:'日期'},{id:'reference:amount',title:'采购金额',type:'数字'}],
- '调价申请单':[{id:'reference:amount',title:'调价金额',type:'数字'},{id:'reference:date',title:'生效日期',type:'日期'}],
+ 'WMS 仓储管理':{'采购入库单':[{id:'reference:code',title:'入库单号',type:'单行文字'},{id:'reference:date',title:'入库日期',type:'日期'},{id:'reference:amount',title:'采购金额',type:'数字'}]},
+ 'PIM 商品中台':{'调价申请单':[{id:'reference:amount',title:'调价金额',type:'数字'},{id:'reference:date',title:'生效日期',type:'日期'}]},
 };
 export function nodeFields(value){
- return value.source==='reference'?(references[value.menu]||[]):value.fields;
+ return value.source==='reference'?(references[value.system]?.[value.menu]||[]).map(field=>({...field,id:JSON.stringify([value.system,value.menu,field.id])})):value.fields;
 }
 
 function Picker({label,items,value,onChange,clear=false,disabled=false}){
@@ -39,7 +39,11 @@ function FormSelect({label,items,value,onChange,clear,disabled}){
 function Text({label,value,onChange}){
  return <Form.Item label={label}><Input aria-label={label} value={value||''} onChange={event=>onChange(event.target.value)}/></Form.Item>;
 }
-function fieldOptions(fields){return fields.map(field=>option(field.title,String(field.id)));}
+function fieldOptions(fields,selected){
+ const items=fields.map(field=>option(field.title,String(field.id)));
+ if(selected&&!items.some(item=>item.value===selected))items.push({...option('字段已失效，请重新选择',selected),disabled:true});
+ return items;
+}
 function targetOptions(nodes){return nodes.map(node=>option(node.name,String(node.id)));}
 function earlier(nodes,index){return [option('发起申请','start'),...targetOptions(nodes.slice(0,index).filter(node=>['审批','填写'].includes(node.type)))];}
 function later(nodes,index){return [option('进入下一节点','next'),...targetOptions(nodes.slice(index+2)),option('流程结束','end')];}
@@ -169,7 +173,7 @@ function Branches({node,fields,destinations,patch,readonly}){
     const updateRow=changes=>update(item.id,{conditions:item.conditions.map(r=>r.id===row.id?{...r,...changes}:r)});
     return <Space key={row.id} wrap>
      {i>0&&<Picker label="条件关系" items={choices(['且','或'])} value={row.join} onChange={join=>updateRow({join})}/>}
-     <Picker label="应用字段" items={fieldOptions(fields)} value={row.field} onChange={field=>updateRow({field,value:''})}/>
+     <Picker label="应用字段" items={fieldOptions(fields,row.field)} value={row.field} onChange={field=>updateRow({field,value:''})}/>
      <Picker label="判断符" items={choices(operators)} value={row.operator} onChange={operator=>updateRow({operator})}/>
      <Input aria-label="条件值" placeholder="条件值" value={row.value} onChange={e=>updateRow({value:e.target.value})} style={{width:120}}/>
      {!readonly&&<Button danger type="link" onClick={()=>update(item.id,{conditions:item.conditions.filter(r=>r.id!==row.id)})}>删除条件</Button>}
@@ -213,7 +217,7 @@ function TimeoutSettings({node,fields,onClose,onSave,readonly}){
    {error&&<Alert className="prd-flow-spaced" type="error" message={error}/>}
    <Form layout="vertical" disabled={readonly}>
     <FormSelect label="超时触发时间" items={choices(['自定义时间','根据表单内字段'])} value={value.mode} onChange={mode=>patch({mode})}/>
-    {value.mode==='根据表单内字段'?<FormSelect label="表单日期字段" items={fieldOptions(fields.filter(isDate))} value={value.field} onChange={field=>patch({field})}/>:
+    {value.mode==='根据表单内字段'?<FormSelect label="表单日期字段" items={fieldOptions(fields.filter(isDate),value.field)} value={value.field} onChange={field=>patch({field})}/>:
      <Form.Item label="到达节点后"><Space wrap>
       <InputNumber min={1} precision={0} aria-label="节点超时时长" value={value.amount} onChange={amount=>patch({amount})}/>
       <Picker label="时长单位" items={choices(['天','小时','分钟'])} value={value.unit} onChange={unit=>patch({unit})}/>

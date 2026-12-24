@@ -13,8 +13,8 @@
 1. 同驰 Web GUI Skill 发布地址  
    https://github.com/Davidli9596/tc-gui-web-skills/releases
 
-   当前版本：v0.5.4-alpha.48  
-   https://github.com/Davidli9596/tc-gui-web-skills/releases/tag/v0.5.4-alpha.48
+   当前版本：v0.5.4-alpha.49  
+   https://github.com/Davidli9596/tc-gui-web-skills/releases/tag/v0.5.4-alpha.49
 
 2. 同驰软件设计指南  
    https://mastergo.com/goto/YBX3bQVm?page_id=M&file=154565845141502
@@ -173,13 +173,14 @@
 - 点击、拖拽、排序、复制及删除真实可用。
 - 表单设计的双栏引用、三栏画布、白色表单卡片及属性面板复用 EditorMode，实际填满可用高度；逐个新增/编辑入口、每种适用模式在 1440、1024、800 px 等桌面与受限视口测量实际底边，正文溢出独立滚动、固定底栏。使用 `--form-designer` 或共享 `assertDesignerLayout` 验收。
 - 十种字段按共享表单设计规范逐项校验属性、配置、默认值、正负例及边界。数字最大精度拒绝超限、最少精度显示补零；真实试填校验不得仅展示设置。所有含手工设计场景必须执行 `form-field-rules-check.cjs` 和 `form-field-browser-check.cjs <实际交付URL>`，并记录各字段结果、真实接口未验证项。
+- 字段 ID 稳定且不可复用。改名、排序和刷新保留身份，新增及复制使用独立 ID；引用单据字段以系统、菜单和源字段标识隔离。删除、重建、切换后旧权限、条件分支和日期超时失效时禁止启用，旧版无来源引用由用户明确重新选择。执行 `form-field-persistence-check.cjs <实际交付URL>` 及适用业务引用专项验收。
 - 字段说明实时映射到画布，文字颜色为黑色 60%。
 - 模块标题及空状态尺寸遵循专项规范。
 - 系统与菜单按实际编码和名称检索、选中回显；字段属性按类型支持选项增删拖动、颜色、其他及条件显隐，实际试填验证相关联动。
 - 业务人员及组织来源复用对应 Picker、切换来源清除不适用选中、取消保留、确认回填。
 - 验证选择回填、选中状态、草稿恢复及未保存确认。
 
-涉及其他专项业务时，必须继续读取 Skill 中对应规则。EOS 审批中心应读取 `business-lines/eos/approval-center/` 中模板、流程管理、编排、变更记录和实例专项，逐项对照 PRD 验证入口、28 项查询口径、配置校验与回填、只读实例以及日志接收时间；本地配置验证和真实接口执行分别记录。
+涉及其他专项业务时，必须继续读取 Skill 中对应规则。EOS 审批中心应读取 `business-lines/eos/approval-center/` 中模板、流程管理、编排、变更记录和实例专项，逐项对照 PRD 验证入口、28 项查询口径、配置校验与回填、只读实例以及日志接收时间；执行 `prd-field-node-linkage-check.cjs`、`prd-reference-node-linkage-check.cjs` 验证删除重建与引用来源隔离；本地配置验证和真实接口执行分别记录。
 
 ## 七、实现与迁移要求
 

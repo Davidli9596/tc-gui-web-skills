@@ -208,7 +208,6 @@ export function Designer({fields,setFields,meta,onMetaChange,systemOptions=[],nu
   const [review,setReview]=useState(false);
   const [selected,select]=useState(null);
   const [dragging,setDragging]=useState(false);
-  const nextId=useRef(Math.max(0,...fields.map(field=>field.id)));
   const [insertion,setInsertion]=useState(null);
   const canvas=useRef(null);
   const locate=useRef(null);
@@ -237,7 +236,7 @@ export function Designer({fields,setFields,meta,onMetaChange,systemOptions=[],nu
 
   function add(type,index=fields.length) {
     if(!fieldTypes.some(([name])=>name===type))return;
-    const id=++nextId.current;
+    const id=crypto.randomUUID();
     const item={id,type,title:type,required:false,description:'',placeholder:'',options:[{id:1,label:'选项一'},{id:2,label:'选项二'},...(choiceTypes.has(type)?[{id:3,label:'选项三'}]:[])]};
     setFields(current=>[...current.slice(0,index),item,...current.slice(index)]);
     selectAndLocate(id);
@@ -248,7 +247,7 @@ export function Designer({fields,setFields,meta,onMetaChange,systemOptions=[],nu
   }
 
   function duplicate(item) {
-    const id=++nextId.current;
+    const id=crypto.randomUUID();
     const index=fields.findIndex(field=>field.id===item.id);
     setFields([...fields.slice(0,index+1),{...item,id},...fields.slice(index+1)]);
     selectAndLocate(id);
@@ -281,8 +280,9 @@ export function Designer({fields,setFields,meta,onMetaChange,systemOptions=[],nu
       }}
       onDrop={event=>{
         const type=event.dataTransfer.getData(fieldDragType);
-        const id=Number(event.dataTransfer.getData(moveDragType));
-        if(!type&&!id)return;
+        const movedId=event.dataTransfer.getData(moveDragType);
+        const id=fields.find(item=>String(item.id)===movedId)?.id;
+        if(!type&&id==null)return;
         event.preventDefault();
         const index=insertionAt(event.clientY);
         if(type)add(type,index);

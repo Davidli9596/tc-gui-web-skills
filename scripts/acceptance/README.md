@@ -28,3 +28,7 @@
 - [verify-project.cjs](verify-project.cjs)
 - [workbench-layout-check.cjs](workbench-layout-check.cjs)
 - [workspace-inset.cjs](workspace-inset.cjs)
+
+- [form-field-persistence-check.cjs](form-field-persistence-check.cjs)
+- [prd-field-node-linkage-check.cjs](prd-field-node-linkage-check.cjs)
+- [prd-reference-node-linkage-check.cjs](prd-reference-node-linkage-check.cjs)
