@@ -22,3 +22,5 @@ description: 按同驰共享 GUI 规范和业务页面模式生成、修改、�
 ## 验收及交付
 
 必须从实际交付 URL 逐项执行 [验收流程](workflows/verify-and-deliver.md)，覆盖功能、权限、数据及实际布局，常规列表执行 `--standard-list` 与 `--actions=`、适用详情编辑专项及 `--skill-version=<VERSION>`。验证真实工作区净留白、表体和分页、表单、浮层及每个可达业务入口；有数据与空态、宽窄视口均需验收。发现偏差先修复，复验通过方可提交交付。受阻的事项如实报告。更新本 Skill 时同步维护统一系统提示词，执行 [发布验收](references/release.md)。
+
+常规列表必须执行[常规列表强制验收](common/patterns/list.md#常规列表强制验收)，发布前运行 node list-contract-check.cjs。

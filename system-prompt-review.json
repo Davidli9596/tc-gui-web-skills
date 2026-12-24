@@ -1,8 +1,8 @@
 {
-  "version": "0.5.4-alpha.49",
+  "version": "0.5.4-alpha.50",
   "reviewed_files": {
-    "SKILL.md": "0d085e9b3689a412c0dc8cb2b9fc2ca6a6ea6dd245620e1bd186842d64bac4ab",
-    "SYSTEM-PROMPT.md": "27a46a57f62344fda2906981aac19331841f5b306653182b308e50e27380f8a7",
+    "SKILL.md": "950a9671e6b77d92f6d1d5bcac37e6869c14b89c31e6f3402268f8d73b229c1e",
+    "SYSTEM-PROMPT.md": "2cca64563c268d1a2a88ecea47235d664cdfb7f3d0e243fe095e1d0f141b02cb",
     "business-lines/README.md": "08cad25a3dd884db0329cf6ff2712872736abf73a4a2a1a95adc7c51e11ae102",
     "business-lines/crm/customers.md": "543b3ab947575b2297470a398546a6a89b1ed45a8f64c0e77f37b43236a9bcee",
     "business-lines/crm/index.md": "368f586646e030b67977dcd49dc7d2f913456ef4b193cf004c529bbc3f88f8c0",
@@ -60,9 +60,9 @@
     "common/patterns/download-center.md": "381531b39aa58c7076dc746b849a7e0c4d589c0bed2b7dd7f08936ca4bfd151c",
     "common/patterns/form-designer.md": "a84b5826b34ce06b1b6a4de409b43fbee60536ae75ed4a8ea2252d1be40e735f",
     "common/patterns/form.md": "76968acc888f5af0e904ef7ae2c3a7218ad912eb79dc705b98ca36bbefe823af",
-    "common/patterns/list-guidelines.md": "69fbb309a2f041990dda7e79ad02813c9224bf1901d6f44a7c52b9ecc61ea4b1",
+    "common/patterns/list-guidelines.md": "8be71233d5c47578b56ae129de22dbb833059095c7559eb7e559a63d5974b67c",
     "common/patterns/list-interaction.md": "0d59a19d962c8f553334a614c868c75e9c872c0881b8fceb256eaac9aea5f860",
-    "common/patterns/list.md": "2523d50aeb990fa58bff333f107251ee43a6162cf4d625fdfece2ec4cf7b36a0",
+    "common/patterns/list.md": "ccaec039ac66176efa92c9c75b0d53272e14e66539831b79459b36d3fcf893b4",
     "common/patterns/navigation-shell.md": "17f4cf1913fec580148a46c9bb55b7157da64fd1e1e8320fd5f5e254e6a70783",
     "common/patterns/overlay-guidelines.md": "3d3914cf8e5e92577abbc292c3c89f97af99e4518a6572a4b19e1fa59ca0d5b1",
     "common/patterns/overlay-interaction.md": "db5103cce1ce4a101bb78b198fce13e571a323e1a40e4ca162e69f35f916288f",
@@ -105,6 +105,6 @@
     "workflows/modify-page.md": "2fdcfd26cfe7cf79b8645bfa7360edfe18361add7d9a0f38be927b3a534a2c02",
     "workflows/new-page.md": "aeb7f8c1f9e0ca0535ebe7c7bbaef113bc0d0060fabb79e0005f42bd1de472a5",
     "workflows/redesign-page.md": "762e6c68af17f3d7a36948bcaa59a633a057ebbe459bafa513c1a0cc34f6b1ab",
-    "workflows/verify-and-deliver.md": "4fed467793463afa786848ad395b5117670dac477cb33038bb60b408a2707b5a"
+    "workflows/verify-and-deliver.md": "65acf2692bbcda36de3c6685ac798fab8369b80cd554f493f90ba567459dd82b"
   }
 }

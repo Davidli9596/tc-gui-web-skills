@@ -57,3 +57,21 @@ th.tc-table-actions,td.tc-table-actions{text-align:left}
   flex: none;
   object-fit: cover;
 }
+
+/* Keep links in normal table cells so header and body share column geometry. */
+.ant-table-wrapper td.tc-table-actions{white-space:nowrap}
+.ant-table-wrapper td.tc-table-actions :is(.ant-space-horizontal,.plan-row-actions){column-gap:12px!important;flex-wrap:nowrap}
+.ant-table-wrapper td.tc-table-actions :is(.ant-btn-link,a){margin-inline:0;padding-inline:0!important;border-inline:0}
+.ant-table-wrapper td.tc-table-actions > :is(button,a) + :is(button,a){margin-inline-start:12px}
+.ant-table-wrapper .ant-table-container{isolation:isolate}
+.ant-table-wrapper .ant-table-header{position:relative;z-index:3}
+
+.ant-table-wrapper .ant-table-container :is(.ant-table-cell-fix,.ant-table-cell-fix-left,.ant-table-cell-fix-right){
+  position:sticky;
+  z-index:calc(2 + var(--z-offset-reverse,0));
+  background-color:var(--ant-color-bg-container,#fff);
+}
+.ant-table-wrapper .ant-table-container thead .ant-table-cell[class*="ant-table-cell-fix"]{
+  background-color:var(--ant-table-header-bg,#fafafa);
+}
+.ant-table-wrapper .ant-table-container tbody tr:hover > td.ant-table-cell-fix{background-color:var(--ant-table-row-hover-bg,#fafafa)}

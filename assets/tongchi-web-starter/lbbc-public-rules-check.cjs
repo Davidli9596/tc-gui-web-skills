@@ -13,6 +13,8 @@ const {resolve}=require('node:path');
   const view=page.locator('.frame-view:visible');
   const button=(name,scope=view)=>scope.getByRole('button',{name,exact:true});
   const rows=view.locator('tbody tr[data-row-key]');
+  await rows.first().waitFor();
+  await require('./list-contract.cjs').checkList(page,view);
   async function bounds(){
    const metrics=await view.evaluate(el=>{
     const rect=selector=>el.querySelector(selector)?.getBoundingClientRect();

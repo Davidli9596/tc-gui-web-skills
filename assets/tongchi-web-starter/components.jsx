@@ -1,3 +1,4 @@
+import ListAction from './list-action';
 import {version as starterVersion} from './starter-version.json';
 import ListPagination from './list-pagination';
 import {QueryButtons} from './query-form';
@@ -366,9 +367,9 @@ function App(){
     {createPortal(<ShipmentPagination/>,document.getElementById('pagination'))}
     {createPortal(<ShipmentTable/>,document.getElementById('shipmentTable'))}
     <div className="group">
-      <Button id="add" type="primary" icon={<PlusOutlined/>} onClick={()=>window.openShipmentCreate()}>新增</Button>
-      <Button aria-label="导入" icon={<DownloadOutlined/>} onClick={()=>showOverlay('import',{})}>导入</Button>
-      <Button aria-label="导出" icon={<UploadOutlined/>} onClick={()=>window.exportShipments()}>导出</Button>
+      <ListAction kind="create" id="add" type="primary" onClick={()=>window.openShipmentCreate()}>新增</ListAction>
+      <ListAction kind="import" aria-label="导入" onClick={()=>showOverlay('import',{})}>导入</ListAction>
+      <ListAction kind="export" aria-label="导出" onClick={()=>window.exportShipments()}>导出</ListAction>
     </div>
     {document.getElementById("splitNav")&&createPortal(<SplitNavigator mode={document.documentElement.dataset.layout}/>,document.getElementById("splitNav"))}
     {createPortal(<BatchDelete/>,document.getElementById("batchSlot"))}

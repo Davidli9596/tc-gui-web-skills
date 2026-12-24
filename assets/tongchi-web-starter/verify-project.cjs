@@ -229,7 +229,7 @@ async function verify() {
       element=>element.ownerDocument.defaultView.tcStarterVersion);
     assert.equal(mountedVersion,requiredVersion,'The actual business view must load the same Tongchi runtime as its shell');
     if (options.includes('--standard-list') || options.includes('--table-inset')) await assertTableInset(view);
-    if (options.includes('--standard-list')) await assertStandardList(view);
+    if (options.includes('--standard-list')) { await assertStandardList(view); await require('./list-contract.cjs').checkList(page,view); }
     const expectedActions=expected('actions');
     if(expectedActions!==undefined){
       const actionGroup=view.locator('.plan-result .tc-list-actions');

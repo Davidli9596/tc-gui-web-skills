@@ -122,7 +122,7 @@ export default function ShipmentImport({config,onClose}){
   const errors=record?.rows.filter(row=>row.error)||[];
   return <Drawer title={record?<Space><Button type="text" aria-label="返回记录" icon={<ArrowLeftOutlined/>} onClick={()=>attemptLeave(()=>setRecord(null))}/>{record.name}</Space>:'批量导入'}
     open onClose={()=>attemptLeave(onClose)} size={record?'min(1240px, 100vw)':'min(1080px, 100vw)'} mask={{closable:false}}
-    rootClassName="shipment-import-drawer" styles={{body:{display:'flex',flexDirection:'column',padding:0,overflow:'auto'}}}
+    rootClassName="shipment-import-drawer" styles={{body:{display:'flex',flexDirection:'column',padding:20,overflow:'auto'}}}
     footer={editable&&<Space style={{display:'flex',justifyContent:'flex-end'}}>
       <Button disabled={saving} onClick={()=>attemptLeave(()=>setRecord(null))}>返回记录</Button>
       <Button disabled={saving} onClick={()=>process(false)}>重新校验</Button>

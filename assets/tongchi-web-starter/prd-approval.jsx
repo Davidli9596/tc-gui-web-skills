@@ -1,3 +1,4 @@
+import ListAction from './list-action';
 import React,{useEffect,useRef,useState} from 'react';
 import {Button,Checkbox,DatePicker,Descriptions,Dropdown,Empty,Form,Input,InputNumber,Radio,Select,Space,Table,Tabs,Tag,Timeline,message} from 'antd';
 import QueryForm from './query-form';
@@ -124,7 +125,7 @@ function DataList({rows,fields,apply,columns,actions,sortable=[],filterable=[],d
 
 function RowActions({row,edit,detail,transition,useTemplate}){
  const commands=row.state==='已启用'?(useTemplate?['选用','停用']:[]):row.state==='已停用'?['启用','删除']:[];
- return <Space size={4}>
+ return <Space size={12}>
   <Button type="link" size="small" onClick={edit}>编辑</Button><Button type="link" size="small" onClick={detail}>详情</Button>
   {row.state==='草稿'&&<Button type="link" danger size="small" onClick={()=>transition('删除')}>删除</Button>}
   {row.state==='已启用'&&!useTemplate&&<Button type="link" size="small" onClick={()=>transition('停用')}>停用</Button>}
@@ -342,7 +343,7 @@ function ConfigPage({template=false,workspacePage,openWorkspaceTab,closeWorkspac
  const columns=[...colsConfig(kind),{...column('action','操作',(_,row)=><RowActions row={row}
   edit={()=>openEditor('edit',row)} detail={()=>openEditor('detail',row)}
   transition={action=>setDecision({row,action})} useTemplate={template?()=>request({id:row.id}):undefined}/>),fixed:'right',className:'tc-table-actions'}];
- const action=<Space><Button type="primary" onClick={event=>{if(template)openEditor('new');else{createTrigger.current=event.currentTarget;request({});}}}>新增</Button>
+ const action=<Space><ListAction kind="create" type="primary" onClick={event=>{if(template)openEditor('new');else{createTrigger.current=event.currentTarget;request({});}}}>新增</ListAction>
   <Button onClick={()=>openWorkspaceTab({key:'history',mode:'history',title:title+'-变更记录'})}>变更记录</Button></Space>;
  const list=<DataList sortable={['name','created','updated']} filterable={['category','module','state','creator','updater']} defaultSort="created" columns={columns} rows={rows} fields={fields} actions={action} apply={(row,f)=>matches(row.name,f.name)&&personMatch(row.creator,f.creator)&&
   ['category','module','state'].every(key=>!f[key]||f[key]===row[key])&&dateMatch(row.created,f.created)}/>;

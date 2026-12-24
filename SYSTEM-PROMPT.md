@@ -13,8 +13,8 @@
 1. 同驰 Web GUI Skill 发布地址  
    https://github.com/Davidli9596/tc-gui-web-skills/releases
 
-   当前版本：v0.5.4-alpha.49  
-   https://github.com/Davidli9596/tc-gui-web-skills/releases/tag/v0.5.4-alpha.49
+   当前版本：v0.5.4-alpha.50  
+   https://github.com/Davidli9596/tc-gui-web-skills/releases/tag/v0.5.4-alpha.50
 
 2. 同驰软件设计指南  
    https://mastergo.com/goto/YBX3bQVm?page_id=M&file=154565845141502
@@ -230,6 +230,14 @@
 - 传入 --skill-version=<当前Skill版本>。
 - 核对实际加载的框架、运行包及 Ant Design 组件身份。
 - 按业务声明核对系统、路由及侧栏菜单。
+
+常规列表强制验收
+
+- 按 PRD 和权限决定入口。工具栏优先复用 ListAction，新增或新建、导入、导出依次使用 PlusOutlined、DownloadOutlined、UploadOutlined，图标在文字左侧，按钮间距 8px。行内操作只用文字，相邻可见文字间距 12px，长文案按实际宽度扩列，禁止挤压、换行或裁切。
+- Excel 批量导入复用 ShipmentImport 框架抽屉，正文四边 20px。保留模板、上传、失败重试、记录查询与详情，按业务配置字段、校验和提交。禁止另造导入对话框。
+- 固定列在同一 Table 的 columns 配置 fixed 和宽度，使用共享 table-header.css。表头与表体共用列宽和偏移，固定区域不透明并覆盖滚动列。禁止单独定位表头或只固定表体。
+- 对每个实际入口运行 verify-project.cjs --standard-list 并传入按角色核对的 --actions 清单。使用有数据、可操作的样本测量文字间距，点击导入，横向滚动至起点、中间、末端并返回，核对表头、表体、固定列和遮挡。另运行 node list-contract-check.cjs 验证独立 CRM 样板及反例。无入口、无数据或未产生溢出时不可将相应分项记为实测通过。
+
 - 常规列表追加 --standard-list。所有实际入口使用 --workspace-content=<业务面板CSS选择器> 或 data-tc-workspace-region 验证真实面板边界，记录四边测量值。
 - 有普通详情及编辑时追加 --detail-style、--edit。
 - 每个列表按实际角色与状态核对 --actions，无左侧操作时传 --actions=。

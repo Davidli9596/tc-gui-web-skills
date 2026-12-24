@@ -11,7 +11,7 @@
 .attachment-name{overflow-wrap:anywhere;line-height:1.4}
 .attachment-size{margin-top:auto;color:#666;font-size:12px}
 
-.shipment-import-upload,.shipment-import-history{padding:20px}
+.shipment-import-upload{padding:0 0 20px}.shipment-import-history{padding:20px 0 0}
 .shipment-import-upload{flex:none}
 .shipment-import-upload h3,.shipment-import-history h3{font-size:14px;line-height:16px;font-weight:600;margin:0 0 12px;border-inline-start:3px solid #3370ff;padding-inline-start:8px}
 .shipment-import-template{min-height:40px;padding:4px 12px;background:#edf5fd;border-radius:4px;display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin-bottom:8px}
@@ -41,11 +41,11 @@
 .shipment-import-warnings strong .anticon{color:#f28830}
 .shipment-import-warnings .ant-btn{display:block;text-align:start;padding-inline:0;width:100%;white-space:normal;height:auto;min-height:32px}
 .shipment-import-warnings .ant-btn[aria-current=true]{border-inline-end-color:#3370ff}
-.shipment-import-detail-main{display:flex;flex-direction:column;min-width:0;flex:1;padding:20px;gap:8px}
+.shipment-import-detail-main{display:flex;flex-direction:column;min-width:0;flex:1;padding:0;gap:8px}
 .shipment-import-detail-scroll{min-height:0;flex:1;overflow:auto}
 .shipment-import-invalid .ant-table-cell{background:#fff2f0}
 .shipment-import-active .ant-table-cell{box-shadow:inset 0 -1px #ff7875}
-@media(max-width:700px){.shipment-import-warnings{width:145px}.shipment-import-detail-main,.shipment-import-history,.shipment-import-upload{padding:12px}}
+@media(max-width:700px){.shipment-import-warnings{width:145px}}
 
 /* Read-only details align label ends and value starts across fields. */
 :is(.tc-detail-fields, .inspection-detail-fields, .permission-detail-fields, .social-detail-section .ant-descriptions) .ant-descriptions-item-label {

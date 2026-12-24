@@ -1,3 +1,4 @@
+import ListAction from './list-action';
 import ListPagination from './list-pagination';
 import React,{useLayoutEffect,useRef,useState} from 'react';
 import {Button,Descriptions,Empty,Form,Input,Modal,Select,Space,Table,Tag} from 'antd';
@@ -58,11 +59,11 @@ export default function Customers({onExport}){
   setEditing(null);setPage(1);
  }
  const dataColumns=[
-  {title:'客户编号',dataIndex:'id',width:140,render:(id,row)=><Button data-tc-detail-trigger type="link" size="small" onClick={()=>setDetail(row)}>{id}</Button>},
+  {title:'客户编号',dataIndex:'id',fixed:'left',width:140,render:(id,row)=><Button data-tc-detail-trigger type="link" size="small" onClick={()=>setDetail(row)}>{id}</Button>},
   ...fields.map(({key,label})=>({title:label,dataIndex:key,render:key==='status'?value=><Tag color={value==='合作中'?'success':value==='跟进中'?'processing':'default'}>{value}</Tag>:undefined})),
  ];
  const columns=preferences?preferences.filter(item=>item.visible).map(({key,pin})=>({...dataColumns.find(c=>c.dataIndex===key),fixed:pin||undefined})):dataColumns;
- const actions={title:'操作',key:'actions',width:112,fixed:'right',className:'tc-table-actions',render:(_,row)=><Space size={8}>
+ const actions={title:'操作',key:'actions',width:112,fixed:'right',className:'tc-table-actions',render:(_,row)=><Space size={12}>
   <Button type="link" size="small" onClick={()=>setEditing(row)}>编辑</Button>
   <ConfirmBubble title="是否确认删除？" placement="topRight" open={deleteId===row.id} onOpenChange={open=>setDeleteId(open?row.id:null)} okText="删除" cancelText="取消" okButtonProps={{danger:true}}
    onConfirm={()=>{setRecords(old=>old.filter(item=>item.id!==row.id));setSelected(old=>old.filter(key=>key!==row.id));setDeleteId(null)}}>
@@ -73,14 +74,14 @@ export default function Customers({onExport}){
   <QueryForm form={query} name="crm-query" fields={fields} onQuery={values=>{setFilters(values);setPage(1)}} onReset={reset}/>
   <section ref={result} className="plan-result inspection-result" aria-label="客户列表结果">
    <ListToolbar actions={<>
-     <Button type="primary" icon={<PlusOutlined aria-hidden="true"/>} onClick={()=>setEditing({})}>新增</Button>
-     <Button icon={<DownloadOutlined aria-hidden="true"/>} onClick={()=>setImporting(true)}>导入</Button>
-     <Button icon={<UploadOutlined aria-hidden="true"/>} onClick={()=>onExport(results,{name:'客户列表.csv',columns:[['id','客户编号'],...fields.map(({key,label})=>[key,label])]})}>导出</Button>
+     <ListAction kind="create" type="primary" onClick={()=>setEditing({})}>新增</ListAction>
+     <ListAction kind="import" onClick={()=>setImporting(true)}>导入</ListAction>
+     <ListAction kind="export" onClick={()=>onExport(results,{name:'客户列表.csv',columns:[['id','客户编号'],...fields.map(({key,label})=>[key,label])]})}>导出</ListAction>
      <SelectionCount count={selected.length}/>
    </>} targetRef={result} columns={dataColumns.map(c=>[c.dataIndex,c.title])} onColumns={setPreferences} onSearch={value=>{setKeyword(value.trim().toLowerCase());setPage(1)}}/>
    <div ref={table} className={'inspection-table'+(!rows.length?' is-empty':'')}>
-    <Table rowKey="id" size="small" dataSource={rows} columns={[...columns,...(columns.every(column=>column.fixed)?[{key:'spacer',title:''}]:[]),actions]} pagination={false} rowSelection={{selectedRowKeys:selected,onChange:setSelected,preserveSelectedRowKeys:true}}
-     rowClassName={row=>row.id===deleteId?'tc-row-delete-pending':''} scroll={{x:730,y:height}} locale={{emptyText:<span/>}}/>
+    <Table rowKey="id" size="small" dataSource={rows} columns={[...columns,...(columns.every(column=>column.fixed)?[{key:'spacer',title:''}]:[]),actions]} pagination={false} rowSelection={{fixed:true,selectedRowKeys:selected,onChange:setSelected,preserveSelectedRowKeys:true}}
+     rowClassName={row=>row.id===deleteId?'tc-row-delete-pending':''} scroll={{x:980,y:height}} locale={{emptyText:<span/>}}/>
     {!rows.length&&<div className="inspection-empty"><Empty image="no-results.svg" description="无搜索结果"><Button type="link" onClick={reset}>清空筛选</Button></Empty></div>}
    </div>
    {paginated&&<ListPagination className="plan-pagination" current={current} pageSize={size} total={results.length} showTotal={n=>`共 ${n} 条`}
