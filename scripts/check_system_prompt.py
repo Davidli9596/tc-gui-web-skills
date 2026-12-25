@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Check the unified system prompt and its reviewed rule revision."""
 import argparse
+import re
 import hashlib
 import json
 from pathlib import Path
@@ -27,10 +28,15 @@ def digest(path):
 
 def review_snapshot():
     version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
-    prompt = PROMPT.read_text(encoding="utf-8")
+    entry = PROMPT.read_text(encoding="utf-8")
+    if len(entry)>600 or re.search(r"\d+\.\d+\.\d+|/tag/|/releases/latest|mastergo\.com",entry,re.I):
+        raise ValueError("统一入口必须精简且不得锁定版本或仅使用稳定版")
+    for term in (RELEASES,"新建、修改、改版或迁移","每次","安装或更新","包含预发布版本","scripts/update.py","VERSION","SKILL.md","EXECUTION-RULES.md","原始需求","复用","现有产品页面","验收脚本","浏览器逐页实测","未验证项","交付入口","本次需求"):
+        if term not in entry:
+            raise ValueError("精简入口缺少 "+term)
+    prompt = (ROOT/"EXECUTION-RULES.md").read_text(encoding="utf-8")
     check_entry(prompt, (ROOT / "SKILL.md").read_text(encoding="utf-8"))
-    required = (RELEASES, "350px","5 列","空值显示 -","间距 12px","page-contract.cjs","baseline","rowActions", "workflows/business-delivery.md", "scripts/package_demo.py", "--plan", "ZIP 解压入口", f"{RELEASES}/tag/v{version}",
-                f"当前版本：v{version}", "需求解析强制前置条件",
+    required = (RELEASES, "350px","5 列","空值显示 -","间距 12px","page-contract.cjs","baseline","rowActions", "workflows/business-delivery.md", "scripts/package_demo.py", "--plan", "ZIP 解压入口", "scripts/update.py", "预发布版本", "需求解析强制前置条件",
                 "页面与组件复用强制前置条件", "交付前强制验收条件",
                 "最终交付条件")
     missing = [item for item in required if item not in prompt]
@@ -39,7 +45,7 @@ def review_snapshot():
     if "(SYSTEM-PROMPT.md)" not in (ROOT / "SKILL.md").read_text(encoding="utf-8"):
         raise ValueError("SKILL.md 缺少统一使用入口")
 
-    paths = [ROOT / "SKILL.md", PROMPT]
+    paths = [ROOT / "SKILL.md", PROMPT, ROOT / "EXECUTION-RULES.md", ROOT / "README.md", ROOT / "scripts/update.py"]
     for directory in ("common", "references", "business-lines", "workflows", "demos"):
         paths.extend(sorted((ROOT / directory).rglob("*.md")))
     return {"version": version, "reviewed_files": {

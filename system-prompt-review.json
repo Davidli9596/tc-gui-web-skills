@@ -1,8 +1,10 @@
 {
-  "version": "0.5.4-alpha.53",
+  "version": "0.5.4-alpha.54",
   "reviewed_files": {
-    "SKILL.md": "2296f43a04323e872401a9ac140e89af9c0ed4e7eb669ebdc267375975673da5",
-    "SYSTEM-PROMPT.md": "3a17741f7dc2f2c8202e315d87902763d7e56b917afe997628cbd4420847f6b7",
+    "EXECUTION-RULES.md": "08253f5063ede1a49f4d9bc191346b8c0baefeeb3bbf2d8e0963ca85382deb6f",
+    "README.md": "23163b25730f4fc2595efe97d522bb19d2be0b185aec950fff1cab5345076546",
+    "SKILL.md": "a11d03ece818c03c7644e84a71cdd25a1376c5f7664a1e0d8aa117fc288d37e0",
+    "SYSTEM-PROMPT.md": "c2737826ee4dc21cbf2162413dba5dfa4726690666354610fb74f0e677e804a1",
     "business-lines/README.md": "08cad25a3dd884db0329cf6ff2712872736abf73a4a2a1a95adc7c51e11ae102",
     "business-lines/crm/customers.md": "543b3ab947575b2297470a398546a6a89b1ed45a8f64c0e77f37b43236a9bcee",
     "business-lines/crm/index.md": "368f586646e030b67977dcd49dc7d2f913456ef4b193cf004c529bbc3f88f8c0",
@@ -97,7 +99,8 @@
     "references/design-examples/layer-verification.md": "357ecb8a8c4f7da9588263acc5f810283f586c95af57da1af3add563c1d9fe7c",
     "references/design-guidelines.md": "8b21ce79a7ed767ec3c928d2cbaffd3c755e81a082a7ed572873bb8233630a08",
     "references/pending-decisions-source.md": "099f57aaf01765c21609f4b4b789a6a7f6db45eee3d79e4f0536e5f7acb13ea0",
-    "references/release.md": "ad71e8908ff667e841cb24c7e68ef5b3505f7dbbfea7b5e9688917f93371232e",
+    "references/release.md": "f445631a6f0abcd3f25d0f37ecb8b441566c402d8eb99d0bfde6a98ecb9c3bb9",
+    "scripts/update.py": "bc77373da95be0176458b732ffa47818a8bef184b18957b4884a6f5dc612ea04",
     "workflows/README.md": "e43f1f3c151580bcb7287d145c9a18aefeff0e8fb6e35b6a41527a4b5088731b",
     "workflows/analyze-requirements.md": "526de459dd3ef3a293adbe37d49462094472cb6ab7401b2994eb2afede0a560c",
     "workflows/business-delivery.md": "85e770d83f9be401986ebc15e73145a858c0c3c322ed02a816cbf4868035bcc0",

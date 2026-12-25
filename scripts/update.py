@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Check the configured GitHub remote and install a newer tagged Skill release."""
+import argparse
 import json
 import os
 import re
@@ -71,7 +72,7 @@ def latest_tag(remote):
     return max(releases, default=None)
 
 
-def install(root, remote, tag, oid):
+def install(root, remote, tag, oid, fresh=False):
     with tempfile.TemporaryDirectory(prefix=f".{SKILL}-", dir=root.parent) as temporary:
         staging = Path(temporary) / "release"
         backup = root.with_name(f".{root.name}.previous")
@@ -95,6 +96,11 @@ def install(root, remote, tag, oid):
         if config.is_file():
             shutil.copyfile(config, staging / config.name)
         shutil.rmtree(staging / ".git")
+        if fresh:
+            if root.exists() or root.is_symlink():
+                raise ValueError("destination already exists")
+            staging.rename(root)
+            return
         root.rename(backup)
         try:
             staging.rename(root)
@@ -139,7 +145,22 @@ def update(root):
 
 if __name__ == "__main__":
     try:
-        sys.exit(update(ROOT))
+        parser = argparse.ArgumentParser(description=__doc__)
+        parser.add_argument("--install-dir", type=Path, help="First install into a new Skill directory")
+        args = parser.parse_args()
+        if args.install_dir is None:
+            sys.exit(update(ROOT))
+        target = args.install_dir.expanduser().absolute()
+        if target.exists() or target.is_symlink() or target.name != SKILL:
+            raise ValueError("choose a new tc-gui-web-skills directory")
+        remote = repository(ROOT)
+        latest = latest_tag(remote) if remote else None
+        if not latest:
+            raise ValueError("no release available")
+        _, tag, oid = latest
+        target.parent.mkdir(parents=True, exist_ok=True)
+        install(target, remote, tag, oid, fresh=True)
+        print(f"INSTALLED {tag[1:]} {target}")
     except subprocess.CalledProcessError as error:
         print(f"UPDATE_FAILED Git command failed with exit status {error.returncode}", file=sys.stderr)
         sys.exit(1)

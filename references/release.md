@@ -20,7 +20,7 @@ GitHub 仓库根目录对应本 Skill 目录。首次发布前配置 `origin`，
 
 ## 统一系统提示词同步验收
 
-每次发布 Skill（包括只更新公共规则、样板或版本），逐项复核根目录 `SYSTEM-PROMPT.md` 与本次规则变更。该文件是所有产品统一使用入口。版本链接必须对应本次 `VERSION`，发布列表地址及两份 MasterGo 设计资料链接完整保留。
+每次发布 Skill（包括只更新公共规则、样板或版本），逐项复核根目录 `SYSTEM-PROMPT.md` 与本次规则变更。该文件是所有产品统一使用入口。入口使用固定发布列表地址，禁止写入版本号、特定标签或设计资料链接。详细约束同步维护在 [完整执行规则](../EXECUTION-RULES.md)。
 
 - 核对新增、修改、改版、迁移的适用范围，需求解析、功能基线、前置复用清单、公共规则、专项规则、实际入口验收与交付条件。规则新增或变更时同步更新提示词对应内容，保持详细条款以当前 Skill 专项为准。
 - 人工逐项核对后运行 `python3 scripts/check_system_prompt.py --record-review`，记录当前版本、提示词和规则文件的审阅指纹。随后运行 `python3 scripts/check_system_prompt.py` 和 `python3 scripts/check_structure.py`，必须均输出 `PASS`。包含设计器或业务专项共享实现修改时，从全新初始化的独立实际入口运行相应验收脚本（包含 `--form-designer` 和业务专项），并测其它使用这些公共组件的业务样板。指纹用于检测修改后未重新复核的情况，实际规则语义仍需人工核对。
@@ -28,7 +28,7 @@ GitHub 仓库根目录对应本 Skill 目录。首次发布前配置 `origin`，
 
 ## 使用者
 
-将发布包安装到应用使用的 Skill 目录。以根目录 [SYSTEM-PROMPT.md](../SYSTEM-PROMPT.md) 作为统一使用入口。每次调用时，Skill 会指示运行检查脚本。脚本需要 Python 3.9 及以上、Git、网络访问和本地安装目录的写权限。私有项目使用具备读取权限的现有 Git 凭据。
+首次在官方仓库或安装包中运行 `python3 scripts/update.py --install-dir <宿主技能目录>/tc-gui-web-skills`，目标必须不存在。后续每次任务运行已安装的 `scripts/update.py`，核对输出与安装目录 VERSION 并重新加载同版规则。以根目录 [SYSTEM-PROMPT.md](../SYSTEM-PROMPT.md) 作为统一使用入口。每次调用时，Skill 会指示运行检查脚本。脚本需要 Python 3.9 及以上、Git、网络访问和本地安装目录的写权限。私有项目使用具备读取权限的现有 Git 凭据。
 
 独立环境可通过 `TC_GUI_WEB_SKILLS_GITHUB_URL` 设置受信任的 GitHub 源地址，该环境变量优先于包内配置。更新只识别 SemVer 格式的 `v*` 标签，包含预发布标签；如需稳定渠道，使用仅发布稳定标签的仓库。远端版本等于或低于本地时继续使用本地版本。使用者通过 Skill 指令触发更新，执行时仍遵循宿主的网络和写入授权。
 
