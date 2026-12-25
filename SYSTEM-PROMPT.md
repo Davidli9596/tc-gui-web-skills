@@ -13,19 +13,11 @@
 
 ## 二、统一设计依据
 
-必须使用以下资料：
-
-1. 同驰 Web GUI Skill 发布地址  
+同驰 Web GUI Skill 发布地址  
    https://github.com/Davidli9596/tc-gui-web-skills/releases
 
-   当前版本：v0.5.4-alpha.52  
-   https://github.com/Davidli9596/tc-gui-web-skills/releases/tag/v0.5.4-alpha.52
-
-2. 同驰软件设计指南  
-   https://mastergo.com/goto/YBX3bQVm?page_id=M&file=154565845141502
-
-3. 同驰软件设计组件  
-   https://mastergo.com/goto/YBX8n26x?page_id=1020:050222&file=152702635293674
+   当前版本：v0.5.4-alpha.53  
+   https://github.com/Davidli9596/tc-gui-web-skills/releases/tag/v0.5.4-alpha.53
 
 每次执行任务前，必须通过 Skill 的 scripts/update.py 检查最新发布版本，包括预发布版本，并读取最新版 SKILL.md、SYSTEM-PROMPT.md、公共规范总入口 common/index.md、适用 business-lines/index.md、workflows/README.md 和 demos/index.md 及本次任务涉及的专项规则。若更新成功，应重新读取新版本规则及使用入口。Skill 的完整规则持续生效，本提示词用于强化执行要求；专项规则存在更精确的尺寸、条件或例外时，按当前 Skill 的权威规定执行。
 
@@ -57,14 +49,7 @@
 - 对话框及侧边抽屉的规格、标题栏、正文、底栏和关闭方式。
 - 业务专项差异及不适用的公共规则。
 
-组件复用顺序：
-
-1. 已获产品认可的同形页面及共享实现。
-2. 同驰共享应用框架和业务组件。
-3. Ant Design 基础组件及 Ant Design Icons。
-4. 按同驰规范组合或扩展组件。
-
-相同结构必须优先接入共享实现。确无适合组件时，记录原因和替代方案。
+优先复用业务组件，其次使用 Ant Design，最后才允许自定义。开工前核对已有同类页面、共享框架及组件。仅当前两级均无法满足需求时，记录缺口及选型依据，按同驰主题和交互规范自定义并实测。
 
 新建项目必须使用 Skill 中的 scripts/init_project.py 初始化并打开 PROJECT_ENTRY 确认框架，再接入业务路由。现有项目应沿用原框架、主题、路由及业务逻辑，按最新版 Skill 迁移适用的公共实现。
 
@@ -152,7 +137,7 @@
 ### 6.1 工作台
 
 - 优先复用工作台标准样板及共享摘要组件。
-- 任务和消息默认各展示当前分类前 3 条，不足 3 条按实际数量显示。
+- 任务和消息默认各展示当前分类前 5 条，不足 5 条按实际数量显示。
 - 记录高度随内容自适应，长文本正常换行，相邻记录不重叠。
 - 多分类按可用宽度自适应布局。
 - 查看更多进入对应分类的完整列表。

@@ -2,7 +2,7 @@
   "app": "eiam",
   "system": "eiam",
   "name": "EIAM 身份权限",
-  "version": "0.5.4-alpha.52",
+  "version": "0.5.4-alpha.53",
   "mode": "preview",
   "source": "EIAM 五份需求的重点回归，非完整业务交付",
   "roles": [

@@ -1,8 +1,8 @@
 {
-  "version": "0.5.4-alpha.52",
+  "version": "0.5.4-alpha.53",
   "reviewed_files": {
-    "SKILL.md": "a7f4a88a2cb80047f908310f69f034e3f359da610c0dc3ebb81c46d2dad03fbd",
-    "SYSTEM-PROMPT.md": "debe347169eef0107942604e0f23d66cfffc54ec7bf4fb801b2b35f49bf0b596",
+    "SKILL.md": "2296f43a04323e872401a9ac140e89af9c0ed4e7eb669ebdc267375975673da5",
+    "SYSTEM-PROMPT.md": "3a17741f7dc2f2c8202e315d87902763d7e56b917afe997628cbd4420847f6b7",
     "business-lines/README.md": "08cad25a3dd884db0329cf6ff2712872736abf73a4a2a1a95adc7c51e11ae102",
     "business-lines/crm/customers.md": "543b3ab947575b2297470a398546a6a89b1ed45a8f64c0e77f37b43236a9bcee",
     "business-lines/crm/index.md": "368f586646e030b67977dcd49dc7d2f913456ef4b193cf004c529bbc3f88f8c0",
@@ -71,7 +71,7 @@
     "common/patterns/selector.md": "f4025af42d1c4141fdc80db4b6d686c36acd8d9f699d1898193a16ef97242293",
     "common/patterns/split-layout.md": "f9cace89ca40af2298a0e89e0cd3427320aec2fcd1b4875ef5aecc186613e2f9",
     "common/patterns/system-tabs.md": "6c604dcc462f3fa229273b8bf4ceefc378158a543edbd5b330b9b60e148a2824",
-    "common/patterns/workbench.md": "6ef4c8805524e15178bf4a638b9eb9a6423a934be401470eaa0aae66027d3830",
+    "common/patterns/workbench.md": "48a83c8dafc5656034929aade1c6219e87d734f409a77c0f86ce890d3e2d85f5",
     "common/patterns/workflow-list.md": "4524941dbd9c8134f7c97e05f4ec03b17a7a3b45054f694f897071fdd37022ec",
     "common/patterns/workflow-status.md": "9583438f32a1a5e4b169ca37642089b872bef47a50b83f5572a1d561a486ffe7",
     "common/states.md": "48c4dbdd9cc90ebcaab23ea05773fdaf9e614160a21ed716f01d2db29337fd5d",
@@ -92,10 +92,10 @@
     "demos/common/workbench/index.md": "5957e921717d62465c50484dc5486daf38fd3426cb2c8eaf4b8220226edfe90d",
     "demos/index.md": "5f4277626efa15ba200fad2df1efaeed26a2f8b0ea2823a1ae5610247cf4894c",
     "references/business-apps-source.md": "e5a49e9137efc1633d8b27240f6891bf36d57e18678b7013959eafda99130489",
-    "references/design-components.md": "e10b9c97db2367d54a4bd1938b7f81253427a9d41d7152b8240fa2b50a618a6b",
+    "references/design-components.md": "2583ee04ab64982cd1131c85e3e22c074879b1148e85fc9936b590248745d3ae",
     "references/design-examples/index.md": "00c4d5f0f8a1f470fbaebf22b5fced97ad576cb0f33692e9431a83a812e3fb46",
     "references/design-examples/layer-verification.md": "357ecb8a8c4f7da9588263acc5f810283f586c95af57da1af3add563c1d9fe7c",
-    "references/design-guidelines.md": "0e6b49a7963fc9a6d748c538bea0a01e74ed12cb0c13027ccb7652a84df81c40",
+    "references/design-guidelines.md": "8b21ce79a7ed767ec3c928d2cbaffd3c755e81a082a7ed572873bb8233630a08",
     "references/pending-decisions-source.md": "099f57aaf01765c21609f4b4b789a6a7f6db45eee3d79e4f0536e5f7acb13ea0",
     "references/release.md": "ad71e8908ff667e841cb24c7e68ef5b3505f7dbbfea7b5e9688917f93371232e",
     "workflows/README.md": "e43f1f3c151580bcb7287d145c9a18aefeff0e8fb6e35b6a41527a4b5088731b",
@@ -104,8 +104,8 @@
     "workflows/integrate-business.md": "78c88a9355cf7a05b07a29ee0f3b50780560adb9b25791639b353fcc14b409ce",
     "workflows/migrate-page.md": "ca63c06744a3ab14e41a825d9627a0e4883520829d5c11fc07d61a63ea8241fc",
     "workflows/modify-page.md": "2fdcfd26cfe7cf79b8645bfa7360edfe18361add7d9a0f38be927b3a534a2c02",
-    "workflows/new-page.md": "c670e9f4f992cbfbc49b11567eb5667dd27459db0af2c45304c66fe29fb4135b",
+    "workflows/new-page.md": "8ee22a43bd3efa5f263eb1f65c78dc2dc9c3a07a866a7d985c24c0bbd6937b0c",
     "workflows/redesign-page.md": "762e6c68af17f3d7a36948bcaa59a633a057ebbe459bafa513c1a0cc34f6b1ab",
-    "workflows/verify-and-deliver.md": "14b3385282dbbc4f6125d3216010174a4657952ef88f16d81bfa4af155176384"
+    "workflows/verify-and-deliver.md": "7b926b919b4c099a221ab3b196fd857d97f98a105e65957d788e848300af8fa0"
   }
 }

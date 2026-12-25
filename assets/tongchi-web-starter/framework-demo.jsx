@@ -44,6 +44,10 @@ const taskPreview=[
  {type:'已处理',title:'商品信息变更已审核',summary:'审核结果已发回申请人。'},
  {type:'我发起',title:'供价方案变更申请',summary:'申请已提交，等待审批。'},
  {type:'抄送我',title:'线路维护结果通知',summary:'线路维护结果已同步给相关人员。'}
+,...(workbenchEntry?[
+  {type:'待处理',system:'PIM',title:'新品上架申请待审核',summary:'请核对商品上架范围。',unread:true},
+  {type:'待处理',system:'CRM',title:'门店促销方案待审核',summary:'请核对促销活动时间。',unread:true}
+ ]:[])
 ].map((entry,index)=>withMetadata({system:'PIM',...entry,id:'EOS-250217-00'+(index+1)}));
 
 function HeaderPreview({kind,onViewAll,messages}){
@@ -616,7 +620,7 @@ function WorkbenchList({kind,title,openCenter,messages}){
  return <section className="frame-workbench-list">
   <header><h3>{title}</h3><Button type="link" onClick={()=>openCenter(kind,category)}>查看更多 <RightOutlined/></Button></header>
   <div className="frame-workbench-categories">{options.map(label=><Button size="small" key={label} type={category===label?'primary':'text'} aria-pressed={category===label} onClick={()=>setCategory(label)}>{label} ({entries.filter(entry=>filter(entry,label)).length})</Button>)}</div>
-  {entries.filter(entry=>filter(entry,category)).slice(0,3).map(entry=><article key={entry.id} data-record-id={entry.id}>
+  {entries.filter(entry=>filter(entry,category)).slice(0,5).map(entry=><article key={entry.id} data-record-id={entry.id}>
     <div>{isMessage?<MessageTag entry={entry}/>:<SystemTag system={entry.system}/>}<strong>{entry.title}</strong></div>
     <small>{recordMetadata(entry,isMessage)}</small>
   </article>)}

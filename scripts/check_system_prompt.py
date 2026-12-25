@@ -9,11 +9,16 @@ ROOT = Path(__file__).resolve().parents[1]
 PROMPT = ROOT / "SYSTEM-PROMPT.md"
 REVIEW = ROOT / "system-prompt-review.json"
 RELEASES = "https://github.com/Davidli9596/tc-gui-web-skills/releases"
-REQUIRED_LINKS = (
-    RELEASES,
-    "https://mastergo.com/goto/YBX3bQVm?page_id=M&file=154565845141502",
-    "https://mastergo.com/goto/YBX8n26x?page_id=1020:050222&file=152702635293674",
-)
+PRIORITY = '优先复用业务组件，其次使用 Ant Design，最后才允许自定义。'
+SUMMARY = '任务和消息默认各展示当前分类前 5 条，不足 5 条按实际数量显示。'
+
+
+def check_entry(prompt, skill):
+    if 'mastergo.com' in prompt.lower():
+        raise ValueError('统一入口不得依赖 MasterGo 链接')
+    for entry in (prompt, skill):
+        if PRIORITY not in entry or SUMMARY not in entry or '前 3 条' in entry:
+            raise ValueError('缺少组件优先级或工作台五条摘要规则')
 
 
 def digest(path):
@@ -23,7 +28,8 @@ def digest(path):
 def review_snapshot():
     version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
     prompt = PROMPT.read_text(encoding="utf-8")
-    required = (*REQUIRED_LINKS, "350px","5 列","空值显示 -","间距 12px","page-contract.cjs","baseline","rowActions", "workflows/business-delivery.md", "scripts/package_demo.py", "--plan", "ZIP 解压入口", f"{RELEASES}/tag/v{version}",
+    check_entry(prompt, (ROOT / "SKILL.md").read_text(encoding="utf-8"))
+    required = (RELEASES, "350px","5 列","空值显示 -","间距 12px","page-contract.cjs","baseline","rowActions", "workflows/business-delivery.md", "scripts/package_demo.py", "--plan", "ZIP 解压入口", f"{RELEASES}/tag/v{version}",
                 f"当前版本：v{version}", "需求解析强制前置条件",
                 "页面与组件复用强制前置条件", "交付前强制验收条件",
                 "最终交付条件")

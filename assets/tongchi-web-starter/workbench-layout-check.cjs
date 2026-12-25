@@ -12,7 +12,7 @@ const {resolve}=require('node:path');
   page.on('pageerror',error=>errors.push(error.message));
   await page.goto(pathToFileURL(resolve(__dirname,'workbench.html')).href);
   await page.locator('.frame-workbench-list:visible').first().waitFor();
-  assert.deepEqual(await page.locator('.frame-workbench-list:visible').evaluateAll(lists=>lists.map(list=>list.querySelectorAll('article').length)),[3,3]);
+  assert.deepEqual(await page.locator('.frame-workbench-list:visible').evaluateAll(lists=>lists.map(list=>list.querySelectorAll('article').length)),[5,5]);
   const lists=page.locator('.frame-workbench-list:visible');
   async function openWorkbench(){
    await page.setViewportSize({width:1440,height:960});
@@ -63,7 +63,7 @@ const {resolve}=require('node:path');
      const count=Number((await button.innerText()).match(/\((\d+)\)/)[1]);
      await button.click();
      assert.equal(await button.getAttribute('aria-pressed'),'true');
-     assert.equal(await list.locator('article').count(),Math.min(count,3));
+     assert.equal(await list.locator('article').count(),Math.min(count,5));
      await checkBounds(width+'px '+await button.innerText());
     }
     await categories.first().click();
@@ -104,7 +104,7 @@ const {resolve}=require('node:path');
     const total=Number(totalText);
     await list.getByRole('button',{name:item,exact:true}).click();
     const summary=await summaryRows(list);
-    assert.equal(summary.length,Math.min(3,total),category);
+    assert.equal(summary.length,Math.min(5,total),category);
     await list.getByRole('button',{name:/查看更多/}).click();
     if(side===0){
      const tab=page.getByRole('tab',{name:category,exact:true});
@@ -117,7 +117,7 @@ const {resolve}=require('node:path');
       const cells=[...row.querySelectorAll('td')].map(cell=>cell.textContent);
       return {id:row.dataset.rowKey,title:cells[1],tags:[cells[3].split(' ')[0]],metadata:'发起人：'+cells[5]+'　发起时间：'+cells[6]};
      }));
-     assert.deepEqual(actual.slice(0,3),summary,category+' task metadata');
+     assert.deepEqual(actual.slice(0,5),summary,category+' task metadata');
     }else{
      const center=page.locator('.frame-message-center:visible');
      const articles=center.locator('.frame-message-scroll article');
@@ -126,7 +126,7 @@ const {resolve}=require('node:path');
      const tree=center.locator('.frame-message-tree');
      if(['全部','未读'].includes(category)) assert.equal(await tree.getByRole('button',{name:category,exact:true}).getAttribute('aria-pressed'),'true');
      else assert.equal(await tree.locator('.ant-tree-node-selected').textContent(),category);
-     assert.deepEqual((await summaryRows(center)).slice(0,3),summary,category+' message metadata');
+     assert.deepEqual((await summaryRows(center)).slice(0,5),summary,category+' message metadata');
      if(category==='全部'){
       for(const item of summary){
        await articles.filter({hasText:item.title}).locator('.frame-notice-open').click();
