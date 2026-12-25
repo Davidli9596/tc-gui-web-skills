@@ -23,7 +23,7 @@ def digest(path):
 def review_snapshot():
     version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
     prompt = PROMPT.read_text(encoding="utf-8")
-    required = (*REQUIRED_LINKS, "workflows/business-delivery.md", "scripts/package_demo.py", "--plan", "ZIP 解压入口", f"{RELEASES}/tag/v{version}",
+    required = (*REQUIRED_LINKS, "350px","5 列","空值显示 -","间距 12px","page-contract.cjs","baseline","rowActions", "workflows/business-delivery.md", "scripts/package_demo.py", "--plan", "ZIP 解压入口", f"{RELEASES}/tag/v{version}",
                 f"当前版本：v{version}", "需求解析强制前置条件",
                 "页面与组件复用强制前置条件", "交付前强制验收条件",
                 "最终交付条件")

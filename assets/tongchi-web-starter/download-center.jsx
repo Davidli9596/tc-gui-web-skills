@@ -1,3 +1,4 @@
+import XLSX from './vendor/xlsx.full.min.js';
 import ListPagination from './list-pagination';
 import React,{useEffect,useRef,useState} from 'react';
 import {Alert,Button,Empty,List,Progress,message} from 'antd';
@@ -27,6 +28,7 @@ export function useExportDownloads({validityMs,failFirstExport=false}={}){
   setJobs(current=>[{id,name:spec.name,progress:0,rows,spec},...current]);
   try{
    const csv=['\uFEFF'+spec.columns.map(([,title])=>title).join(',')];
+   const workbookRows=spec.format==='xlsx'?[spec.columns.map(([,title])=>title)]:null;
    const batchSize=Math.max(1,Math.ceil(rows.length/5));
    const pause=()=>new Promise(resolve=>setTimeout(resolve,240));
    await pause();
@@ -34,13 +36,17 @@ export function useExportDownloads({validityMs,failFirstExport=false}={}){
    for(let offset=0;offset<rows.length;offset+=batchSize){
     if(task.signal.aborted)return;
     const batch=rows.slice(offset,offset+batchSize);
-    csv.push(...batch.map(row=>spec.columns.map(([field])=>row[field]??'')
+    if(workbookRows)workbookRows.push(...batch.map(row=>spec.columns.map(([field])=>row[field]??'')));
+    else csv.push(...batch.map(row=>spec.columns.map(([field])=>row[field]??'')
       .map(value=>'"'+String(value).replaceAll('"','""')+'"').join(',')));
     update({progress:Math.min(99,Math.floor((offset+batch.length)/rows.length*100))});
     await pause();
    }
    if(task.signal.aborted)return;
-   update({completedAt:new Date(),expiresAt:validityMs?Date.now()+validityMs:undefined,progress:100,file:new Blob([csv.join('\n')],{type:'text/csv;charset=utf-8'})});
+   update({completedAt:new Date(),expiresAt:validityMs?Date.now()+validityMs:undefined,progress:100,file:workbookRows?new Blob([XLSX.write({
+     SheetNames:['导出'],Sheets:{导出:XLSX.utils.aoa_to_sheet(workbookRows)}
+    },{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}):
+    new Blob([csv.join('\n')],{type:'text/csv;charset=utf-8'})});
   }catch(error){update({failed:error.message||'生成文件失败'})}
   finally{tasks.current.delete(id)}
  }

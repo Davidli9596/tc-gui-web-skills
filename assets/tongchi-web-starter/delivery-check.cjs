@@ -43,7 +43,10 @@ async function check(browser,root){
   assert.deepEqual(await texts('.system-tab:visible'),spec?.tabs||(spec?[plan.menus[plan.pages.indexOf(spec)+1]]:plan.tabs));
   const config=spec||plan.pages.find(x=>plan.system+':'+x.route===route);
   const data=await v.locator('iframe').count()?v.frameLocator('iframe'):v;
-  await data.getByText(config.sample,{exact:true}).first().waitFor();
+  if(config.headers.length)await data.locator("thead th").first().waitFor();
+  else if(config.contentSelector)await data.locator(config.contentSelector).first().waitFor();
+  await require("./page-contract.cjs")(page,data,config);
+  if(config.sample)await data.getByText(config.sample,{exact:true}).first().waitFor();
   const read=sel=>data.locator(sel).evaluateAll(nodes=>nodes.map(n=>n.innerText.trim()).filter(Boolean));
   if(config.type&&config.type!=='list'){
    snapshots.push({route,content:await read(config.contentSelector)});

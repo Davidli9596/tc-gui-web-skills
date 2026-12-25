@@ -37,3 +37,6 @@
  .tc-query-grid-actions { justify-content: flex-start; }
  .tc-query-grid-actions:nth-child(5n+1 of :not(.ant-form-item-hidden)) { grid-column: -2 / -1; justify-content: flex-end; }
 }
+
+section.plan-query:has(>form.tc-query-grid){container:plan-query / inline-size;min-width:0}
+.plan-query > form.tc-query-grid.ant-form{display:grid;box-sizing:border-box;width:100%}

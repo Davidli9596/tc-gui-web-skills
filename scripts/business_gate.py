@@ -23,3 +23,11 @@ def validate(plan):
         require(set(plan['roles'])=={r['role'] for r in requirements},'角色未覆盖')
         require(all(any(row.get('case')==r['id'] for row in inventory[r['source']]) for r in requirements),'用例来源不匹配')
         require(all(r.get(k) for r in requirements for k in ['permission','entry','expected']),'缺少权限或预期结果')
+    for page in plan['pages']:
+        require(page.get('basis') in sources and str(page.get('baseline','')).strip(),'缺少页面来源或复用依据')
+        for field in ('queries','headers','actions','rowActions'):
+            require(isinstance(page.get(field),list) and all(isinstance(x,str) and x.strip() for x in page[field]),'缺少字段或操作清单 '+field)
+        if plan['system']=='eiam' and page['route']=='users':
+            require('账号' not in page['headers'],'用户列表禁止增加账号列')
+        if plan['system']=='eiam' and page['route']=='menus':
+            require(page.get('layout')=='system-tree','菜单管理须复用系统及菜单树')

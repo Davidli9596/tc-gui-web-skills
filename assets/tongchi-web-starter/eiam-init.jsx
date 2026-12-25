@@ -31,6 +31,8 @@ function Rows({points}){
 }
 export default function Editor({registerCloseGuard,closeWorkspaceTab,workspacePage:w}){
  const [f]=Form.useForm(),dirty=useRef(false),[confirm,ask]=useState(null),[step,go]=useState(0),[json,setJson]=useState(null),[read,readonly]=useState(w.read);
+ const [importErrors,setImportErrors]=useState([]);
+ const switched=useRef([]);
  const current=useRef(w.row?.system);
  useEffect(()=>{registerCloseGuard(()=>!dirty.current||new Promise(resolve=>ask({resolve})));return ()=>registerCloseGuard(null)},[]);
  const unique=k=>({validator:(_,v)=>w.rows.some(r=>r[k]===v&&r.id!==w.row?.id)?Promise.reject(Error('不可重复')):Promise.resolve()});
@@ -42,7 +44,8 @@ export default function Editor({registerCloseGuard,closeWorkspaceTab,workspacePa
     if(new Set(list).size!==list.length){go(key==='menus'?0:1);message.error('存在重复名称或编码');return}
    }
    if(mode==='next'){go(1);return}
-   dirty.current=false;w.commit({...w.row,...v,state:mode==='run'?'待发布':'草稿'});
+   dirty.current=false;w.commit({...w.row,...v,state:mode==='run'?'待发布':'草稿'},undefined,switched.current);
+   switched.current=[];
    if(mode==='run')go(2);else closeWorkspaceTab();
   }catch(e){if(!e.errorFields)throw e;go(e.errorFields[0].name[0]==='points'?1:0)}
  }
@@ -52,7 +55,7 @@ export default function Editor({registerCloseGuard,closeWorkspaceTab,workspacePa
   const old=current.current;
   if(!old){current.current=system;return}
   Modal.confirm({title:'确定切换所属系统？',content:'保留菜单和权限点，清除原目录层级、菜单关联和角色授权。',onCancel:()=>f.setFieldValue('system',old),onOk:()=>{
-   current.current=system;f.setFieldsValue({menus:f.getFieldValue('menus').map(m=>({...m,parent:undefined})),points:f.getFieldValue('points').map(p=>({...p,menus:[],roles:[]}))});
+   switched.current.push({before:old,after:system});current.current=system;f.setFieldsValue({menus:f.getFieldValue('menus').map(m=>({...m,parent:undefined})),points:f.getFieldValue('points').map(p=>({...p,menus:[],roles:[]}))});
   }});
  }
  return <section style={{height:'100%',display:'flex',flexDirection:'column'}}>
@@ -67,6 +70,12 @@ export default function Editor({registerCloseGuard,closeWorkspaceTab,workspacePa
  <Form.Item label="所属系统" name="system" rules={[req]}><Select options={opts(systems)}/></Form.Item>
  <Rows/></div><div hidden={step!==1}><Rows points/></div>
  </Form>
+ {read&&w.row?.audit?.length>0&&<section aria-label="操作及角色权限日志">
+ <h3>操作及角色权限日志</h3>
+ <ul>{w.row.audit.map((entry,index)=><li key={index}>
+ {entry.time}　{entry.actor}　{entry.action}　{entry.area}　{entry.target}　{entry.change}
+ </li>)}</ul>
+ </section>}
  {step===2&&<Result status="success" title="完成初始化配置，可执行发布" extra={<Space><Button onClick={()=>{readonly(true);go(0)}}>查看详情</Button><Button onClick={()=>{f.resetFields();current.current=null;go(0)}}>再次创建</Button></Space>}/>}
  </div>
  <footer style={{background:'white',margin:'0 -12px -12px',padding:'8px 0',textAlign:'center',borderTop:'1px solid #eee'}}><Space>
@@ -77,9 +86,37 @@ export default function Editor({registerCloseGuard,closeWorkspaceTab,workspacePa
  {step===1&&!read&&<Button type="primary" onClick={()=>submit('run')}>保存并执行</Button>}
  </Space></footer>
  {confirm&&<UnsavedConfirm onCancel={()=>{confirm.resolve(false);ask(null)}} onDiscard={()=>confirm.resolve(true)} onSave={()=>{confirm.resolve(false);ask(null);submit('save')}}/>}
- {json!==null&&<FormDialog open title="配置 JSON" onCancel={()=>setJson(null)} onOk={()=>{
- try{const v=JSON.parse(json);if(!systems.includes(v.system)||!['menus','points'].every(k=>Array.isArray(v[k])&&v[k].every(r=>r&&typeof r.label==='string')))throw Error();
- f.setFieldsValue(v);dirty.current=true;current.current=v.system;setJson(null);f.validateFields().catch(()=>go(0))}catch{message.error('请检查系统、菜单和权限点格式')}
- }}><Input.TextArea rows={10} value={json} onChange={e=>setJson(e.target.value)}/></FormDialog>}
+ {json!==null&&<FormDialog open title="配置 JSON" onCancel={()=>{setJson(null);setImportErrors([])}} onOk={()=>{
+  let value;
+  try{value=JSON.parse(json)}catch{setImportErrors(['JSON 格式错误']);return}
+  if(!value||!systems.includes(value.system)||!Array.isArray(value.menus)||!Array.isArray(value.points)){
+   setImportErrors(['请选择有效系统并提供菜单和权限点数组']);return;
+  }
+  const errors=[];
+  function validRows(rows,key,label,valid){
+   const used=new Set();
+   return rows.filter((row,index)=>{
+    if(!row||!valid(row)||used.has(row[key])){
+     errors.push(label+'第 '+(index+1)+' 行缺少必填值、格式错误或重复');return false;
+    }
+    used.add(row[key]);return true;
+   });
+  }
+  const required=text=>typeof text==='string'&&text.trim().length>0;
+  const menus=validRows(value.menus,'label','菜单',row=>required(row.label)&&['目录','菜单'].includes(row.kind)&&Number.isInteger(row.weight)&&row.weight>=0&&['正常','停用'].includes(row.state)&&(row.kind==='目录'||required(row.route)&&required(row.path)&&(!row.external||/^https?:\/\//.test(row.url))));
+  const allowedMenus=new Set(['用户管理','数据字典',...menus.map(row=>row.label)]);
+  const points=validRows(value.points,'code','权限点',row=>required(row.code)&&required(row.label)&&['查看','操作'].includes(row.kind)&&required(row.api)&&Array.isArray(row.menus)&&row.menus.length&&row.menus.every(menu=>allowedMenus.has(menu))&&Array.isArray(row.roles)&&row.roles.length&&row.roles.every(role=>['系统管理员','组织管理员'].includes(role)));
+  f.setFieldsValue({code:value.code,name:value.name,version:value.version,system:value.system,menus,points});
+  dirty.current=true;current.current=value.system;
+  setImportErrors(errors);
+  if(!errors.length)setJson(null);
+  f.validateFields().catch(()=>go(0));
+ }}>
+ <input type="file" aria-label="选择 JSON 文件" accept=".json,application/json" onChange={async event=>{
+   try{setJson(await event.target.files[0].text());setImportErrors([])}catch{setImportErrors(['无法读取文件'])}
+ }}/>
+ <Input.TextArea aria-label="JSON 内容" rows={10} value={json} onChange={e=>{setJson(e.target.value);setImportErrors([])}}/>
+ {importErrors.length>0&&<ul role="alert">{importErrors.map(error=><li key={error}>{error}</li>)}</ul>}
+ </FormDialog>}
  </section>
 }

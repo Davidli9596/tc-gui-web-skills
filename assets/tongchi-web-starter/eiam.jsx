@@ -1,5 +1,7 @@
+import StandardTable from './standard-table';
+import {canManage,canTransition,demoRoles,releaseLog} from './eiam-policy';
 import React,{useState,useLayoutEffect,useRef} from 'react';
-import {Button,Table,Form,Input,DatePicker,Tag,Empty,Descriptions,Switch,Space,Checkbox,Dropdown,Modal,message,Select} from 'antd';
+import {Button,Form,Input,DatePicker,Tag,Empty,Descriptions,Switch,Space,Checkbox,Dropdown,Modal,message,Select} from 'antd';
 import QueryForm from './query-form';
 import ListAction from './list-action';
 import {ListToolbar} from './table-tools';
@@ -14,7 +16,7 @@ const meta={creator:'3000 林晓',time:'2026-12-01 09:30:00',updater:'3000 林�
 const seeds={
  users:people,
  groups:{业务管理员:['2999'],组织管理员:['3000']},
- init:[{...meta,id:1,code:'6792',name:'初始化配置示例',version:'1.1.0',system:systems[0],state:'草稿',menus:[],points:[]}],
+ init:[{...meta,updater:null,id:1,code:'6792',name:'初始化配置示例',version:'1.1.0',system:systems[0],state:'草稿',menus:[],points:[]}],
  dict:[{...meta,id:1,code:'account_status',name:'账号状态',kind:'枚举型',system:systems[0],note:'账号可用状态',items:[{value:'active',name:'正常',weight:9999,enabled:true},{value:'frozen',name:'冻结',weight:9999,enabled:true}]}]
 };
 const columns={
@@ -49,7 +51,8 @@ function Dictionary({row,read,close,commit,data}){
  {!read&&<Button onClick={()=>add({...fresh})}>新增字典项</Button>}
  </>}</Form.List></Form></FormDialog>
 }
-function Directory({route,openWorkspaceTab,onExport}){
+function Directory({route,openWorkspaceTab,onExport,role,changeRole}){
+ const manage=canManage(role,route);
  const key='tc:eiam:51:'+route,group=route==='groups',init=route==='init',dict=route==='dict';
  const [data,setData]=useState(()=>JSON.parse(localStorage.getItem(key)||'null')||seeds[route]);
  const [query]=Form.useForm(),[filters,filter]=useState({}),[search,find]=useState(''),[detail,show]=useState(null),[members,select]=useState([]),[prefs,customize]=useState();
@@ -59,9 +62,15 @@ function Directory({route,openWorkspaceTab,onExport}){
  useLayoutEffect(()=>{const obs=new ResizeObserver(([e])=>resize(Math.max(48,e.contentRect.height-48)));obs.observe(table.current);return ()=>obs.disconnect()},[]);
  function save(next){localStorage.setItem(key,JSON.stringify(next));setData(next);check([])}
  function reset(){query.resetFields();filter({});find('');go(1);check([])}
- function commit(row){
+ function commit(row,transitionLabel,switches=[]){
+  if(!transitionLabel&&!manage)return;
   const stamp=new Date().toLocaleString('sv-SE'),prior=JSON.parse(localStorage.getItem(key)||'null')||data;
   const next={...meta,time:stamp,...row,id:row.id||crypto.randomUUID(),updated:stamp};
+  if(init){
+   const previous=prior.find(item=>item.id===next.id);
+   const action=transitionLabel||(next.state==='待发布'?'保存并执行':previous?'编辑':'新增');
+   next.audit=[...(previous?.audit||[]),...releaseLog(next,action,role,stamp),...switches.map(({before,after})=>({actor:role,time:stamp,area:'初始化配置',action:'切换所属系统',target:next.name,change:before+' → '+after,before,after}))];
+  }
   save([next,...prior.filter(r=>r.id!==next.id)]);reset();
  }
  const raw=group?data[team].map(id=>people.find(r=>r.id===id)):dict?data.map(r=>({...r,count:r.items.length})):data;
@@ -69,21 +78,27 @@ function Directory({route,openWorkspaceTab,onExport}){
  const current=Math.min(page,Math.max(1,Math.ceil(results.length/size))),rows=results.slice((current-1)*size,current*size);
  const labels=columns[route];
  const fields=(init?['code','name','system','state','creator','time']:dict?['code','name','system','time']:group?['person','dept']:['id','name','dept','job','kind','state']).map(k=>({key:k,label:labels[k]||'用户',options:k==='state'?(init?['草稿','待发布','已发布']:['正常','冻结','注销']):k==='kind'?['正式员工']:undefined,render:k==='time'?()=> <DatePicker.RangePicker/>:k==='system'?()=> <Select allowClear mode={init?'multiple':undefined} options={systems.map(value=>({value}))}/>:undefined}));
- const cols=(prefs||Object.keys(labels).map(key=>({key}))).filter(f=>f.visible!==false).map(f=>({title:labels[f.key],dataIndex:f.key,key:f.key,ellipsis:true,fixed:f.pin||undefined,width:['time','updated'].includes(f.key)?190:145}));
+ const cols=(prefs||Object.keys(labels).map(key=>({key}))).filter(f=>Object.hasOwn(labels,f.key)&&f.visible!==false).map(f=>({title:labels[f.key],dataIndex:f.key,key:f.key,ellipsis:true,fixed:f.pin||undefined,width:['time','updated'].includes(f.key)?190:145}));
  cols.unshift({title:'序号',width:52,render:(_,r,i)=>(current-1)*size+i+1});
  function editor(row,read=false){const title='初始化配置-'+(read?'详情':row?'编辑':'新增');openWorkspaceTab({key:title+(row?.id||''),title,read,row,rows:data,commit})}
  function remove(ids){save({...data,[team]:data[team].filter(id=>!ids.includes(id))})}
- function transition(row,label){Modal.confirm({okText:'确定',cancelText:'取消',title:'确定'+label+'该需求？',onOk:()=>commit({...row,state:label==='发布'?'已发布':'草稿'})})}
+ function transition(row,label){
+  if(!canTransition(role,label,row.state))return;
+  Modal.confirm({okText:'确定',cancelText:'取消',title:'确定'+label+'该需求？',onOk:()=>{
+   const latest=JSON.parse(localStorage.getItem(key)||'null')?.find(item=>item.id===row.id);
+   if(!canTransition(role,label,latest?.state))return;
+   commit({...latest,state:label==='发布'?'已发布':'草稿'},label);
+  }})}
  function actions(r){
   const link=(label,fn)=><Button key={label} type="link" onClick={fn}>{label}</Button>;
-  if(group)return <ConfirmBubble title="确认删除成员？" onConfirm={()=>remove([r.id])}><Button type="link" danger>删除</Button></ConfirmBubble>;
+  if(group)return manage&&<ConfirmBubble title="确认删除成员？" onConfirm={()=>remove([r.id])}><Button type="link" danger>删除</Button></ConfirmBubble>;
   if(init){
    const draft=r.state==='草稿',published=r.state==='已发布',label=published?'撤销发布':'发布';
    const copy=()=>navigator.clipboard.writeText(JSON.stringify(r)).then(()=>message.success('已复制'),()=>message.error('无法访问剪贴板'));
-   return <Space size={12}>{draft?link('编辑',()=>editor(r)):link(label,()=>transition(r,label))}{link('详情',()=>editor(r,true))}
-   {published?link('复制json',copy):<Dropdown trigger={['click']} menu={{items:[{key:'state',label:draft?'删除':'退回草稿',danger:draft},{key:'copy',label:'复制json'}],onClick:({key})=>key==='copy'?copy():draft?Modal.confirm({okText:'确定',cancelText:'取消',title:'您确定要删除吗？',onOk:()=>save(data.filter(x=>x.id!==r.id))}):transition(r,'退回草稿')}}><Button type="link">更多</Button></Dropdown>}</Space>
+   return <Space size={12}>{draft?(manage&&link('编辑',()=>editor(r))):(canTransition(role,label,r.state)&&link(label,()=>transition(r,label)))}{link('详情',()=>editor(r,true))}
+   {published?link('复制json',copy):<Dropdown trigger={['click']} menu={{items:[...(manage?[{key:'state',label:draft?'删除':'退回草稿',danger:draft}]:[]),{key:'copy',label:'复制json'}],onClick:({key})=>key==='copy'?copy():draft?Modal.confirm({okText:'确定',cancelText:'取消',title:'您确定要删除吗？',onOk:()=>save(data.filter(x=>x.id!==r.id))}):transition(r,'退回草稿')}}><Button type="link">更多</Button></Dropdown>}</Space>
   }
-  return <Space size={12}>{dict&&link('编辑',()=>show({row:r}))}{link('详情',()=>show({row:r,read:true}))}</Space>
+  return <Space size={12}>{dict&&manage&&link('编辑',()=>show({row:r}))}{link('详情',()=>show({row:r,read:true}))}</Space>
  }
  cols.push({title:'操作',className:'tc-table-actions',fixed:'right',width:init?216:dict?100:80,render:(_,r)=>actions(r)});
  const add=<ListAction kind="create" type="primary" onClick={()=>init?editor():show({row:{}})}>新增</ListAction>;
@@ -95,9 +110,9 @@ function Directory({route,openWorkspaceTab,onExport}){
  const list=<main className="inspection-plans" style={{flex:1,minWidth:0}}>
  <QueryForm form={query} fields={fields} name={'eiam-'+route} onQuery={v=>{filter(v);go(1);check([])}} onReset={reset}/>
  <section data-tc-workspace-region={group?true:undefined} className="plan-result inspection-result" ref={target}>
- <ListToolbar targetRef={target} onSearch={v=>{find(v);go(1)}} columns={Object.entries(labels)} onColumns={customize} actions={<>{(init||dict||group)&&add}{dict&&<ListAction kind="export" onClick={download}>导出</ListAction>}{group&&<Button disabled={!checked.length} onClick={()=>Modal.confirm({okText:'确定',cancelText:'取消',title:'确定删除选中的成员？',onOk:()=>remove(checked)})}>批量删除</Button>}</>}/>
+ <ListToolbar targetRef={target} onSearch={v=>{find(v);go(1)}} columns={Object.entries(labels)} onColumns={customize} actions={<>{manage&&(init||dict||group)&&add}{dict&&manage&&<ListAction kind="export" onClick={download}>导出</ListAction>}{group&&manage&&<Button disabled={!checked.length} onClick={()=>Modal.confirm({okText:'确定',cancelText:'取消',title:'确定删除选中的成员？',onOk:()=>remove(checked)})}>批量删除</Button>}<Select aria-label="演示角色" value={role} style={{width:132}} options={demoRoles.map(value=>({value}))} onChange={value=>{sessionStorage.setItem('tc:eiam:role',value);location.reload()}}/></>}/>
  <div ref={table} className={'inspection-table'+(rows.length?'':' is-empty')}>
- <Table size="small" columns={cols} rowKey="id" dataSource={rows} pagination={false} rowSelection={group||dict?{selectedRowKeys:checked,onChange:check,fixed:true}:undefined} scroll={{x:cols.reduce((a,b)=>a+b.width,group||dict?32:0),y:height}}/>
+ <StandardTable size="small" columns={cols} rowKey="id" dataSource={rows} pagination={false} rowSelection={group||dict?{selectedRowKeys:checked,onChange:check,fixed:true}:undefined} scroll={{x:cols.reduce((a,b)=>a+b.width,group||dict?32:0),y:height}}/>
  {!rows.length&&<div className="inspection-empty"><Empty image="no-results.svg" description="无搜索结果"><Button type="link" onClick={reset}>清空筛选</Button></Empty></div>}
  </div>
  <ListPagination className="plan-pagination" current={current} pageSize={size} total={results.length} showTotal={n=>'共 '+n+' 条'} showSizeChanger onChange={(p,s)=>{go(p);setSize(s)}}/>
@@ -113,4 +128,8 @@ function Directory({route,openWorkspaceTab,onExport}){
  </main>;
  return group?<div style={{display:'flex',height:'100%',gap:8}}><aside data-tc-workspace-region style={{padding:12,background:'white',width:220}}><Input allowClear placeholder="用户组名称" value={term} onChange={e=>setTerm(e.target.value)}/>{Object.keys(data).filter(t=>t.includes(term)).map(t=><Button type="text" block key={t} style={{marginTop:8,textAlign:'left',background:t===team?'#f0f7ff':'',color:t===team?'#3370ff':''}} onClick={()=>{setTeam(t);reset()}}>{t}</Button>)}</aside>{list}</div>:list;
 }
-export default function Eiam(props){return props.workspacePage?<Editor {...props}/>:<Directory {...props}/>}
+export default function Eiam(props){
+ const [role,changeRole]=useState(()=>sessionStorage.getItem('tc:eiam:role')||demoRoles[0]);
+ if(props.workspacePage)return <Editor {...props}/>;
+ return <Directory key={role} {...props} role={role} changeRole={changeRole}/>;
+}

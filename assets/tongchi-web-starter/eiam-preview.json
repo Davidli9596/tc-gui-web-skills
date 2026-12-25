@@ -2,7 +2,7 @@
   "app": "eiam",
   "system": "eiam",
   "name": "EIAM 身份权限",
-  "version": "0.5.4-alpha.51",
+  "version": "0.5.4-alpha.52",
   "mode": "preview",
   "source": "EIAM 五份需求的重点回归，非完整业务交付",
   "roles": [
@@ -14,7 +14,9 @@
     "ListToolbar",
     "Drawer",
     "FormDialog",
-    "UnsavedConfirm"
+    "UnsavedConfirm",
+    "StandardTable",
+    "EiamCatalog"
   ],
   "route": "eiam:users",
   "menus": [
@@ -22,7 +24,17 @@
     "用户管理",
     "初始化配置",
     "用户组成员管理",
-    "数据字典"
+    "数据字典",
+    "角色管理",
+    "互斥管理",
+    "冲突告警",
+    "操作日志",
+    "权限报表",
+    "系统管理",
+    "菜单管理",
+    "账号状态",
+    "登录日志",
+    "职位同步"
   ],
   "tabs": [
     "用户管理"
@@ -42,7 +54,20 @@
         "操作"
       ],
       "actions": [],
-      "sample": "林晓"
+      "sample": "林晓",
+      "basis": "5893",
+      "queries": [
+        "工号",
+        "姓名",
+        "所属部门",
+        "职位",
+        "用户类别",
+        "账号状态"
+      ],
+      "rowActions": [
+        "详情"
+      ],
+      "baseline": "EIAM 用户管理 · 5893"
     },
     {
       "route": "init",
@@ -62,7 +87,25 @@
       "actions": [
         "新增"
       ],
-      "sample": "初始化配置示例"
+      "sample": "初始化配置示例",
+      "basis": "6792",
+      "queries": [
+        "需求编码",
+        "需求名称",
+        "所属系统",
+        "状态",
+        "创建人",
+        "创建时间"
+      ],
+      "rowActions": [
+        "编辑",
+        "详情",
+        "更多",
+        "发布",
+        "撤销发布",
+        "复制json"
+      ],
+      "baseline": "EIAM 初始化配置 · 6792"
     },
     {
       "route": "groups",
@@ -78,7 +121,16 @@
         "新增",
         "批量删除"
       ],
-      "sample": "陆晨"
+      "sample": "陆晨",
+      "basis": "6399",
+      "queries": [
+        "用户",
+        "所属部门"
+      ],
+      "rowActions": [
+        "删除"
+      ],
+      "baseline": "EIAM 用户组成员管理 · 6399"
     },
     {
       "route": "dict",
@@ -100,7 +152,237 @@
         "新增",
         "导出"
       ],
-      "sample": "账号状态"
+      "sample": "账号状态",
+      "basis": "6548",
+      "queries": [
+        "字典编码",
+        "字典名称",
+        "所属系统",
+        "创建时间"
+      ],
+      "rowActions": [
+        "编辑",
+        "详情"
+      ],
+      "baseline": "EIAM 数据字典 · 6548"
+    },
+    {
+      "route": "roles",
+      "headers": [
+        "用户",
+        "已授权角色",
+        "角色来源",
+        "当前可用权限",
+        "操作"
+      ],
+      "actions": [],
+      "type": "panel",
+      "contentSelector": "table",
+      "basis": "5893",
+      "queries": [],
+      "rowActions": [
+        "授权"
+      ],
+      "baseline": "EIAM 角色管理 · 5893"
+    },
+    {
+      "route": "rules",
+      "headers": [
+        "互斥角色",
+        "互斥说明",
+        "创建人",
+        "创建时间",
+        "更新人",
+        "更新时间",
+        "操作"
+      ],
+      "actions": [
+        "新增",
+        "导出"
+      ],
+      "type": "panel",
+      "contentSelector": "table",
+      "basis": "6445",
+      "queries": [],
+      "rowActions": [
+        "编辑"
+      ],
+      "baseline": "EIAM 互斥管理 · 6445"
+    },
+    {
+      "route": "alerts",
+      "headers": [
+        "互斥规则",
+        "互斥说明",
+        "冲突主体",
+        "告警时间",
+        "状态",
+        "操作"
+      ],
+      "actions": [
+        "扫描"
+      ],
+      "type": "panel",
+      "contentSelector": "table",
+      "basis": "6445",
+      "queries": [],
+      "rowActions": [
+        "处理"
+      ],
+      "baseline": "EIAM 冲突告警 · 6445"
+    },
+    {
+      "route": "logs",
+      "headers": [
+        "操作时间",
+        "操作人",
+        "菜单名称",
+        "操作类型",
+        "操作对象",
+        "变更前",
+        "变更后"
+      ],
+      "actions": [
+        "导出"
+      ],
+      "type": "panel",
+      "contentSelector": "table",
+      "basis": "6792",
+      "queries": [
+        "菜单名称",
+        "操作人",
+        "操作类型",
+        "操作时间"
+      ],
+      "rowActions": [],
+      "baseline": "EIAM 操作日志 · 6792"
+    },
+    {
+      "route": "reports",
+      "headers": [
+        "用户",
+        "关联角色",
+        "权限点"
+      ],
+      "actions": [],
+      "type": "panel",
+      "contentSelector": "table",
+      "basis": "6445",
+      "queries": [],
+      "rowActions": [],
+      "baseline": "EIAM 权限报表 · 6445"
+    },
+    {
+      "route": "systems",
+      "headers": [
+        "系统标识",
+        "系统名称",
+        "系统流水号",
+        "系统说明",
+        "操作"
+      ],
+      "actions": [
+        "新增"
+      ],
+      "type": "panel",
+      "contentSelector": "table",
+      "basis": "6548",
+      "queries": [],
+      "rowActions": [
+        "编辑",
+        "删除"
+      ],
+      "baseline": "EIAM 系统管理 · 6548"
+    },
+    {
+      "route": "menus",
+      "headers": [
+        "菜单名称",
+        "菜单编码",
+        "菜单类型",
+        "排序权重值",
+        "状态",
+        "菜单说明",
+        "操作"
+      ],
+      "actions": [
+        "新增"
+      ],
+      "type": "panel",
+      "contentSelector": "table",
+      "basis": "6548",
+      "queries": [],
+      "rowActions": [
+        "编辑",
+        "删除",
+        "关联权限"
+      ],
+      "baseline": "https://eos-test.cckggroup.com/eiam/menu/menu",
+      "layout": "system-tree"
+    },
+    {
+      "route": "accounts",
+      "headers": [
+        "用户",
+        "账号状态",
+        "会话状态",
+        "用户",
+        "来源",
+        "原状态",
+        "新状态",
+        "操作时间"
+      ],
+      "actions": [
+        "调整账号状态",
+        "模拟MIS离职同步"
+      ],
+      "type": "panel",
+      "contentSelector": "table",
+      "basis": "5893",
+      "queries": [],
+      "rowActions": [],
+      "baseline": "EIAM 账号状态 · 5893"
+    },
+    {
+      "route": "login-log",
+      "headers": [
+        "用户",
+        "演示认证方式",
+        "登录时间",
+        "结果",
+        "原因",
+        "会话到期"
+      ],
+      "actions": [
+        "模拟登录"
+      ],
+      "type": "panel",
+      "contentSelector": "table",
+      "basis": "5893",
+      "queries": [
+        "用户",
+        "结果",
+        "登录时间"
+      ],
+      "rowActions": [],
+      "baseline": "EIAM 登录日志 · 5893"
+    },
+    {
+      "route": "position-sync",
+      "headers": [
+        "职位角色",
+        "关联人员",
+        "停止同步时间"
+      ],
+      "actions": [
+        "同步职位"
+      ],
+      "type": "panel",
+      "contentSelector": "table",
+      "basis": "6445",
+      "queries": [],
+      "rowActions": [],
+      "baseline": "EIAM 职位同步 · 6445"
     }
   ],
   "cases": [
@@ -109,7 +391,10 @@
     "6792 新增保护、校验、保存、执行与发布",
     "6445 成员去重与分组隔离",
     "6548 字典只读详情及编辑停用",
-    "工作台返回"
+    "工作台返回",
+    "角色授权拦截、互斥扫描处置、操作日志和勾选 XLSX 导出",
+    "登录日志、账号冻结、职位同步和时间规则",
+    "6548 系统切换、菜单树筛选、权限关联回填与清空"
   ],
   "runner": "eiam-regression.cjs",
   "sources": {
@@ -206,6 +491,12 @@
         "section": "2–8 系统配置",
         "feature": "菜单、权限点、个人中心、MIS 映射、角色和日志",
         "status": "missing"
+      },
+      {
+        "section": "菜单管理",
+        "feature": "6548 系统切换、菜单树筛选、权限关联回填与清空",
+        "case": "6548 系统切换、菜单树筛选、权限关联回填与清空",
+        "status": "tested"
       }
     ],
     "6792": [

@@ -9,11 +9,14 @@ import {TemplatePage, FlowPage, InstancePage} from './prd-approval';
 import {LbbcRoutePage} from './lbbc-demo';
 
 import Eiam from './eiam';
+import EiamAccess from './eiam-access';
+import EiamCatalog from './eiam-catalog';
+import EiamSessions from './eiam-sessions';
 export const businessApps={
  eiam:{system:'eiam',name:'EIAM 身份权限',short:'EIAM',defaultRoute:'users',workbench:'workbench.html?from=eiam',
   groups:[{key:'identity',label:'身份权限',icon:<TeamOutlined/>,children:[
-    {key:'users',label:'用户管理'},{key:'init',label:'初始化配置'},{key:'groups',label:'用户组成员管理'},{key:'dict',label:'数据字典'}]}],
-  pages:{users:Eiam,init:Eiam,groups:Eiam,dict:Eiam}},
+    {key:'users',label:'用户管理'},{key:'init',label:'初始化配置'},{key:'groups',label:'用户组成员管理'},{key:'dict',label:'数据字典'},{key:'roles',label:'角色管理'},{key:'rules',label:'互斥管理'},{key:'alerts',label:'冲突告警'},{key:'logs',label:'操作日志'},{key:'reports',label:'权限报表'},{key:'systems',label:'系统管理'},{key:'menus',label:'菜单管理'},{key:'accounts',label:'账号状态'},{key:'login-log',label:'登录日志'},{key:'position-sync',label:'职位同步'}]}],
+  pages:{users:Eiam,init:Eiam,groups:Eiam,dict:Eiam,roles:EiamAccess,rules:EiamAccess,alerts:EiamAccess,logs:EiamAccess,reports:EiamAccess,systems:EiamCatalog,menus:EiamCatalog,accounts:EiamSessions,'login-log':EiamSessions,'position-sync':EiamSessions}},
  lbbc:{
   system:'lbbc',name:'LBBCBP 萝卜白菜筑界',short:'LBBCBP',
   groups:[

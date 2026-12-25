@@ -11,3 +11,11 @@
 ## 多文档输入
 
 一次收到多个链接时逐个登记 sources，按编号建立 coverage。每项保留 section、feature、status 和对应 case。tested 必须实际执行，missing、unverified 阻断正式交付，superseded 须记录覆盖它的来源 by 和变更依据 reason。不同来源关联同一用例时仍需在各自章节登记。先从外部需求逐份核对清单与附件，再执行自动验收。脚本不能判断原文中未登记的需求。运行 python3 scripts/check_business_gate.py 验证反例。禁止将样板清单直接标记为正式需求。
+
+## 页面逐项核验
+
+所有业务的新建、修改、改版、迁移均在编码前建立独立清单。逐页登记 basis（sources 中的需求编号）、baseline（线上地址或已核实的页面依据）、queries（筛选标签）、headers（表头）、actions（工具栏）与 rowActions（按角色和状态可能出现的行操作）。无对应项填空数组。禁止从成品反推需求。已有页面先只读核对布局、主从关系、树层级、搜索及操作。记录 PRD 变更与差异原因。缺失依据停止正式交付。
+
+复用 QueryForm、StandardTable。左标签查询项含标签最小 350px，列距 12px，按容器可用宽度最多 5 列。空文本、纯空格、null 和 undefined 统一显示半角短横线 -，保留 0 和 false。操作列相邻文本实际边缘间距 12px。按状态和权限核对应该出现的操作，禁止添加无依据字段、列或操作。使用独立需求用例验证布局与业务关系，不能仅核对表头。
+
+运行 scripts/package_demo.py，强制调用 page-contract.cjs 检查每个计划页面，含非标准列表。核对源码、构建及 ZIP 解压结果。额外或缺失字段、错误布局、空白值、按钮粘连均阻断。真实集成未验证时只允许明确标注的预览。
