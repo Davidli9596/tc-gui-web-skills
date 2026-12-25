@@ -26,7 +26,35 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+SCENARIOS = {
+    "新建": ("独立 Demo", "角色权限", "复用", "需求覆盖"),
+    "修改": ("增量修改", "保留", "回归关联流程"),
+    "问题修复": ("复现", "同类问题", "复测"),
+    "整体规范升级": ("规范差异", "共享组件", "原 PRD", "逐页回归"),
+}
+
+
+def check_scenarios(text):
+    if re.search(r"\d+\.\d+\.\d+|/tag/|/releases/latest|mastergo\.com", text, re.I):
+        raise ValueError("场景提示词不得固定版本或跳过预发布版本")
+    blocks = re.findall(r"^## (.+?)\n\n```text\n([\s\S]*?)\n```$", text, re.M)
+    if [name for name, _ in blocks] != list(SCENARIOS):
+        raise ValueError("四种场景必须各有一个可复制的提示词")
+    for name, body in blocks:
+        terms = (RELEASES, "自动安装或更新", "最新版", "包含预发布版本",
+                 "SYSTEM-PROMPT.md", "不改现有产品页面", "验收脚本", "浏览器逐页实测",
+                 "实际版本", "未验证项", "交付入口", *SCENARIOS[name])
+        if len(body) > 350 or not re.search("【[^】]+】", body) or not all(t in body for t in terms):
+            raise ValueError(name + "提示词过长或缺少执行要求")
+
+
 def review_snapshot():
+    scenarios = ROOT / "PRODUCT-PROMPTS.md"
+    check_scenarios(scenarios.read_text(encoding="utf-8"))
+    for path in ("README.md", "SKILL.md"):
+        if "(PRODUCT-PROMPTS.md)" not in (ROOT / path).read_text(encoding="utf-8"):
+            raise ValueError(path + " 缺少产品场景入口")
+
     version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
     entry = PROMPT.read_text(encoding="utf-8")
     if len(entry)>600 or re.search(r"\d+\.\d+\.\d+|/tag/|/releases/latest|mastergo\.com",entry,re.I):
@@ -45,7 +73,7 @@ def review_snapshot():
     if "(SYSTEM-PROMPT.md)" not in (ROOT / "SKILL.md").read_text(encoding="utf-8"):
         raise ValueError("SKILL.md 缺少统一使用入口")
 
-    paths = [ROOT / "SKILL.md", PROMPT, ROOT / "EXECUTION-RULES.md", ROOT / "README.md", ROOT / "scripts/update.py"]
+    paths = [ROOT / "SKILL.md", PROMPT, scenarios, ROOT / "EXECUTION-RULES.md", ROOT / "README.md", ROOT / "scripts/update.py"]
     for directory in ("common", "references", "business-lines", "workflows", "demos"):
         paths.extend(sorted((ROOT / directory).rglob("*.md")))
     return {"version": version, "reviewed_files": {
