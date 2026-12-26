@@ -34,6 +34,12 @@ SCENARIOS = {
 }
 
 
+def check_owner(body):
+    for label in ('所属系统（必填）【系统编码 + 系统名称】','所属模块（选填）','关联业务系统（选填）','本次需求（必填）【','暂停并询问','禁止猜测','关联业务系统不得改变默认入口'):
+        if label not in body:
+            raise ValueError('系统隔离要求缺失 '+label)
+
+
 def check_scenarios(text):
     if re.search(r"\d+\.\d+\.\d+|/tag/|/releases/latest|mastergo\.com", text, re.I):
         raise ValueError("场景提示词不得固定版本或跳过预发布版本")
@@ -41,6 +47,7 @@ def check_scenarios(text):
     if [name for name, _ in blocks] != list(SCENARIOS):
         raise ValueError("四种场景必须各有一个可复制的提示词")
     for name, body in blocks:
+        check_owner(body)
         terms = (RELEASES, "自动安装或更新", "最新版", "包含预发布版本",
                  "SYSTEM-PROMPT.md", "不改现有产品页面", "验收脚本", "浏览器逐页实测",
                  "实际版本", "未验证项", "交付入口", *SCENARIOS[name])
@@ -57,6 +64,7 @@ def review_snapshot():
 
     version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
     entry = PROMPT.read_text(encoding="utf-8")
+    check_owner(entry)
     if len(entry)>600 or re.search(r"\d+\.\d+\.\d+|/tag/|/releases/latest|mastergo\.com",entry,re.I):
         raise ValueError("统一入口必须精简且不得锁定版本或仅使用稳定版")
     for term in (RELEASES,"新建、修改、改版或迁移","每次","安装或更新","包含预发布版本","scripts/update.py","VERSION","SKILL.md","EXECUTION-RULES.md","原始需求","复用","现有产品页面","验收脚本","浏览器逐页实测","未验证项","交付入口","本次需求"):

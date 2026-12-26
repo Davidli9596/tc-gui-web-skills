@@ -2,7 +2,7 @@
   "app": "eiam",
   "system": "eiam",
   "name": "EIAM 身份权限",
-  "version": "0.5.4-alpha.55",
+  "version": "0.5.4-alpha.56",
   "mode": "preview",
   "source": "EIAM 五份需求的重点回归，非完整业务交付",
   "roles": [
@@ -532,5 +532,19 @@
   "integrationStatus": {
     "真实认证": "未验证",
     "TCMIS 同步": "未验证"
+  },
+  "owner": "EIAM 身份权限",
+  "request": "按五份 PRD 验证身份权限独立预览",
+  "newProject": true,
+  "relatedSystems": [
+    "PIM",
+    "TMS"
+  ],
+  "sourceSystems": {
+    "5893": "eiam",
+    "6399": "eiam",
+    "6445": "eiam",
+    "6548": "eiam",
+    "6792": "eiam"
   }
 }

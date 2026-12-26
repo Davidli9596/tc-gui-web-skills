@@ -1,7 +1,34 @@
 {
- "eiam":{"entry":"eiam.html","system":"eiam","extra":["workbench.html"]},
- "crm":{"entry":"crm-demo.html","system":"crm"},
- "approval-prd":{"entry":"approval.html","system":"eos"},
- "lbbc":{"entry":"lbbc-demo.html","system":"lbbc"},
- "tms":{"entry":"tms-shipments.html","system":"tms","extra":["framework.html","tms-shipments.html"]}
+  "eiam": {
+    "entry": "eiam.html",
+    "system": "eiam",
+    "extra": [
+      "workbench.html"
+    ],
+    "name": "EIAM 身份权限"
+  },
+  "crm": {
+    "entry": "crm-demo.html",
+    "system": "crm",
+    "name": "CRM 客户管理"
+  },
+  "approval-prd": {
+    "entry": "approval.html",
+    "system": "eos",
+    "name": "EOS 同驰云枢"
+  },
+  "lbbc": {
+    "entry": "lbbc-demo.html",
+    "system": "lbbc",
+    "name": "LBBCBP 萝卜白菜筑界"
+  },
+  "tms": {
+    "entry": "tms-shipments.html",
+    "system": "tms",
+    "extra": [
+      "framework.html",
+      "tms-shipments.html"
+    ],
+    "name": "TMS 运输管理"
+  }
 }

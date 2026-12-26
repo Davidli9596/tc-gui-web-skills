@@ -1,9 +1,22 @@
 """Validate an independently reviewed multi-source business plan, before build and packaging."""
+import json
+from pathlib import Path
+
+REGISTRY = Path(__file__).resolve().parents[1]/'assets/tongchi-web-starter/business-entries.json'
+
 def validate(plan):
     def require(value,msg):
         if not value:raise ValueError(msg)
     sources=plan.get('sources',{})
     require(isinstance(sources,dict) and sources and all(str(k).strip() and isinstance(v,str) and v.strip() for k,v in sources.items()),'未列明需求来源')
+    for field in ('owner','request'):
+        value=plan.get(field)
+        require(isinstance(value,str) and value.strip() and '【' not in value and value.strip() not in ('未填','待确认','-'),field+' 缺失，请询问产品')
+    app=json.loads(REGISTRY.read_text(encoding='utf-8')).get(plan.get('app'))
+    require(app and app.get('name') and plan['owner'].strip()==app['name']==plan.get('name') and app['system']==plan.get('system'),'所属系统与注册入口冲突，请询问产品')
+    require(plan.get('sourceSystems')=={key:app['system'] for key in sources},'需求归属缺失或冲突，请询问产品')
+    if plan.get('newProject') is not True or 'projectSystem' in plan:
+        require(plan.get('projectSystem')==app['system'],'项目归属缺失或冲突，请询问产品')
     inventory=plan.get('coverage',{})
     require(sources.keys()==inventory.keys(),'来源与覆盖清单不一致')
     require(plan.get('pages') and plan.get('roles') and plan.get('reuse'),'缺少页面、角色或复用清单')

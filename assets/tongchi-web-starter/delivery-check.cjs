@@ -9,6 +9,8 @@ assert.equal(plan.mode,preview?'preview':'delivery','缺少正式需求依据，
 assert.equal(version,plan.version);
 assert.equal(require('./package.json').version,version);
 assert.equal(plan.system,app.system);
+assert.equal(plan.owner.trim(),app.name);
+assert.equal(plan.name,app.name);
 assert(plan.cases.length&&new Set(plan.cases).size===plan.cases.length);
 assert(plan.pages.length&&plan.roles.length&&plan.reuse.length&&plan.source.trim());
 if(!preview){
