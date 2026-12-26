@@ -1,10 +1,11 @@
 """Validate an independently reviewed multi-source business plan, before build and packaging."""
 import json
+from source_review import verify_text, review
 from pathlib import Path
 
 REGISTRY = Path(__file__).resolve().parents[1]/'assets/tongchi-web-starter/business-entries.json'
 
-def validate(plan):
+def validate(plan, originals):
     def require(value,msg):
         if not value:raise ValueError(msg)
     sources=plan.get('sources',{})
@@ -14,9 +15,15 @@ def validate(plan):
         require(isinstance(value,str) and value.strip() and '【' not in value and value.strip() not in ('未填','待确认','-'),field+' 缺失，请询问产品')
     app=json.loads(REGISTRY.read_text(encoding='utf-8')).get(plan.get('app'))
     require(app and app.get('name') and plan['owner'].strip()==app['name']==plan.get('name') and app['system']==plan.get('system'),'所属系统与注册入口冲突，请询问产品')
+    verify_text(plan['request'],app)
+    hashes=review(plan,originals,app)
     require(plan.get('sourceSystems')=={key:app['system'] for key in sources},'需求归属缺失或冲突，请询问产品')
     if plan.get('newProject') is not True or 'projectSystem' in plan:
         require(plan.get('projectSystem')==app['system'],'项目归属缺失或冲突，请询问产品')
+    linked=plan.get('relatedSystems',[])
+    tests=plan.get('isolationCases',{})
+    require(isinstance(linked,list) and all(isinstance(k,str) and k.strip() and k.lower()!=plan['system'].lower() for k in linked),'关联系统须与主系统区分')
+    require(isinstance(tests,dict) and set(tests)==set(linked) and all(case in plan['cases'] for case in tests.values()),'每个关联系统必须有动态联动与跨业务反向验收用例')
     inventory=plan.get('coverage',{})
     require(sources.keys()==inventory.keys(),'来源与覆盖清单不一致')
     require(plan.get('pages') and plan.get('roles') and plan.get('reuse'),'缺少页面、角色或复用清单')
@@ -44,3 +51,5 @@ def validate(plan):
             require('账号' not in page['headers'],'用户列表禁止增加账号列')
         if plan['system']=='eiam' and page['route']=='menus':
             require(page.get('layout')=='system-tree','菜单管理须复用系统及菜单树')
+
+    return hashes

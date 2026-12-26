@@ -2,9 +2,16 @@ import json,copy
 from pathlib import Path
 from business_gate import validate
 plan=json.loads((Path(__file__).resolve().parents[1]/'assets/tongchi-web-starter/eiam-preview.json').read_text())
-validate(plan)
-validate(dict(plan,newProject=False,projectSystem='eiam',relatedSystems=['TMS']))
+import tempfile
+tmp=tempfile.TemporaryDirectory()
+source=Path(tmp.name)/'original.json'
+raw={k:{'url':url,'text':k+'_EIAM身份权限_测试文档\n系统管理'} for k,url in plan['sources'].items()}
+source.write_text(json.dumps(raw))
+validate(plan,source)
+validate(dict(plan,newProject=False,projectSystem='eiam'),source)
 for name,mutate in [
+ ('缺少跨系统测试',lambda x:x['isolationCases'].pop('TMS')),
+ ('正文冲突但清单一致',lambda x:x.update(request='PRD 所属系统为 TMS 运输管理，默认打开运单列表')),
  ('所属系统缺失',lambda x:x.pop('owner')),
  ('空白需求',lambda x:x.update(request='  ')),
  ('占位符',lambda x:x.update(owner='【系统编码 + 系统名称】')),
@@ -22,6 +29,12 @@ for name,mutate in [
  ('未验收冒充正式交付',lambda x:x.update(mode='delivery',reviewed=True)),
  ('缺失用例',lambda x:x['cases'].pop(0))]:
     test=copy.deepcopy(plan);mutate(test)
-    try:validate(test)
+    try:validate(test,source)
     except ValueError as e:print('BLOCKED',name,str(e))
     else:raise SystemExit('误通过 '+name)
+
+for label,body in [('冲突标题','5893_TMS运输管理'),('冲突正文','5893_EIAM身份权限\n本需求所属系统为 TMS'),('末尾归属冲突','5893_EIAM身份权限'+'\n段落'*15+'\n所属系统：TMS'),('归属不明','运单详情')]:
+    source.write_text(json.dumps({**raw,'5893':dict(raw['5893'],text=body)}))
+    try:validate(plan,source)
+    except ValueError as e:print('BLOCKED',label,e)
+    else:raise SystemExit('误通过 '+label)

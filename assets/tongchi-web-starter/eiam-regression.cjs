@@ -92,5 +92,7 @@ module.exports=async page=>{
  await require('./eiam-lifecycle-check.cjs')(page);
  ok.push('登录日志、账号冻结、职位同步和时间规则');
  ok.push('6548 系统切换、菜单树筛选、权限关联回填与清空');
+ await require('./eiam-isolation-check.cjs')(page);
+ ok.push('6548 EIAM 与 TMS 菜单权限双向隔离及刷新回填');
  return ok;
 };

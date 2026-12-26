@@ -1,3 +1,4 @@
+import {candidates,validPoints} from './scoped-permissions';
 import StandardTable from './standard-table';
 import React,{useState} from 'react';
 import {Transfer,InputNumber,Button,Form,Input,Select,Space,message} from 'antd';
@@ -31,7 +32,7 @@ export default function EiamCatalog({route}){
   localStorage.setItem(key,JSON.stringify(next));setData(next);
  }
  function open(row,permissionOnly=false){
-  const {children,...fields}=row;row=fields;form.resetFields();form.setFieldsValue(row);
+  const {children,...fields}=row;row=fields;if(!system)row.points=validPoints(data.systems,row);form.resetFields();form.setFieldsValue(row);
   edit({row,permissionOnly});
  }
  function commit(values){
@@ -48,6 +49,7 @@ export default function EiamCatalog({route}){
     seen.add(parent);parent=item.parent;
    }
   }
+  if(!system)row.points=validPoints(data.systems,row);
   const duplicate=catalog.some(item=>item.id!==row.id&&(system?
    [item.code===row.code,item.serial===row.serial,item.name===row.name].some(Boolean):
    item.system===row.system&&(item.name===row.name||row.kind==='菜单'&&item.route===row.route)));
@@ -92,7 +94,7 @@ export default function EiamCatalog({route}){
  </section>
  {editor&&<FormDialog open title={editor.permissionOnly?'关联权限':(editor.row.id?'编辑':'新增')+(system?'系统':'菜单')} okText="保存" onCancel={()=>edit(null)} onOk={()=>form.submit()}>
  <Form form={form} layout="horizontal" labelCol={{flex:'112px'}} onFinish={commit}>
- {editor.permissionOnly?<><Button type="link" onClick={()=>form.setFieldValue("points",[])}>清空已选</Button><Form.Item name="points" valuePropName="targetKeys" label="权限点"><Transfer showSearch titles={['权限点','已选权限点']} dataSource={['查看用户','维护用户','导出用户'].map((title,i)=>({key:title,title,code:String(i+1).padStart(6,'0')}))} filterOption={(q,item)=>(item.title+item.code).includes(q)} render={item=>item.code+' '+item.title} oneWay /></Form.Item></>:<>
+ {editor.permissionOnly?<><Button type="link" onClick={()=>form.setFieldValue("points",[])}>清空已选</Button><Form.Item name="points" valuePropName="targetKeys" label="权限点"><Transfer showSearch titles={['权限点','已选权限点']} key={editor.row.id} dataSource={candidates(data.systems,editor.row)} filterOption={(q,item)=>(item.title+item.code).includes(q)} render={item=>item.code+' '+item.title} oneWay /></Form.Item></>:<>
  {system?<><Form.Item name="code" label="系统标识" rules={[required,{pattern:/^[A-Z]{1,10}$/,message:'请输入最多10个大写英文字母'}]}><Input disabled={!!editor.row.id}/></Form.Item>
  <Form.Item name="serial" label="系统流水号" rules={[required,{pattern:/^\d{2}$/}]}><Input maxLength={2}/></Form.Item></>:<>
  <Form.Item name="system" label="所属系统" rules={[required]}><Select options={choices} disabled={!!editor.row.id} onChange={()=>form.setFieldValue('parent',undefined)}/></Form.Item>

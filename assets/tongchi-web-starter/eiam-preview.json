@@ -2,7 +2,7 @@
   "app": "eiam",
   "system": "eiam",
   "name": "EIAM 身份权限",
-  "version": "0.5.4-alpha.56",
+  "version": "0.5.4-alpha.57",
   "mode": "preview",
   "source": "EIAM 五份需求的重点回归，非完整业务交付",
   "roles": [
@@ -394,7 +394,8 @@
     "工作台返回",
     "角色授权拦截、互斥扫描处置、操作日志和勾选 XLSX 导出",
     "登录日志、账号冻结、职位同步和时间规则",
-    "6548 系统切换、菜单树筛选、权限关联回填与清空"
+    "6548 系统切换、菜单树筛选、权限关联回填与清空",
+    "6548 EIAM 与 TMS 菜单权限双向隔离及刷新回填"
   ],
   "runner": "eiam-regression.cjs",
   "sources": {
@@ -497,6 +498,12 @@
         "feature": "6548 系统切换、菜单树筛选、权限关联回填与清空",
         "case": "6548 系统切换、菜单树筛选、权限关联回填与清空",
         "status": "tested"
+      },
+      {
+        "section": "菜单管理",
+        "feature": "6548 EIAM 与 TMS 菜单权限双向隔离及刷新回填",
+        "case": "6548 EIAM 与 TMS 菜单权限双向隔离及刷新回填",
+        "status": "tested"
       }
     ],
     "6792": [
@@ -546,5 +553,9 @@
     "6445": "eiam",
     "6548": "eiam",
     "6792": "eiam"
+  },
+  "isolationCases": {
+    "PIM": "6548 EIAM 与 TMS 菜单权限双向隔离及刷新回填",
+    "TMS": "6548 EIAM 与 TMS 菜单权限双向隔离及刷新回填"
   }
 }

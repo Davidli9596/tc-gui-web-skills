@@ -1,11 +1,11 @@
 {
-  "version": "0.5.4-alpha.56",
+  "version": "0.5.4-alpha.57",
   "reviewed_files": {
-    "EXECUTION-RULES.md": "0780ab0f096f2f1855661b150c12790b246adbaf5344cae53cf44b557942e02c",
-    "PRODUCT-PROMPTS.md": "a53414b55f2672d07a52cb595ac7b35eb7972d435ec7647c5908f351a0da78e2",
+    "EXECUTION-RULES.md": "95ce23ac53dc44d863610f6dde0f72e74f074efa823826b21f01920c8c148aed",
+    "PRODUCT-PROMPTS.md": "d2346aa50f65cd5d017a32e2daf10df6a485a86326c991590a1626db14bc3643",
     "README.md": "2b2007c7fed77575feaa5db22c66ee8bc25825fe7c3c217b8b8ecd8c0514b091",
-    "SKILL.md": "fd78e69fde2cb7e849f951dada66227064846b51fc0c5ac6cc04c2b6b7e03238",
-    "SYSTEM-PROMPT.md": "53aac0c908588c8d91cd15796cfdc17aaad1bd209bd2648703d2852eb84def39",
+    "SKILL.md": "7b5cd07569fc4c5d0f533b7c12751a5d4510f4fe0f5a7afaf09dced7cd1e5e4f",
+    "SYSTEM-PROMPT.md": "758bf032acc69362fe2c224995b588a69715592fa6600f35e835d6d6b8988768",
     "business-lines/README.md": "08cad25a3dd884db0329cf6ff2712872736abf73a4a2a1a95adc7c51e11ae102",
     "business-lines/crm/customers.md": "543b3ab947575b2297470a398546a6a89b1ed45a8f64c0e77f37b43236a9bcee",
     "business-lines/crm/index.md": "368f586646e030b67977dcd49dc7d2f913456ef4b193cf004c529bbc3f88f8c0",
@@ -104,12 +104,12 @@
     "scripts/update.py": "bc77373da95be0176458b732ffa47818a8bef184b18957b4884a6f5dc612ea04",
     "workflows/README.md": "e43f1f3c151580bcb7287d145c9a18aefeff0e8fb6e35b6a41527a4b5088731b",
     "workflows/analyze-requirements.md": "526de459dd3ef3a293adbe37d49462094472cb6ab7401b2994eb2afede0a560c",
-    "workflows/business-delivery.md": "6b50318e543b703b38eefb2b9239016e4b853f3bd5ccd1bac0a96433cf38b045",
+    "workflows/business-delivery.md": "df1b139a3208cd92ac75131a8ea1a8fec7f9ae873423cfeaa3cb5a17bb9d2bd0",
     "workflows/integrate-business.md": "78c88a9355cf7a05b07a29ee0f3b50780560adb9b25791639b353fcc14b409ce",
     "workflows/migrate-page.md": "ca63c06744a3ab14e41a825d9627a0e4883520829d5c11fc07d61a63ea8241fc",
     "workflows/modify-page.md": "2fdcfd26cfe7cf79b8645bfa7360edfe18361add7d9a0f38be927b3a534a2c02",
-    "workflows/new-page.md": "8ee22a43bd3efa5f263eb1f65c78dc2dc9c3a07a866a7d985c24c0bbd6937b0c",
+    "workflows/new-page.md": "34ec9b2d41e1dfffda6ee5011f435b5ec87d1bc333a76265ae96b3c11fdb32fe",
     "workflows/redesign-page.md": "762e6c68af17f3d7a36948bcaa59a633a057ebbe459bafa513c1a0cc34f6b1ab",
-    "workflows/verify-and-deliver.md": "7b926b919b4c099a221ab3b196fd857d97f98a105e65957d788e848300af8fa0"
+    "workflows/verify-and-deliver.md": "1a04a65d2c4fd360f1c9d18a0a6400bf7ae5d45c8e74bd721ea63aae5828324c"
   }
 }

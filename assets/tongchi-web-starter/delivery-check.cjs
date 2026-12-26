@@ -62,6 +62,15 @@ async function check(browser,root){
   snapshots.push({route,headers,actions,content:await read('tbody tr[data-row-key]:visible')});
  }
  await page.goto(url);await page.locator('.frame-view:visible').waitFor();
+ const foreign=plan.system==='tms'?'eiam:users':'tms:shipments';
+ for(const route of [foreign,foreign.split(':')[1]]){
+  if(plan.pages.some(x=>x.route===route))continue;
+  await page.goto(url+'?route='+encodeURIComponent(route));
+  await page.locator('.frame-view:visible').waitFor();
+  assert.equal(await page.locator('.eos-frame').getAttribute('data-tc-system'),plan.system);
+  assert.equal(await page.locator('.frame-view:visible').getAttribute('data-tc-route'),plan.route);
+ }
+ await page.goto(url);await page.locator('.frame-view:visible').waitFor();
  const passed=await run(page,plan);
  assert.deepEqual(passed,plan.cases,'需求覆盖不完整');
  assert.deepEqual(errors,[]);await page.close();

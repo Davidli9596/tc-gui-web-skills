@@ -5,15 +5,17 @@ parser=argparse.ArgumentParser()
 parser.add_argument('project',type=Path)
 parser.add_argument('--plan',required=True,type=Path)
 parser.add_argument('--preview',action='store_true')
+parser.add_argument('--originals',type=Path,required=True,help='Separate UTF-8 JSON keyed by source id with url and original text')
 args=parser.parse_args()
 root=Path(__file__).resolve().parents[1]
 base=root/'assets/tongchi-web-starter'
 project=args.project.resolve()
 plan=json.loads(args.plan.read_text())
 from business_gate import validate
-validate(plan)
+digests=validate(plan,args.originals)
 def require(test,msg):
     if not test:raise SystemExit(msg)
+require(digests==json.loads((project/'.source-review.json').read_text()),'原始材料已变更，需重新独立核对并初始化')
 require(plan==json.loads((project/'business-plan.json').read_text()),'项目与外部需求清单不一致')
 require(plan['version']==(root/'VERSION').read_text().strip(),'版本不一致')
 require(plan['mode']==('preview' if args.preview else 'delivery'),'预览不可正式交付')
