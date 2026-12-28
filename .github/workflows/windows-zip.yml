@@ -1,0 +1,25 @@
+name: Windows ZIP
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'scripts/portable_zip.py'
+      - 'scripts/check_zip.py'
+      - '.github/workflows/windows-zip.yml'
+permissions:
+  contents: read
+jobs:
+  extract:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python -B scripts/check_zip.py
+      - name: Verify tracked release with native extractors
+        shell: pwsh
+        run: |
+          $tag = "v" + (Get-Content VERSION -Raw).Trim()
+          git tag $tag HEAD
+          python -B scripts/portable_zip.py $tag "$env:RUNNER_TEMP/skill.zip"

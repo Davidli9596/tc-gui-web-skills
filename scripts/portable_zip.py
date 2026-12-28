@@ -1,9 +1,46 @@
 """Common ZIP writer for Demo artifacts and tracked Skill releases."""
-from pathlib import Path, PurePosixPath
+from pathlib import Path
+import os, re, shutil
 import hashlib
 import subprocess
 import tempfile
 import zipfile
+
+
+def check_paths(files):
+    # Win32 names are case-insensitive by default, including directory names.
+    seen = {}
+    reserved = re.compile(r'(?:CON|PRN|AUX|NUL|CONIN\$|CONOUT\$|(?:COM|LPT)[1-9¹²³])', re.I)
+    for name in files:
+        parts = name.split('/')
+        for i, part in enumerate(parts, 1):
+            if (not part or part.endswith((' ', '.')) or
+                    re.search(r'[<>:"\\|?*\x00-\x1f]', part) or
+                    reserved.fullmatch(part.split('.')[0].rstrip()) or
+                    len(part.encode('utf-16-le')) > 510):
+                raise ValueError('Windows 非法路径 '+name)
+            prefix = '/'.join(parts[:i])
+            value = (prefix, i == len(parts))
+            if seen.setdefault(prefix.upper(), value) != value:
+                raise ValueError('Windows 路径冲突 '+name)
+
+
+def extract_native(candidate, native):
+    if os.name != 'nt':
+        subprocess.run(['unzip','-q',str(candidate.resolve()),'-d',str(native)],
+                       stdin=subprocess.DEVNULL,check=True)
+        return
+    shells = [path for cmd in ('powershell.exe', 'pwsh.exe') if (path := shutil.which(cmd))]
+    if not shells:
+        raise RuntimeError('Windows 需要 PowerShell Expand-Archive')
+    for i, shell in enumerate(shells):
+        dest = native.parent / ('windows'+str(i))
+        subprocess.run([shell, '-NoProfile', '-NonInteractive', '-Command',
+                        "$ErrorActionPreference='Stop'; Expand-Archive -LiteralPath $env:TC_ARCHIVE -DestinationPath $env:TC_DEST"],
+                       env=dict(os.environ, TC_ARCHIVE=str(candidate.resolve()), TC_DEST=str(dest.resolve())),
+                       check=True, stdin=subprocess.DEVNULL)
+        print('PASS Expand-Archive',shell)
+    return [native.parent / ('windows'+str(i)) for i in range(len(shells))]
 
 
 def pack_verified(archive, files, unpack):
@@ -11,11 +48,7 @@ def pack_verified(archive, files, unpack):
     archive = Path(archive)
     if not files:
         raise ValueError('空包')
-    for name in files:
-        path = PurePosixPath(name)
-        if (not path.parts or path.is_absolute() or '..' in path.parts or
-                str(path) != name or any(c in name for c in ('\\', ':', '\0'))):
-            raise ValueError('非法路径 '+name)
+    check_paths(files)
     with tempfile.TemporaryDirectory(dir=archive.parent) as temp:
         candidate = Path(temp)/'candidate.zip'
         with zipfile.ZipFile(candidate,'w') as z:
@@ -33,9 +66,8 @@ def pack_verified(archive, files, unpack):
                     raise ValueError('ZIP 中文路径元数据错误 '+i.filename)
             z.extractall(unpack)
         native = Path(temp)/'native'
-        subprocess.run(['unzip','-q',str(candidate.resolve()),'-d',str(native)],
-                       stdin=subprocess.DEVNULL,check=True)
-        for folder in (Path(unpack),native):
+        outputs = extract_native(candidate, native) or [native]
+        for folder in [Path(unpack), *outputs]:
             actual = {p.relative_to(folder).as_posix() for p in folder.rglob('*') if p.is_file()}
             if actual != set(files):
                 raise ValueError('解压路径不一致 '+repr(actual ^ set(files)))
@@ -65,4 +97,4 @@ if __name__ == '__main__':
         raise ValueError('包版本不一致')
     with tempfile.TemporaryDirectory() as unpack:
         pack_verified(output,files,unpack)
-    print('PASS Python + unzip',len(files),hashlib.sha256(output.read_bytes()).hexdigest())
+    print('PASS Python + native',len(files),hashlib.sha256(output.read_bytes()).hexdigest())
