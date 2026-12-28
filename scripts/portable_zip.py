@@ -36,7 +36,9 @@ def extract_native(candidate, native):
     for i, shell in enumerate(shells):
         dest = native.parent / ('windows'+str(i))
         subprocess.run([shell, '-NoProfile', '-NonInteractive', '-Command',
-                        "$ErrorActionPreference='Stop'; Expand-Archive -LiteralPath $env:TC_ARCHIVE -DestinationPath $env:TC_DEST"],
+                        "$ErrorActionPreference='Stop'; "
+                        "Import-Module (Join-Path $PSHOME 'Modules/Microsoft.PowerShell.Archive/Microsoft.PowerShell.Archive.psd1') -Force; "
+                        "Expand-Archive -LiteralPath $env:TC_ARCHIVE -DestinationPath $env:TC_DEST"],
                        env=dict(os.environ, TC_ARCHIVE=str(candidate.resolve()), TC_DEST=str(dest.resolve())),
                        check=True, stdin=subprocess.DEVNULL)
         print('PASS Expand-Archive',shell)
