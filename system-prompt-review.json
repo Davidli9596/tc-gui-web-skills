@@ -1,5 +1,5 @@
 {
-  "version": "0.5.4-alpha.61",
+  "version": "0.5.4-alpha.62",
   "reviewed_files": {
     "EXECUTION-RULES.md": "92d1756e4dc14a03c3048834532bf55aadfe0e2cd440b31ec3260c0a4897da22",
     "PRODUCT-PROMPTS.md": "0467b93723b6bbaf97e5c77c3279742ce65156cd261f9e4d32172f45f95fea6e",
@@ -65,8 +65,8 @@
     "common/patterns/form.md": "76968acc888f5af0e904ef7ae2c3a7218ad912eb79dc705b98ca36bbefe823af",
     "common/patterns/list-guidelines.md": "c38c0058490608e72b9200d3771c0432a28fc1f5e152a09184dc1b965b55b213",
     "common/patterns/list-interaction.md": "0d59a19d962c8f553334a614c868c75e9c872c0881b8fceb256eaac9aea5f860",
-    "common/patterns/list.md": "12e7a5b09d5756bcb0001e032dc99fd902a936baf63e7be9214ef9ea206a163a",
-    "common/patterns/navigation-shell.md": "17f4cf1913fec580148a46c9bb55b7157da64fd1e1e8320fd5f5e254e6a70783",
+    "common/patterns/list.md": "97c5a42ca1113382f649681e47bfcbeab82da6a7d6f0568c1b62684fa5292156",
+    "common/patterns/navigation-shell.md": "bd5961d6d909b045a1c2a47e25bb2912db4db169e8f59f69974d0b7cf6bfb87c",
     "common/patterns/overlay-guidelines.md": "3d3914cf8e5e92577abbc292c3c89f97af99e4518a6572a4b19e1fa59ca0d5b1",
     "common/patterns/overlay-interaction.md": "db5103cce1ce4a101bb78b198fce13e571a323e1a40e4ca162e69f35f916288f",
     "common/patterns/overlay.md": "36e78a188a0afc42b1077c5cb2395dc02d76eda4b6f09029f6c24d8ed702183f",
@@ -110,6 +110,6 @@
     "workflows/modify-page.md": "2fdcfd26cfe7cf79b8645bfa7360edfe18361add7d9a0f38be927b3a534a2c02",
     "workflows/new-page.md": "34ec9b2d41e1dfffda6ee5011f435b5ec87d1bc333a76265ae96b3c11fdb32fe",
     "workflows/redesign-page.md": "762e6c68af17f3d7a36948bcaa59a633a057ebbe459bafa513c1a0cc34f6b1ab",
-    "workflows/verify-and-deliver.md": "26e8d82f98690b7b45454869918172212c58be55b7fd4ff4a5c214f96703b524"
+    "workflows/verify-and-deliver.md": "645960516a9760f55ca01d3e5b7df0a64d4f4f4a7dba16891bfeb174dd3bb387"
   }
 }

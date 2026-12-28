@@ -13,5 +13,7 @@ function prepare(column){
  return {...column,render:(value,...args)=>displayValue(column.render?column.render(value,...args):value)};
 }
 export default function StandardTable({columns,...props}){
- return <Table {...props} columns={columns.map(prepare)}/>;
+ const paging=props.pagination;
+ return <Table {...props} className={['tc-table-region',props.className].filter(Boolean).join(' ')}
+   pagination={paging===false?false:{...paging,hideOnSinglePage:true}} columns={columns.map(prepare)}/>;
 }

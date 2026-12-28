@@ -256,3 +256,4 @@ button.workflow-group-chip{cursor:pointer}
 .tc-designer-logic .ant-select{flex:1 1 110px;min-width:0}
 .tc-designer-option input[type=color]{flex:none;width:28px;height:28px;padding:2px}
 .tc-designer-option [draggable=true]{flex:none;cursor:grab;color:rgba(0,0,0,.6)}
+.plan-result > .tc-table-region .ant-pagination.ant-table-pagination{flex:none;margin:0;padding:8px 0;justify-content:flex-end}

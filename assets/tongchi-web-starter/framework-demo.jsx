@@ -619,10 +619,11 @@ function WorkbenchList({kind,title,openCenter,messages}){
  const options=isMessage?messageCategories:taskCategories;
  const [category,setCategory]=useState(options[0]);
  const filter=matchesCategory;
- return <section className="frame-workbench-list">
+ const matches=entries.filter(entry=>filter(entry,category));
+ return <section className="frame-workbench-list" data-summary-total={matches.length}>
   <header><h3>{title}</h3><Button type="link" onClick={()=>openCenter(kind,category)}>查看更多 <RightOutlined/></Button></header>
   <div className="frame-workbench-categories">{options.map(label=><Button size="small" key={label} type={category===label?'primary':'text'} aria-pressed={category===label} onClick={()=>setCategory(label)}>{label} ({entries.filter(entry=>filter(entry,label)).length})</Button>)}</div>
-  {entries.filter(entry=>filter(entry,category)).slice(0,5).map(entry=><article key={entry.id} data-record-id={entry.id}>
+  {matches.slice(0,5).map(entry=><article key={entry.id} data-record-id={entry.id}>
     <div>{isMessage?<MessageTag entry={entry}/>:<SystemTag system={entry.system}/>}<strong>{entry.title}</strong></div>
     <small>{recordMetadata(entry,isMessage)}</small>
   </article>)}

@@ -30,6 +30,14 @@ async function check(browser,root){
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  const url=pathToFileURL(path.resolve(root,'index.html')).href;
  const snapshots=[];
+ if(app.extra?.includes('workbench.html')){
+  await page.goto(pathToFileURL(path.resolve(root,'workbench.html')).href);
+  await page.locator('.frame-workbench-list:visible').first().waitFor();
+  const surfaces=require('./surface-check.cjs');
+  await surfaces.header(page);
+  await surfaces.workbench(page);
+ }
+ let checkedWorkbench=false;
  for(const spec of [null,...plan.pages]){
   await page.goto(spec?url+'?route='+encodeURIComponent(spec.route):url);
   const frame=page.locator('.eos-frame');
@@ -47,6 +55,19 @@ async function check(browser,root){
   const data=await v.locator('iframe').count()?v.frameLocator('iframe'):v;
   if(config.headers.length)await data.locator("thead th").first().waitFor();
   else if(config.contentSelector)await data.locator(config.contentSelector).first().waitFor();
+  const surfaces=require('./surface-check.cjs');
+  if(!spec)await surfaces.header(page);
+  await surfaces.content(page,data,config);
+  if(!checkedWorkbench&&await v.locator('.frame-workbench-list:visible').count()){
+   const probe=await page.context().newPage();
+   try{
+    probe.setDefaultTimeout(5000);
+    await probe.goto(page.url());
+    await probe.locator('.frame-workbench-list:visible').first().waitFor();
+    await surfaces.workbench(probe);
+    checkedWorkbench=true;
+   }finally{await probe.close()}
+  }
   await require("./page-contract.cjs")(page,data,config,plan.system==='eiam'&&config.route==='menus'?require('./eiam-page.cjs'):null);
   if(config.sample)await data.getByText(config.sample,{exact:true}).first().waitFor();
   const read=sel=>data.locator(sel).evaluateAll(nodes=>nodes.map(n=>n.innerText.trim()).filter(Boolean));
