@@ -47,7 +47,7 @@ async function check(browser,root){
   const data=await v.locator('iframe').count()?v.frameLocator('iframe'):v;
   if(config.headers.length)await data.locator("thead th").first().waitFor();
   else if(config.contentSelector)await data.locator(config.contentSelector).first().waitFor();
-  await require("./page-contract.cjs")(page,data,config);
+  await require("./page-contract.cjs")(page,data,config,plan.system==='eiam'&&config.route==='menus'?require('./eiam-page.cjs'):null);
   if(config.sample)await data.getByText(config.sample,{exact:true}).first().waitFor();
   const read=sel=>data.locator(sel).evaluateAll(nodes=>nodes.map(n=>n.innerText.trim()).filter(Boolean));
   if(config.type&&config.type!=='list'){

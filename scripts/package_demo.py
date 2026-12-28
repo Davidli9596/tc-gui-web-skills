@@ -24,6 +24,8 @@ require(app['system']==plan['system'],'业务不一致')
 for f in ['page-contract.cjs','delivery-check.cjs','business-entries.json','verify-project.cjs','list-contract.cjs','export-policy.mjs','export-policy-check.cjs']:
     require((project/f).read_bytes()==(base/f).read_bytes(),'验收组件版本不匹配 '+f)
 subprocess.run(['node','export-policy-check.cjs'],cwd=project,check=True)
+if plan['system']=='eiam':
+    require((project/'eiam-page.cjs').read_bytes()==(base/'eiam-page.cjs').read_bytes(),'菜单专项脚本不匹配')
 if plan['app']=='eiam' and plan['runner']=='eiam-regression.cjs':
     for test in base.glob('eiam-*.cjs'):
         require((project/test.name).read_bytes()==test.read_bytes(),'专项脚本不匹配 '+test.name)

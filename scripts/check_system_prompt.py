@@ -72,9 +72,12 @@ def review_snapshot():
             raise ValueError("精简入口缺少 "+term)
     prompt = (ROOT/"EXECUTION-RULES.md").read_text(encoding="utf-8")
     check_entry(prompt, (ROOT / "SKILL.md").read_text(encoding="utf-8"))
-    required = (RELEASES, "350px","5 列","空值显示 -","间距 12px","page-contract.cjs","baseline","rowActions", "workflows/business-delivery.md", "scripts/package_demo.py", "--plan", "ZIP 解压入口", "scripts/update.py", "预发布版本", "需求解析强制前置条件",
+    required = (RELEASES, "common/patterns/list.md","page-contract.cjs","baseline","rowActions", "workflows/business-delivery.md", "scripts/package_demo.py", "--plan", "ZIP 解压入口", "scripts/update.py", "预发布版本", "需求解析强制前置条件",
                 "页面与组件复用强制前置条件", "交付前强制验收条件",
                 "最终交付条件")
+    rules = (ROOT/"common/patterns/list.md").read_text()
+    for key in ("350px","5 列","空值显示 -","间距 12px"):
+        if key not in rules: raise ValueError("公共列表缺失 "+key)
     missing = [item for item in required if item not in prompt]
     if missing:
         raise ValueError("统一系统提示词缺少必需内容: " + ", ".join(missing))

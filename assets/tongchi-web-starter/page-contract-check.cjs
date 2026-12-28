@@ -18,9 +18,9 @@ const assert=require('node:assert/strict');
    await p.goto(pathToFileURL(require('path').resolve(__dirname,'eiam.html')).href+'?route='+route);
    await v.locator('tbody tr[data-row-key]').first().waitFor();
    const spec=plan.pages.find(x=>x.route===route);
-   await check(p,v,spec);
+   await check(p,v,spec,route==='menus'?require('./eiam-page.cjs'):null);
    await p.evaluate(mutation);
-   await assert.rejects(check(p,v,spec),{name:'AssertionError'});
+   await assert.rejects(check(p,v,spec,route==='menus'?require('./eiam-page.cjs'):null),{name:'AssertionError'});
    console.log('BLOCKED',name);
   }
  }finally{await b.close()}

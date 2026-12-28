@@ -39,3 +39,6 @@ GitHub 仓库根目录对应本 Skill 目录。首次发布前配置 `origin`，
 ## 共享组件和 EIAM 样板发布前复验
 
 从候选 ZIP 解压，安装 starter 依赖，运行 `python3 -B scripts/check_shared_release.py`。必须通过结构、提示词、反例、导出范围、商品 CSV、跨业务及不同演示身份下载隔离、会话验收。对 EIAM 样板更新，还必须按[业务交付流程](../workflows/business-delivery.md)提供独立原文，以 eiam-preview.json 重新初始化并运行 package_demo.py --preview。源码、构建与解压入口均需通过浏览器回归。正式业务验收另行核验真实集成。
+
+## 按变更范围复验
+维护 Skill 时，文档变更检查结构和提示词，组件变更跑相应共享测试和代表页面，隔离变更增加跨业务反向测试。列表公共回归使用 scripts/acceptance/shared-list-check.cjs，业务反例使用 scripts/acceptance/page-contract-check.cjs。重大架构变更做全量回归。无需为了规则整理新建完整业务 Demo。实际交付业务包仍按[交付流程](../workflows/business-delivery.md)验收。

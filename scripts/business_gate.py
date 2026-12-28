@@ -25,10 +25,6 @@ def validate(plan, originals):
     require(isinstance(linked,list) and all(isinstance(k,str) and k.strip() and k.lower()!=plan['system'].lower() for k in linked),'关联系统须与主系统区分')
     require(isinstance(tests,dict) and set(tests)==set(linked) and all(case in plan['cases'] for case in tests.values()),'每个关联系统必须有动态联动与跨业务反向验收用例')
     integrations=plan.get('integrationStatus',{})
-    if plan.get('app')=='eiam' and plan.get('runner')=='eiam-regression.cjs':
-        require(plan.get('mode')=='preview','EIAM 本地回归仅限预览')
-        require(all(integrations.get(k)=='未验证' for k in ('真实认证','TCMIS 同步','实服权限')),'模拟验收不可替代真实集成')
-        require(all('eiam-'+n+'.cjs' in plan['cases'] for n in ('operations','extended','extra','reverse','boundary')),'EIAM 样板缺少强制复验')
     if plan.get('mode')=='delivery':
         require(all(v=='已验证' for v in integrations.values()),'存在未验证集成')
     inventory=plan.get('coverage',{})
@@ -54,9 +50,7 @@ def validate(plan, originals):
         require(page.get('basis') in sources and str(page.get('baseline','')).strip(),'缺少页面来源或复用依据')
         for field in ('queries','headers','actions','rowActions'):
             require(isinstance(page.get(field),list) and all(isinstance(x,str) and x.strip() for x in page[field]),'缺少字段或操作清单 '+field)
-        if plan['system']=='eiam' and page['route']=='users':
-            require('账号' not in page['headers'],'用户列表禁止增加账号列')
-        if plan['system']=='eiam' and page['route']=='menus':
-            require(page.get('layout')=='system-tree','菜单管理须复用系统及菜单树')
-
+    if plan['system']=='eiam':
+        from eiam_gate import validate_eiam
+        validate_eiam(plan, require)
     return hashes

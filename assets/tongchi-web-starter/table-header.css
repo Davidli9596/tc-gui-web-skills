@@ -77,6 +77,8 @@ th.tc-table-actions,td.tc-table-actions{text-align:left}
 .ant-table-wrapper .ant-table-container tbody tr:hover > td.ant-table-cell-fix{background-color:var(--ant-table-row-hover-bg,#fafafa)}
 
 .tc-table-actions .tc-row-links{display:flex;align-items:center;gap:12px;white-space:nowrap}
+.tc-table-actions .tc-row-links :where(.ant-space,.ant-flex){column-gap:12px!important;flex-wrap:nowrap}
+.tc-table-actions .tc-row-links :where(a,button.ant-btn-link){padding-inline:0;border-inline:0;margin-inline:0}
 .tc-table-actions .tc-row-links:empty::after{content:'-'}
 .tc-catalog{display:grid;grid-template-columns:240px minmax(0,1fr);gap:8px;min-height:0;height:100%}
 .tc-catalog>aside,.tc-catalog>section{background:white;overflow:auto;min-width:0;padding:12px}
