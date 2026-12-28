@@ -35,3 +35,7 @@ GitHub 仓库根目录对应本 Skill 目录。首次发布前配置 `origin`，
 独立环境可通过 `TC_GUI_WEB_SKILLS_GITHUB_URL` 设置受信任的 GitHub 源地址，该环境变量优先于包内配置。更新只识别 SemVer 格式的 `v*` 标签，包含预发布标签；如需稳定渠道，使用仅发布稳定标签的仓库。远端版本等于或低于本地时继续使用本地版本。使用者通过 Skill 指令触发更新，执行时仍遵循宿主的网络和写入授权。
 
 如更新过程中断且安装目录缺失，先将同级 `.tc-gui-web-skills.previous` 恢复为 `tc-gui-web-skills`。确认没有更新进程运行后，可清理同级残留的 `.tc-gui-web-skills.update-lock` 空目录再重试。
+
+## 共享组件和 EIAM 样板发布前复验
+
+从候选 ZIP 解压，安装 starter 依赖，运行 `python3 -B scripts/check_shared_release.py`。必须通过结构、提示词、反例、导出范围、商品 CSV、跨业务及不同演示身份下载隔离、会话验收。对 EIAM 样板更新，还必须按[业务交付流程](../workflows/business-delivery.md)提供独立原文，以 eiam-preview.json 重新初始化并运行 package_demo.py --preview。源码、构建与解压入口均需通过浏览器回归。正式业务验收另行核验真实集成。

@@ -24,6 +24,13 @@ def validate(plan, originals):
     tests=plan.get('isolationCases',{})
     require(isinstance(linked,list) and all(isinstance(k,str) and k.strip() and k.lower()!=plan['system'].lower() for k in linked),'关联系统须与主系统区分')
     require(isinstance(tests,dict) and set(tests)==set(linked) and all(case in plan['cases'] for case in tests.values()),'每个关联系统必须有动态联动与跨业务反向验收用例')
+    integrations=plan.get('integrationStatus',{})
+    if plan.get('app')=='eiam' and plan.get('runner')=='eiam-regression.cjs':
+        require(plan.get('mode')=='preview','EIAM 本地回归仅限预览')
+        require(all(integrations.get(k)=='未验证' for k in ('真实认证','TCMIS 同步','实服权限')),'模拟验收不可替代真实集成')
+        require(all('eiam-'+n+'.cjs' in plan['cases'] for n in ('operations','extended','extra','reverse','boundary')),'EIAM 样板缺少强制复验')
+    if plan.get('mode')=='delivery':
+        require(all(v=='已验证' for v in integrations.values()),'存在未验证集成')
     inventory=plan.get('coverage',{})
     require(sources.keys()==inventory.keys(),'来源与覆盖清单不一致')
     require(plan.get('pages') and plan.get('roles') and plan.get('reuse'),'缺少页面、角色或复用清单')

@@ -10,6 +10,10 @@ source.write_text(json.dumps(raw))
 validate(plan,source)
 validate(dict(plan,newProject=False,projectSystem='eiam'),source)
 for name,mutate in [
+ ('缺少边界实测',lambda x:x['cases'].remove('eiam-boundary.cjs')),
+ ('伪造认证',lambda x:x['integrationStatus'].update({'真实认证':'已验证'})),
+ ('遗漏同步',lambda x:x['integrationStatus'].pop('TCMIS 同步')),
+ ('实服权限误报',lambda x:x['integrationStatus'].update({'实服权限':'已验证'})),
  ('缺少跨系统测试',lambda x:x['isolationCases'].pop('TMS')),
  ('正文冲突但清单一致',lambda x:x.update(request='PRD 所属系统为 TMS 运输管理，默认打开运单列表')),
  ('所属系统缺失',lambda x:x.pop('owner')),

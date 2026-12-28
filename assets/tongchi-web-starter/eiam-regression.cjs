@@ -39,13 +39,14 @@ module.exports=async page=>{
  await button('编辑').click();
  await button('导入 JSON').click();
  const source={
-  code:'7931',name:'回归配置',version:'1.2',system:'EIAM 身份权限(99)',menus:[],
+  code:'7931',name:'回归配置',version:'1.2',system:'EIAM 身份权限(00)',menus:[{label:'审计查询',kind:'菜单',weight:10,state:'正常',route:'audit',path:'/audit'}],
   points:[{code:'user:view',label:'查看用户',kind:'查看',api:'/users',menus:['用户管理'],roles:['系统管理员']},{code:'broken'}]
  };
  await dialog.locator('input[type=file]').setInputFiles({name:'mixed.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(source))});
  await dialog.getByLabel('JSON 内容').waitFor();
  await dialog.locator('.ant-btn-primary').click();
  await dialog.getByText(/权限点第 2 行/).waitFor();
+ await dialog.getByText(/已带入 1 个菜单、1 个权限点/).waitFor();
  await dialog.locator('.ant-modal-close').click();
  await dialog.waitFor({state:'hidden'});
  assert.equal(await v.getByLabel('需求编码').inputValue(),'7931');await button('下一步').click();
@@ -60,11 +61,12 @@ module.exports=async page=>{
  const viewRow=()=>rows.filter({hasText:'回归配置'});
  await viewRow().getByRole('button',{name:'详情',exact:true}).click();
  const audit=v.getByRole('region',{name:'操作及角色权限日志'});
- await audit.getByText(/发版负责人.*发布.*菜单管理/).waitFor();
+ await audit.getByText(/发版负责人.*新增.*菜单管理.*审计查询/).waitFor();
  await audit.getByText(/角色权限.*系统管理员.*新增权限.*user:view/).waitFor();
  await button('关闭').click();
  await button('撤销发布').click();await dialog.locator('.ant-btn-primary').click();await viewRow().getByText('草稿').waitFor();
  await viewRow().getByRole('button',{name:'详情',exact:true}).click();
+ await audit.getByText(/发版负责人.*删除.*菜单管理.*审计查询/).waitFor();
  await audit.getByText(/发版负责人.*撤销发布.*初始化配置/).waitFor();
  await audit.getByText(/角色权限.*系统管理员.*移除权限.*user:view/).waitFor();
  await page.evaluate(()=>sessionStorage.removeItem('tc:eiam:role'));
@@ -94,5 +96,10 @@ module.exports=async page=>{
  ok.push('6548 系统切换、菜单树筛选、权限关联回填与清空');
  await require('./eiam-isolation-check.cjs')(page);
  ok.push('6548 EIAM 与 TMS 菜单权限双向隔离及刷新回填');
+ const root=require('node:url').fileURLToPath(page.url().split('?')[0].split('#')[0]);
+ for(const suite of ["eiam-operations.cjs", "eiam-extended.cjs", "eiam-reverse.cjs", "eiam-extra.cjs", "eiam-boundary.cjs"]){
+  require('node:child_process').execFileSync(process.execPath,[require.resolve('./'+suite),root],{stdio:'inherit',timeout:180000});
+  ok.push(suite);
+ }
  return ok;
 };

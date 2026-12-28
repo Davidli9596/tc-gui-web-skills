@@ -85,6 +85,8 @@ const inspectionEntry=location.pathname.endsWith('/skill-check.html');
 const appKey=document.querySelector('#frameworkDemo')?.dataset.app;
 if(appKey!==undefined&&!Object.hasOwn(businessApps,appKey))throw Error('业务未注册 '+appKey);
 const app=businessApps[appKey];
+const storageScope=(app?.system||'eos')+':'+(appKey==='eiam'?(sessionStorage.getItem('tc:eiam:role')||'演示管理员'):'demo');
+const hintsKey='tc-tab-hints:'+storageScope;
 const demoSystems={
  eos:{name:'EOS 同驰云枢',short:'EOS',groups:[
   {key:'workbench',label:'工作台',icon:<DatabaseOutlined/>},
@@ -145,15 +147,15 @@ function useWindowWidth(){
 }
 export default function FrameworkDemo({OverlayHost}){
  const [workspaceVersion,setWorkspaceVersion]=useState(0);
- const downloads=useExportDownloads({
+ const downloads=useExportDownloads({scope:storageScope,system:app?.name||"EOS 同驰云枢",
    failFirstExport:entryParams.get('exportDemo')==='failure',
-   validityMs:entryParams.get('exportDemo')==='expiry'?5000:undefined
+   validityMs:entryParams.get('exportDemo')==='expiry'?5000:30*86400000
  });
  function resetWorkspace(){
    write('tc-eos-expanded',null);
    write('tc-eos-width',250);
    write('tc-eos-theme','white');
-   write('tc-eos-tab-hints',false);
+   write(hintsKey,false);
    setWorkspaceVersion(version=>version+1);
  }
  return <ConfigProvider getPopupContainer={()=>document.fullscreenElement||document.body} locale={zhCN} button={{autoInsertSpace:false}}
@@ -227,7 +229,7 @@ function Framework({onReset,openShipments,downloads,OverlayHost}){
    document.addEventListener('pointerdown',closeOutside);
    return ()=>document.removeEventListener('pointerdown',closeOutside);
  },[headerPanel]);
- const [tabHints,setTabHints]=useState(()=>read('tc-eos-tab-hints',false));
+ const [tabHints,setTabHints]=useState(()=>read(hintsKey,false));
  const [theme,setTheme]=useState(()=>read('tc-eos-theme','white'));
  const [logoutOpen,setLogoutOpen]=useState(false);
  const [resetOpen,setResetOpen]=useState(false);
@@ -354,7 +356,7 @@ function Framework({onReset,openShipments,downloads,OverlayHost}){
    </div>)}
  </section>;
  const userSettings=<div className="frame-user-settings" role="region" aria-label="用户设置">
-   <Button type="text" onClick={()=>{choose('eos:profile');setHeaderPanel(null)}}><span className="frame-setting-label"><UserOutlined/>个人中心</span></Button>
+   <Button type="text" onClick={()=>{choose(appKey==='eiam'?'eiam:profile':'eos:profile');setHeaderPanel(null)}}><span className="frame-setting-label"><UserOutlined/>个人中心</span></Button>
    <div className="frame-setting-row frame-theme-setting">
     <span className="frame-setting-label"><SkinOutlined/>导航主题</span>
     <div className="frame-theme-options" role="group" aria-label="导航主题">
@@ -362,7 +364,7 @@ function Framework({onReset,openShipments,downloads,OverlayHost}){
       onClick={()=>{setTheme(value);write('tc-eos-theme',value)}}>{label}</Button>)}
     </div>
    </div>
-   <div className="frame-setting-row"><span className="frame-setting-label"><FileTextOutlined/>标签页悬停提示</span><Switch size="small" aria-label="标签页悬停提示" checked={tabHints} onChange={value=>{setTabHints(value);write('tc-eos-tab-hints',value)}}/></div>
+   <div className="frame-setting-row"><span className="frame-setting-label"><FileTextOutlined/>标签页悬停提示</span><Switch size="small" aria-label="标签页悬停提示" checked={tabHints} onChange={value=>{setTabHints(value);write(hintsKey,value)}}/></div>
    <Button type="text" onClick={()=>{setHeaderPanel(null);setResetOpen(true)}}><span className="frame-setting-label"><ReloadOutlined/>重置工作区</span></Button>
    <Button type="text" onClick={()=>{setHeaderPanel(null);setLogoutOpen(true)}}><span className="frame-setting-label"><LogoutOutlined/>退出登录</span></Button>
  </div>;
@@ -411,10 +413,10 @@ function Framework({onReset,openShipments,downloads,OverlayHost}){
       aria-valuemin={200} aria-valuemax={260} aria-valuenow={sidebarWidth} onPointerDown={resize} onKeyDown={resize}/>}
    </aside>}
    <main className="frame-workspace">
-     <SystemTabs tabs={tabs} active={active} onActivate={choose} onClose={key=>closeMany([key])} contextItems={contextItems} onContext={context} onReorder={reorderTabs} showTitleTooltip={false} tabInformation={tabHints?tab=>demoMenuInformation[tab.key]||{description:'打开'+tab.title+'。'}:undefined}/>
+     <SystemTabs tabs={tabs} active={active} onActivate={choose} onClose={key=>closeMany([key])} contextItems={contextItems} onContext={context} onReorder={reorderTabs} showTitleTooltip={false} tabInformation={tabHints?tab=>appKey==='eiam'?{code:(JSON.parse(localStorage.getItem('tc:eiam:catalog')||'null')?.menus||[]).find(m=>m.system==='eiam'&&m.name===tab.title)?.code||(tab.key==='eiam:users'?'000001':undefined),description:'EIAM 身份权限 · '+tab.title}:demoMenuInformation[tab.key]||{description:'打开'+tab.title+'。'}:undefined}/>
      <div className="frame-content" ref={content}>
        {tabs.map(tab=><div key={tab.key+'-'+(tab.version||0)} className="frame-view" data-tc-route={tab.key} hidden={active!==tab.key}>
-        {app?React.createElement(app.pages[(tab.parentKey||tab.key).slice(app.system.length+1)],{route:(tab.parentKey||tab.key).slice(app.system.length+1),workspacePage:tab.page,openRoute:choose,openWorkspaceTab:page=>openWorkspaceTab(tab.parentKey||tab.key,page),closeWorkspaceTab:()=>closeMany([tab.key]),registerCloseGuard:guard=>{if(guard)tabCloseGuards.current.set(tab.key,guard);else tabCloseGuards.current.delete(tab.key)},onExport:(rows,spec)=>{setTool('下载中心');downloads.exportShipments(rows,spec)}}):tab.key==='eos:task-list'?<TaskList landing={landing[tab.key]}/>:tab.key==='eos:message-list'?<MessageCenter landing={landing[tab.key]} messages={messages} markMessages={markMessages}/>:tab.key==='eos:workbench'?<Workbench openCenter={openCenter} choose={choose} messages={messages}/>:tab.key==='tms:routes'?<RoutesPreview/>:tab.key==='tms:inspection'?<InspectionPlans/>:tab.key==='tms:shipments'?<iframe ref={shipmentFrame} className="frame-shipment-content" title="运单工作区" src={`tms-shipments.html?${shipmentContentParams}`}/>:<div className="frame-module"><strong>{tab.title}</strong><Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="导航样板页面"/></div>}
+        {app?React.createElement(app.pages[(tab.parentKey||tab.key).slice(app.system.length+1)],{route:(tab.parentKey||tab.key).slice(app.system.length+1),workspacePage:tab.page,hints:tabHints,setHints:value=>{setTabHints(value);write(hintsKey,value)},openRoute:choose,openWorkspaceTab:page=>openWorkspaceTab(tab.parentKey||tab.key,page),closeWorkspaceTab:()=>closeMany([tab.key]),registerCloseGuard:guard=>{if(guard)tabCloseGuards.current.set(tab.key,guard);else tabCloseGuards.current.delete(tab.key)},onExport:(rows,spec)=>{setTool('下载中心');downloads.exportShipments(rows,{...spec,system:app.name})}}):tab.key==='eos:task-list'?<TaskList landing={landing[tab.key]}/>:tab.key==='eos:message-list'?<MessageCenter landing={landing[tab.key]} messages={messages} markMessages={markMessages}/>:tab.key==='eos:workbench'?<Workbench openCenter={openCenter} choose={choose} messages={messages}/>:tab.key==='tms:routes'?<RoutesPreview/>:tab.key==='tms:inspection'?<InspectionPlans/>:tab.key==='tms:shipments'?<iframe ref={shipmentFrame} className="frame-shipment-content" title="运单工作区" src={`tms-shipments.html?${shipmentContentParams}`}/>:<div className="frame-module"><strong>{tab.title}</strong><Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="导航样板页面"/></div>}
        </div>)}
        {!active&&<div className="frame-module frame-no-route"><Button type="primary" onClick={openMenu}>打开菜单导航</Button></div>}
      </div>

@@ -37,7 +37,7 @@ module.exports=async page=>{
  await select('TMS 运输管理 (18)');await button(v,'新增');
  await d.getByLabel('菜单名称').fill('运单列表');await d.getByLabel('路由地址').fill('/tms/shipments');
  await close('保存');await verify(true,false,true);await verify(true,true);
- await select('EIAM 身份权限 (99)');await verify(false,false,true);
+ await select('EIAM 身份权限 (00)');await verify(false,false,true);
  await select('PIM 商品中台 (03)');await button(v,'新增');
  await d.getByLabel('菜单名称').fill('隔离测试');await d.getByLabel('路由地址').fill('/users');
  await close('保存');

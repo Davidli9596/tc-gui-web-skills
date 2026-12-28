@@ -2,14 +2,24 @@ import React,{useRef,useEffect,useState} from 'react';
 import {App,Button,Form,Input,InputNumber,Select,Space,Steps,Result,Modal,message,Checkbox} from 'antd';
 import UnsavedConfirm from './unsaved-confirm';
 import FormDialog from './shared-form-dialog';
-export const systems=['EIAM 身份权限(99)','EOS 同驰云枢(00)','CRM 客户管理(01)','SRM 供应商管理(02)','PIM 商品中台(03)','PMS 促销管理(04)','OMP 统一订单(05)','WMS 仓库管理(06)','TMS 运输管理(07)','CSW 客服工作台(08)','FMS 财务中台(09)','LBBCBP 萝卜白菜筑界(10)'];
+const catalog=()=>JSON.parse(localStorage.getItem('tc:eiam:catalog')||'null')||{menus:[],systems:[]};
+function existing(system){
+ const db=catalog(),owner=db.systems.find(s=>s.code+' '+s.name+'('+s.serial+')'===system);
+ return [...new Set([...(system==='EIAM 身份权限(00)'?['用户管理','数据字典']:[]),...db.menus.filter(m=>m.system===owner?.id&&m.kind==='菜单').map(m=>m.name)])];
+}
+export const systems=['EIAM 身份权限(00)','EOS 同驰云枢(99)','CRM 客户管理(01)','SRM 供应商管理(02)','PIM 商品中台(03)','PMS 促销管理(04)','OMP 统一订单(05)','WMS 仓库管理(06)','TMS 运输管理(07)','CSW 客服工作台(08)','FMS 财务中台(09)','LBBCBP 萝卜白菜筑界(10)'];
+for(const s of catalog().systems){
+ const label=s.code+' '+s.name+'('+s.serial+')';
+ if(!systems.some(x=>x.startsWith(s.code+' ')))systems.push(label);
+}
 const opts=items=>items.map(value=>({value,label:value}));
 const empty={menus:[],points:[]};
 const req={required:true,message:'请填写必填项'};
 function Rows({points}){
  const f=Form.useFormInstance();
  const menus=Form.useWatch('menus',{form:f,preserve:true})||[];
- const labels=['用户管理','数据字典',...menus.map(x=>x?.label).filter(Boolean)];
+ const system=Form.useWatch('system',{form:f,preserve:true});
+ const labels=[...existing(system),...menus.filter(m=>m?.kind==='菜单').map(x=>x?.label).filter(Boolean)];
  return <Form.List name={points?'points':'menus'}>{(fields,{add,remove})=><>
  <Button onClick={()=>add(points?{kind:'查看',roles:['系统管理员']}:{kind:'菜单',weight:9999,state:'正常'})}>{points?'新增权限点':'新增菜单'}</Button>
  {fields.map(({key,name})=>{
@@ -103,12 +113,12 @@ export default function Editor({registerCloseGuard,closeWorkspaceTab,workspacePa
    });
   }
   const required=text=>typeof text==='string'&&text.trim().length>0;
-  const menus=validRows(value.menus,'label','菜单',row=>required(row.label)&&['目录','菜单'].includes(row.kind)&&Number.isInteger(row.weight)&&row.weight>=0&&['正常','停用'].includes(row.state)&&(row.kind==='目录'||required(row.route)&&required(row.path)&&(!row.external||/^https?:\/\//.test(row.url))));
-  const allowedMenus=new Set(['用户管理','数据字典',...menus.map(row=>row.label)]);
+  const menus=validRows(value.menus,'label','菜单',row=>required(row.label)&&!existing(value.system).includes(row.label)&&['目录','菜单'].includes(row.kind)&&Number.isInteger(row.weight)&&row.weight>=0&&['正常','停用'].includes(row.state)&&(row.kind==='目录'||required(row.route)&&required(row.path)&&(!row.external||/^https?:\/\//.test(row.url))));
+  const allowedMenus=new Set([...existing(value.system),...menus.filter(m=>m.kind==='菜单').map(row=>row.label)]);
   const points=validRows(value.points,'code','权限点',row=>required(row.code)&&required(row.label)&&['查看','操作'].includes(row.kind)&&required(row.api)&&Array.isArray(row.menus)&&row.menus.length&&row.menus.every(menu=>allowedMenus.has(menu))&&Array.isArray(row.roles)&&row.roles.length&&row.roles.every(role=>['系统管理员','组织管理员'].includes(role)));
   f.setFieldsValue({code:value.code,name:value.name,version:value.version,system:value.system,menus,points});
   dirty.current=true;current.current=value.system;
-  setImportErrors(errors);
+  setImportErrors(errors.length?[...errors,'已带入 '+menus.length+' 个菜单、'+points.length+' 个权限点，关闭后可继续编辑']:[]);
   if(!errors.length)setJson(null);
   f.validateFields().catch(()=>go(0));
  }}>

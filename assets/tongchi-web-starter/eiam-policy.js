@@ -15,9 +15,9 @@ export function canTransition(role, action, state) {
 export function releaseLog(record, action, actor, time) {
   const payload = {action, actor, time, code:record.code, system:record.system};
   const releasing = action === '发布' || action === '撤销发布';
-  const entries = [{...payload, area:'初始化配置', target:record.name}];
+  const entries = [{...payload, area:'初始化配置', target:record.name,change:[record.code,record.name,record.version,record.system].join(' · ')}];
   if (!releasing) return entries;
-  entries.push({...payload, area:'菜单管理', target:(record.menus || []).map(menu=>menu.label).join('、')});
+  for(const menu of record.menus||[])entries.push({...payload,action:action==='发布'?'新增':'删除',area:'菜单管理',target:menu.label,change:record.system+' '+menu.kind+' '+menu.label});
   const grants = new Map();
   for (const point of record.points || []) {
     for (const role of point.roles || []) {
@@ -27,7 +27,7 @@ export function releaseLog(record, action, actor, time) {
   }
   for (const [role, permissions] of grants) {
     entries.push({...payload, area:'角色权限', target:role,
-      change:(action==='发布'?'新增权限：':'移除权限：')+[...permissions].join('、')});
+      change:(action==='发布'?'新增权限：':'移除权限：')+record.system+':'+[...permissions].join('、')});
   }
   return entries;
 }

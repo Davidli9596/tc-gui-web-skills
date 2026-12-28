@@ -2,11 +2,14 @@
   "app": "eiam",
   "system": "eiam",
   "name": "EIAM 身份权限",
-  "version": "0.5.4-alpha.57",
+  "version": "0.5.4-alpha.58",
   "mode": "preview",
   "source": "EIAM 五份需求的重点回归，非完整业务交付",
   "roles": [
-    "演示管理员"
+    "演示管理员",
+    "子系统产品",
+    "只读人员",
+    "发版负责人"
   ],
   "reuse": [
     "Framework",
@@ -34,7 +37,10 @@
     "菜单管理",
     "账号状态",
     "登录日志",
-    "职位同步"
+    "职位同步",
+    "用户组管理",
+    "权限点管理",
+    "个人中心"
   ],
   "tabs": [
     "用户管理"
@@ -175,7 +181,9 @@
         "当前可用权限",
         "操作"
       ],
-      "actions": [],
+      "actions": [
+        "角色配置"
+      ],
       "type": "panel",
       "contentSelector": "table",
       "basis": "5893",
@@ -346,22 +354,33 @@
     {
       "route": "login-log",
       "headers": [
-        "用户",
-        "演示认证方式",
+        "工号",
+        "姓名",
+        "所属部门",
+        "职位",
+        "登录方式",
+        "设备型号",
+        "设备指纹",
+        "系统型号",
+        "浏览器版本",
+        "IP地址",
+        "登录地址",
+        "登录状态",
         "登录时间",
-        "结果",
+        "上次登录成功时间",
         "原因",
         "会话到期"
       ],
       "actions": [
-        "模拟登录"
+        "模拟登录",
+        "导出"
       ],
       "type": "panel",
       "contentSelector": "table",
       "basis": "5893",
       "queries": [
-        "用户",
-        "结果",
+        "姓名",
+        "登录状态",
         "登录时间"
       ],
       "rowActions": [],
@@ -383,6 +402,73 @@
       "queries": [],
       "rowActions": [],
       "baseline": "EIAM 职位同步 · 6445"
+    },
+    {
+      "route": "teams",
+      "headers": [
+        "序号",
+        "用户组名称",
+        "成员数",
+        "创建时间",
+        "操作"
+      ],
+      "actions": [
+        "新增",
+        "批量删除"
+      ],
+      "queries": [
+        "用户组名称"
+      ],
+      "rowActions": [
+        "编辑",
+        "删除"
+      ],
+      "basis": "5893",
+      "baseline": "EIAM 用户组管理",
+      "type": "table",
+      "contentSelector": "tbody tr[data-row-key]"
+    },
+    {
+      "route": "points",
+      "headers": [
+        "序号",
+        "权限点编码",
+        "权限点名称",
+        "权限点类型",
+        "权限点说明",
+        "关联详情",
+        "创建时间",
+        "更新时间",
+        "操作"
+      ],
+      "actions": [
+        "新增"
+      ],
+      "queries": [
+        "权限点编码",
+        "权限点名称",
+        "权限点类型",
+        "创建时间"
+      ],
+      "rowActions": [
+        "编辑",
+        "删除"
+      ],
+      "basis": "6548",
+      "baseline": "EIAM 权限点管理",
+      "type": "table",
+      "contentSelector": "tbody tr[data-row-key]"
+    },
+    {
+      "route": "profile",
+      "headers": [],
+      "actions": [],
+      "queries": [],
+      "rowActions": [],
+      "basis": "6548",
+      "baseline": "EIAM 个人中心",
+      "type": "detail",
+      "contentSelector": ".eiam-profile"
     }
   ],
   "cases": [
@@ -395,7 +481,12 @@
     "角色授权拦截、互斥扫描处置、操作日志和勾选 XLSX 导出",
     "登录日志、账号冻结、职位同步和时间规则",
     "6548 系统切换、菜单树筛选、权限关联回填与清空",
-    "6548 EIAM 与 TMS 菜单权限双向隔离及刷新回填"
+    "6548 EIAM 与 TMS 菜单权限双向隔离及刷新回填",
+    "eiam-operations.cjs",
+    "eiam-extended.cjs",
+    "eiam-reverse.cjs",
+    "eiam-extra.cjs",
+    "eiam-boundary.cjs"
   ],
   "runner": "eiam-regression.cjs",
   "sources": {
@@ -415,18 +506,26 @@
       },
       {
         "section": "2.2 用户组管理",
-        "feature": "用户组维护",
-        "status": "missing"
+        "feature": "用户组增改删及批量删除",
+        "status": "tested",
+        "case": "eiam-operations.cjs"
       },
       {
         "section": "角色权限",
-        "feature": "角色授权、权限报表、互斥管理",
-        "status": "missing"
+        "feature": "本地角色授权、权限报表及互斥",
+        "status": "tested",
+        "case": "eiam-extended.cjs"
       },
       {
         "section": "系统管理与日志",
-        "feature": "系统菜单维护、登录日志与 MIS 同步",
-        "status": "missing"
+        "feature": "系统菜单维护、登录日志及模拟离职",
+        "status": "tested",
+        "case": "eiam-extended.cjs"
+      },
+      {
+        "section": "外部集成",
+        "feature": "真实认证",
+        "status": "unverified"
       }
     ],
     "6399": [
@@ -444,18 +543,21 @@
       },
       {
         "section": "下载中心",
-        "feature": "来源分类、文件时效与命名",
-        "status": "unverified"
+        "feature": "来源筛选、命名与模拟到期",
+        "status": "tested",
+        "case": "eiam-extended.cjs"
       },
       {
         "section": "互斥管理",
-        "feature": "互斥规则导出及字段",
-        "status": "missing"
+        "feature": "互斥导出与 60000/60001 边界",
+        "status": "tested",
+        "case": "eiam-boundary.cjs"
       },
       {
         "section": "菜单管理",
-        "feature": "说明与重复校验",
-        "status": "missing"
+        "feature": "菜单说明与重复校验",
+        "status": "tested",
+        "case": "eiam-extended.cjs"
       }
     ],
     "6445": [
@@ -467,13 +569,15 @@
       },
       {
         "section": "登录与角色自动化",
-        "feature": "会话期限、职位联动、角色来源",
-        "status": "missing"
+        "feature": "本地会话、模拟职位、角色来源",
+        "status": "tested",
+        "case": "eiam-extended.cjs"
       },
       {
         "section": "冲突告警与日志",
-        "feature": "告警处置、登录及操作日志",
-        "status": "missing"
+        "feature": "规则变更、告警关闭重开及日志",
+        "status": "tested",
+        "case": "eiam-reverse.cjs"
       }
     ],
     "6548": [
@@ -485,13 +589,15 @@
       },
       {
         "section": "1 数据字典",
-        "feature": "三种导出范围与文件逐列核对",
-        "status": "unverified"
+        "feature": "字典三种范围及 13 列下载核对",
+        "status": "tested",
+        "case": "eiam-extra.cjs"
       },
       {
         "section": "2–8 系统配置",
-        "feature": "菜单、权限点、个人中心、MIS 映射、角色和日志",
-        "status": "missing"
+        "feature": "菜单权限关联、最后查看权限、个人偏好及模拟映射",
+        "status": "tested",
+        "case": "eiam-operations.cjs"
       },
       {
         "section": "菜单管理",
@@ -504,6 +610,11 @@
         "feature": "6548 EIAM 与 TMS 菜单权限双向隔离及刷新回填",
         "case": "6548 EIAM 与 TMS 菜单权限双向隔离及刷新回填",
         "status": "tested"
+      },
+      {
+        "section": "外部集成",
+        "feature": "TCMIS 同步",
+        "status": "unverified"
       }
     ],
     "6792": [
@@ -521,24 +632,33 @@
       },
       {
         "section": "JSON",
-        "feature": "文件逐行导入、错误定位与部分成功",
-        "status": "missing"
+        "feature": "混合 JSON 导入及错误行定位",
+        "status": "tested",
+        "case": "6792 新增保护、校验、保存、执行与发布"
       },
       {
         "section": "操作日志与角色权限日志",
-        "feature": "发布与撤销留痕",
-        "status": "missing"
+        "feature": "本地发布和撤销留痕",
+        "status": "tested",
+        "case": "6792 新增保护、校验、保存、执行与发布"
       },
       {
         "section": "表单",
-        "feature": "多系统授权切换与实服权限验证",
+        "feature": "切换系统清空授权和菜单关联",
+        "status": "tested",
+        "case": "eiam-extended.cjs"
+      },
+      {
+        "section": "外部集成",
+        "feature": "实服权限",
         "status": "unverified"
       }
     ]
   },
   "integrationStatus": {
     "真实认证": "未验证",
-    "TCMIS 同步": "未验证"
+    "TCMIS 同步": "未验证",
+    "实服权限": "未验证"
   },
   "owner": "EIAM 身份权限",
   "request": "按五份 PRD 验证身份权限独立预览",

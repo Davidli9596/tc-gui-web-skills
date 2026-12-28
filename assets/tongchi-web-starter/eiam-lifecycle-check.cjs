@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 const {readFileSync}=require('node:fs');
 async function model(){
- const {sessionExpiry,syncPositions,rescanRoleAlerts}=await import('data:text/javascript;base64,'+readFileSync(require('node:path').join(__dirname,'eiam-lifecycle.js')).toString('base64'));
+ const {sessionExpiry,syncPositions,rescanRoleAlerts}=await import('data:text/javascript;base64,'+Buffer.from(readFileSync(require('node:path').join(__dirname,'eiam-lifecycle.js'),'utf8').replace("import {permissionByRole} from './eiam-report';",readFileSync(require('node:path').join(__dirname,'eiam-report.js'),'utf8'))).toString('base64'));
  const t=Date.parse('2026-12-01T10:00:00+08:00');
  assert.equal(new Date(sessionExpiry(t,false)).toISOString(),'2026-12-02T18:00:00.000Z');
  assert.equal(new Date(sessionExpiry(t,true)).toISOString(),'2026-12-08T18:00:00.000Z');
@@ -43,16 +43,16 @@ module.exports=async function(page){
  await v.getByText('冻结',{exact:true}).first().waitFor();
  assert.equal(await v.getByText('有效',{exact:true}).count(),0);
  await login('失败');
- await v.getByText('账号冻结',{exact:true}).waitFor();
+ await v.locator('tbody tr[data-row-key]').first().getByText('账号冻结',{exact:true}).waitFor();
  await page.goto(root+'?route=position-sync');
  await button(v,'同步职位').click();await choose(0,'林晓');
  const tag=d.locator('.ant-select').nth(1).getByRole('combobox');
  await tag.fill('采购专员');await tag.press('Enter');
  await d.locator('.ant-modal-title').click();
  await button(d,'保存').click();
- await v.getByText('采购专员',{exact:true}).waitFor();
+ await v.getByText('信息中心_采购专员',{exact:true}).waitFor();
  await page.goto(root+'?route=roles');
- await v.getByText(/采购专员（职位）/).waitFor();
+ await v.getByText(/信息中心_采购专员（职位）/).waitFor();
  await page.goto(root+'?route=accounts');
  await button(v,'调整账号状态').click();await choose(0,'林晓');await choose(1,'正常');await button(d,'保存').click();
  await d.waitFor({state:'hidden'});
@@ -63,10 +63,10 @@ module.exports=async function(page){
  await button(v,'调整账号状态').click();await choose(0,'林晓');await choose(1,'正常');await button(d,'保存').click();
  await page.getByText('注销账号不可恢复',{exact:true}).waitFor();
  await login('失败');
- await v.getByText('账号注销',{exact:true}).waitFor();
+ await v.locator('tbody tr[data-row-key]').first().getByText('账号注销',{exact:true}).waitFor();
  await page.goto(root+'?route=roles');
  const row=v.locator('tbody tr[data-row-key="林晓"]');
- await row.waitFor();assert.equal(await row.getByText(/采购专员（职位）/).count(),0);
+ await row.waitFor();assert.equal(await row.getByText(/信息中心_采购专员（职位）/).count(),0);
 
 };
 if(require.main===module)model().then(()=>console.log('PASS 会话失效、职位角色保留、告警变更')).catch(error=>{console.error(error);process.exitCode=1});

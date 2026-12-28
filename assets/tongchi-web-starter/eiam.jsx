@@ -1,3 +1,4 @@
+import {exportScope} from './export-policy.mjs';
 import StandardTable from './standard-table';
 import {canManage,canTransition,demoRoles,releaseLog} from './eiam-policy';
 import React,{useState,useLayoutEffect,useRef} from 'react';
@@ -57,7 +58,7 @@ function Directory({route,openWorkspaceTab,onExport,role,changeRole}){
  const [data,setData]=useState(()=>JSON.parse(localStorage.getItem(key)||'null')||seeds[route]);
  const [query]=Form.useForm(),[filters,filter]=useState({}),[search,find]=useState(''),[detail,show]=useState(null),[members,select]=useState([]),[prefs,customize]=useState();
  const [word,lookup]=useState(''),[dept,setDept]=useState();
- const [team,setTeam]=useState('业务管理员'),[term,setTerm]=useState(''),[checked,check]=useState([]),[page,go]=useState(1),[size,setSize]=useState(50);
+ const [team,setTeam]=useState(()=>Object.keys(data)[0]),[term,setTerm]=useState(''),[checked,check]=useState([]),[page,go]=useState(1),[size,setSize]=useState(50);
  const target=useRef(),table=useRef(),[height,resize]=useState(300);
  useLayoutEffect(()=>{const obs=new ResizeObserver(([e])=>resize(Math.max(48,e.contentRect.height-48)));obs.observe(table.current);return ()=>obs.disconnect()},[]);
  function save(next){localStorage.setItem(key,JSON.stringify(next));setData(next);check([])}
@@ -65,7 +66,7 @@ function Directory({route,openWorkspaceTab,onExport,role,changeRole}){
  function commit(row,transitionLabel,switches=[]){
   if(!transitionLabel&&!manage)return;
   const stamp=new Date().toLocaleString('sv-SE'),prior=JSON.parse(localStorage.getItem(key)||'null')||data;
-  const next={...meta,time:stamp,...row,id:row.id||crypto.randomUUID(),updated:stamp};
+  const next={...meta,time:stamp,...row,updater:role,id:row.id||crypto.randomUUID(),updated:stamp};
   if(init){
    const previous=prior.find(item=>item.id===next.id);
    const action=transitionLabel||(next.state==='待发布'?'保存并执行':previous?'编辑':'新增');
@@ -73,7 +74,8 @@ function Directory({route,openWorkspaceTab,onExport,role,changeRole}){
   }
   save([next,...prior.filter(r=>r.id!==next.id)]);reset();
  }
- const raw=group?data[team].map(id=>people.find(r=>r.id===id)):dict?data.map(r=>({...r,count:r.items.length})):data;
+ const accounts=JSON.parse(localStorage.getItem('tc:eiam:lifecycle')||'null')?.accounts||{};
+ const raw=group?(data[team]||[]).map(id=>people.find(r=>r.id===id)):dict?data.map(r=>({...r,count:r.items.length})):route==='users'?data.map(r=>({...r,state:accounts[r.name]||r.state})):data;
  const results=raw.filter(r=>Object.entries(filters).every(([k,v])=>!v||(k==='time'?r.time.slice(0,10)>=v[0].format('YYYY-MM-DD')&&r.time.slice(0,10)<=v[1].format('YYYY-MM-DD'):k==='person'?r.id===v||r.name.includes(v):['id','code','state','system'].includes(k)?[].concat(v).includes(r[k]):String(r[k]).includes(v)))&&Object.values(r).some(v=>String(v).includes(search)));
  const current=Math.min(page,Math.max(1,Math.ceil(results.length/size))),rows=results.slice((current-1)*size,current*size);
  const labels=columns[route];
@@ -103,14 +105,14 @@ function Directory({route,openWorkspaceTab,onExport,role,changeRole}){
  cols.push({title:'操作',className:'tc-table-actions',fixed:'right',width:init?216:dict?100:80,render:(_,r)=>actions(r)});
  const add=<ListAction kind="create" type="primary" onClick={()=>init?editor():show({row:{}})}>新增</ListAction>;
  function download(){
- const rows=checked.length?data.filter(r=>checked.includes(r.id)):results;
- onExport(rows.flatMap(r=>r.items.map(i=>({...r,item:i.name,value:i.value,weight:i.weight,status:i.enabled?'正常':'停用'}))),{name:'数据字典.csv',columns:Object.entries({code:'字典编码',name:'字典名称',kind:'字典类型',system:'所属系统',note:'字典描述',value:'字典项值',item:'字典项名称',weight:'排序权重值',status:'字典项状态'})});
+ const rows=exportScope(results,checked).rows;
+ onExport(rows.flatMap(r=>r.items.map(i=>({...r,item:i.name,value:i.value,weight:i.weight,status:i.enabled?'正常':'停用'}))),{format:'xlsx',name:'数据字典.xlsx',columns:Object.entries({code:'字典编码',name:'字典名称',kind:'字典类型',system:'所属系统',note:'字典描述',value:'字典项值',item:'字典项名称',weight:'排序权重值',status:'字典项状态',creator:'创建人',time:'创建时间',updater:'更新人',updated:'更新时间'})});
  }
  const close=()=>{show(null);select([]);lookup('');setDept()};
  const list=<main className="inspection-plans" style={{flex:1,minWidth:0}}>
  <QueryForm form={query} fields={fields} name={'eiam-'+route} onQuery={v=>{filter(v);go(1);check([])}} onReset={reset}/>
  <section data-tc-workspace-region={group?true:undefined} className="plan-result inspection-result" ref={target}>
- <ListToolbar targetRef={target} onSearch={v=>{find(v);go(1)}} columns={Object.entries(labels)} onColumns={customize} actions={<>{manage&&(init||dict||group)&&add}{dict&&manage&&<ListAction kind="export" onClick={download}>导出</ListAction>}{group&&manage&&<Button disabled={!checked.length} onClick={()=>Modal.confirm({okText:'确定',cancelText:'取消',title:'确定删除选中的成员？',onOk:()=>remove(checked)})}>批量删除</Button>}<Select aria-label="演示角色" value={role} style={{width:132}} options={demoRoles.map(value=>({value}))} onChange={value=>{sessionStorage.setItem('tc:eiam:role',value);location.reload()}}/></>}/>
+ <ListToolbar targetRef={target} onSearch={v=>{check([]);find(v);go(1)}} columns={Object.entries(labels)} onColumns={customize} actions={<>{manage&&(init||dict||group&&team)&&add}{dict&&manage&&<ListAction kind="export" onClick={download}>导出</ListAction>}{group&&manage&&<Button disabled={!checked.length} onClick={()=>Modal.confirm({okText:'确定',cancelText:'取消',title:'确定删除选中的成员？',onOk:()=>remove(checked)})}>批量删除</Button>}<Select aria-label="演示角色" value={role} style={{width:132}} options={demoRoles.map(value=>({value}))} onChange={value=>{sessionStorage.setItem('tc:eiam:role',value);location.reload()}}/></>}/>
  <div ref={table} className={'inspection-table'+(rows.length?'':' is-empty')}>
  <StandardTable size="small" columns={cols} rowKey="id" dataSource={rows} pagination={false} rowSelection={group||dict?{selectedRowKeys:checked,onChange:check,fixed:true}:undefined} scroll={{x:cols.reduce((a,b)=>a+b.width,group||dict?32:0),y:height}}/>
  {!rows.length&&<div className="inspection-empty"><Empty image="no-results.svg" description="无搜索结果"><Button type="link" onClick={reset}>清空筛选</Button></Empty></div>}

@@ -21,8 +21,12 @@ require(plan['version']==(root/'VERSION').read_text().strip(),'版本不一致')
 require(plan['mode']==('preview' if args.preview else 'delivery'),'预览不可正式交付')
 app=json.loads((base/'business-entries.json').read_text())[plan['app']]
 require(app['system']==plan['system'],'业务不一致')
-for f in ['page-contract.cjs','delivery-check.cjs','business-entries.json','verify-project.cjs','list-contract.cjs']:
+for f in ['page-contract.cjs','delivery-check.cjs','business-entries.json','verify-project.cjs','list-contract.cjs','export-policy.mjs','export-policy-check.cjs']:
     require((project/f).read_bytes()==(base/f).read_bytes(),'验收组件版本不匹配 '+f)
+subprocess.run(['node','export-policy-check.cjs'],cwd=project,check=True)
+if plan['app']=='eiam' and plan['runner']=='eiam-regression.cjs':
+    for test in base.glob('eiam-*.cjs'):
+        require((project/test.name).read_bytes()==test.read_bytes(),'专项脚本不匹配 '+test.name)
 require((project/'index.html').read_bytes()==(project/app['entry']).read_bytes(),'默认入口与业务入口不一致')
 subprocess.run([str(project/'node_modules/.bin/esbuild'),'components.jsx','--bundle','--minify','--format=iife','--legal-comments=eof','--loader:.csv=dataurl','--loader:.svg=dataurl','--outfile=ant-components.js'],cwd=project,check=True)
 name=plan['app']+'-'+plan['mode']+'-'+plan['version']

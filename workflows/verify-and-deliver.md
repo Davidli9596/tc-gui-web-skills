@@ -1,5 +1,7 @@
 # 同驰 Web 项目统一交付基线
 
+执行[公共导出验收](../common/patterns/download-center.md)，打包必须运行 export-policy-check.cjs。业务脚本必须实测适用的下载与权限分支，模拟结果不得代替真实集成验收。
+
 所有业务新建、修改、改版、迁移必须执行[业务入口与交付强制验收](business-delivery.md)。先核对原始需求、业务、角色、系统、路由、菜单、页签、复用清单及版本。初始化必须指定 --app 和 --plan。禁止回退到 TMS 等无关样板。根 index.html 与目标业务一致。执行 scripts/package_demo.py，分别实测源码、构建、ZIP 解压入口及实际预览；逐项复核 PRD、权限、字段、数据和操作。版本冲突、未验证或内容不符时禁止正式交付，预览须明确标识。
 
 

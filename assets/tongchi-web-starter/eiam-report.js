@@ -4,12 +4,6 @@ export const permissionByRole={
  '用户查看':'查看用户资料'
 };
 
-export function exportScope(rows,selection){
- const selected=new Set(selection);
- const eligible=selected.size?rows.filter(row=>selected.has(row.id)):rows;
- return {rows:eligible.slice(0,60000),overLimit:eligible.length>60000};
-}
-
 export function permissionReport(view,users){
  const unique=values=>[...new Set(values)].join('、');
  if(view==='用户')return users.map(({user,assignments})=>({
@@ -46,15 +40,15 @@ export function filterAudit(rows,criteria){
 
 export function effectiveAssignments(direct,groupMembership,publishedRecords,identity){
  const inherited=Object.entries(groupMembership).filter(([,ids])=>ids.includes(identity.id))
-  .map(([group])=>({role:group,source:'用户组'}));
+  .map(([group])=>({role:'组_'+group,source:'用户组'}));
  const fromPosition=(identity.positions||(identity.position?[identity.position]:[])).map(role=>({role,source:'职位'}));
  const assignments=[...new Set(direct)].map(role=>({role,source:'直接授权'}));
  for(const entry of [...inherited,...fromPosition]){
   if(!assignments.some(item=>item.role===entry.role))assignments.push(entry);
  }
  return assignments.map(entry=>({...entry,permissions:[...new Set([
-  permissionByRole[entry.role],
-  ...publishedRecords.filter(record=>record.state==='已发布')
+  permissionByRole[entry.role],...(identity.extra?.[entry.role]||[]),
+  ...publishedRecords.filter(record=>record.state==='已发布'&&record.system===identity.system)
    .flatMap(record=>(record.points||[]).filter(point=>point.roles?.includes(entry.role)).map(point=>point.label))
  ].filter(Boolean))]}));
 }

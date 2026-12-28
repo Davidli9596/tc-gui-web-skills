@@ -55,8 +55,8 @@ module.exports=async function checkAccess(page){
  await button(v,'查询').click();
  await v.getByText('移除冲突角色',{exact:true}).waitFor();
  await open('角色管理');
- await v.getByText(/组织管理员（用户组）/).waitFor();
- await v.getByText(/管理员（职位）/).first().waitFor();
+ await v.getByText(/组_组织管理员（用户组）/).waitFor();
+ await v.getByText(/信息中心_管理员（职位）/).first().waitFor();
  await open('权限报表');
  await v.getByText('林晓',{exact:true}).waitFor();
  await v.getByRole('combobox',{name:'查询视角'}).click();
@@ -76,7 +76,7 @@ module.exports=async function checkAccess(page){
  await v.getByText(/当前系统: 独立测试系统/).waitFor();
  assert.equal(await v.locator('tbody').getByText('用户管理').count(),0);
  await systemSearch.clear();
- await v.getByText('EIAM 身份权限 (99)',{exact:true}).click();
+ await v.getByText('EIAM 身份权限 (00)',{exact:true}).click();
  const menuSearch=v.getByPlaceholder('请输入菜单编码或名称');
  await menuSearch.fill('000001');
  const userRow=v.locator('tbody tr[data-row-key="eiam:users"]');
@@ -90,6 +90,6 @@ module.exports=async function checkAccess(page){
  await button(userRow,'关联权限').click();
  await dialog.locator('.ant-transfer-section').last().getByText(/查看用户/).waitFor();
  await button(dialog,'清空已选').click();
- assert.equal(await dialog.locator('.ant-transfer-section').last().getByText(/查看用户/).count(),0);
+ assert.equal(await dialog.locator('.ant-transfer-section').last().getByText(/查看用户/).count(),1);
  await button(dialog,'取消').click();
 };

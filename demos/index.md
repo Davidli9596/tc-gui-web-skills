@@ -18,3 +18,4 @@
 - [lbbbp-products](business/lbbbp-products/index.md)
 - [crm-customers](business/crm-customers/index.md)
 - [tms-shipment-import](business/tms-shipment-import/index.md)
+- [EIAM 身份权限独立预览与回归清单](../business-lines/eiam/index.md)

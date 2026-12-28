@@ -1,3 +1,4 @@
+import {permissionByRole} from './eiam-report';
 const hour=3600000;
 
 export function sessionExpiry(time,remember){
@@ -19,10 +20,10 @@ export function syncPositions(state,positions,time){
  return {...state,positions,positionRoles:[...previous.values()]};
 }
 
-export function rescanRoleAlerts(state,rules,time,accounts={}){
+export function rescanRoleAlerts(state,rules,time,accounts={},permissionNames=r=>[permissionByRole[r]]){
  const alerts=new Map(state.alerts.map(alert=>[alert.id,alert]));
  for(const rule of rules){
-  const subjects=Object.entries(state.grants).filter(([name,assigned])=>accounts[name]!=='注销'&&rule.pair.every(role=>assigned.includes(role))).map(([name])=>name);
+  const subjects=Object.entries(state.grants).filter(([name,assigned])=>accounts[name]!=='注销'&&rule.pair.every(role=>(rule.points?assigned.flatMap(permissionNames):assigned).includes(role))).map(([name])=>name);
   const previous=alerts.get(rule.id);
   if(!subjects.length&&!previous)continue;
   const unchanged=previous&&previous.pair.every(role=>rule.pair.includes(role))&&subjects.join()===previous.subjects.join();

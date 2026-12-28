@@ -1,15 +1,43 @@
+import {fileName,visibleJobs} from './export-policy.mjs';
 import XLSX from './vendor/xlsx.full.min.js';
 import ListPagination from './list-pagination';
 import React,{useEffect,useRef,useState} from 'react';
-import {Alert,Button,Empty,List,Progress,message} from 'antd';
+import {Input,Select,Alert,Button,Empty,List,Progress,message} from 'antd';
 import {CloseCircleOutlined,DownloadOutlined,FileExcelFilled,LoadingOutlined} from '@ant-design/icons';
 import Drawer from './shared-drawer';
 
 const shipmentExport={name:"运单.csv",columns:[["id","运单编号"],["status","状态"],["carrier","承运商"]]};
 
-export function useExportDownloads({validityMs,failFirstExport=false}={}){
+export function useExportDownloads({scope,system,validityMs=30*86400000,failFirstExport=false}={}){
  const [jobs,setJobs]=useState([]);
- const nextId=useRef(0);
+ const nextId=useRef(Date.now());
+ const db=useRef(null);
+ useEffect(()=>{
+  if(!scope||!globalThis.indexedDB)return;
+  const request=indexedDB.open('tc-downloads:'+scope,1);
+  request.onupgradeneeded=()=>request.result.createObjectStore('files',{keyPath:'id'});
+  request.onsuccess=()=>{
+   db.current=request.result;
+   const store=db.current.transaction('files','readwrite').objectStore('files');
+   const all=store.getAll();
+   all.onsuccess=()=>{
+    const active=all.result.filter(job=>job.expiresAt>Date.now());
+    for(const job of all.result)if(job.expiresAt<=Date.now())store.delete(job.id);
+    setJobs(prev=>[...prev,...active.reverse().filter(job=>!prev.some(j=>j.id===job.id))]);
+   };
+  };
+  return ()=>db.current?.close();
+ },[]);
+ useEffect(()=>{
+  if(!db.current)return;
+  for(const job of jobs){
+   if(job.expired)db.current.transaction('files','readwrite').objectStore('files').delete(job.id);
+   else if(job.file&&!job.restored){
+    const {id,name,spec,completedAt,expiresAt,file}=job;
+    db.current.transaction('files','readwrite').objectStore('files').put({id,name,spec,completedAt,expiresAt,file,restored:true});
+   }
+  }
+ },[jobs]);
  const tasks=useRef(new Map());
  function cancel(id){tasks.current.get(id)?.abort();setJobs(current=>current.filter(job=>job.id!==id))}
  useEffect(()=>{
@@ -25,7 +53,7 @@ export function useExportDownloads({validityMs,failFirstExport=false}={}){
   const task=new AbortController();
   tasks.current.set(id,task);
   const update=values=>setJobs(current=>current.map(job=>job.id===id?{...job,...values}:job));
-  setJobs(current=>[{id,name:spec.name,progress:0,rows,spec},...current]);
+  setJobs(current=>[{id,name:fileName(spec.name),progress:0,rows,spec:{...spec,system:spec.system||system}},...current]);
   try{
    const csv=['\uFEFF'+spec.columns.map(([,title])=>title).join(',')];
    const workbookRows=spec.format==='xlsx'?[spec.columns.map(([,title])=>title)]:null;
@@ -68,7 +96,9 @@ function fileSize(bytes){
  return bytes<1024?`${bytes} B`:bytes<1024*1024?`${(bytes/1024).toFixed(1)} KB`:`${(bytes/1024/1024).toFixed(1)} MB`;
 }
 
-export default function DownloadCenter({open,onClose,jobs=[],onCancelJob,onRetryExport,failFirstDownload=false}){
+export default function DownloadCenter({open,onClose,jobs:history=[],onCancelJob,onRetryExport,failFirstDownload=false}){
+ const [term,find]=useState(''),[source,setSource]=useState();
+ const jobs=visibleJobs(history,source,term);
  const [page,setPage]=useState(1);
  const [downloading,setDownloading]=useState(null);
  const [failedDownload,setFailedDownload]=useState(null);
@@ -94,7 +124,8 @@ export default function DownloadCenter({open,onClose,jobs=[],onCancelJob,onRetry
    styles={{body:{display:'flex',flexDirection:'column',minHeight:0,padding:0}}}>
   {holder}
   <Alert className="download-record-notice" type="warning" showIcon banner
-    title="请及时下载文件。下载后可在浏览器下载栏查看。"/>
+    title="文件有效期 30 天，到期自动清理，请及时下载。"/>
+  <div style={{display:'flex',gap:12,padding:12}}><Input placeholder="请输入文件名称" allowClear onChange={e=>{find(e.target.value);setPage(1)}}/><Select style={{minWidth:160}} placeholder="全部系统" allowClear options={[...new Set(history.filter(j=>!j.expired).map(j=>j.spec.system))].map(value=>({value}))} onChange={v=>{setSource(v);setPage(1)}}/></div>
   <div className="download-record-body">
    {jobs.length?<List split={false} dataSource={jobs.slice((current-1)*pageSize,current*pageSize)}
     renderItem={job=><List.Item className="download-record-card" key={job.id}>
