@@ -16,7 +16,7 @@ GitHub 仓库根目录对应本 Skill 目录。首次发布前配置 `origin`，
    git push --atomic origin HEAD "refs/tags/v$version"
    ```
 
-4. 从该标签打包分发初始安装 ZIP，保留顶层 `tc-gui-web-skills/`。用首次安装包验证一次远端检查。后续使用者通过标签获取新版本。
+4. 运行 `python3 -B scripts/portable_zip.py "v$(cat VERSION)" ../tc-gui-web-skills.zip` 从该标签生成安装附件。禁止直接上传 git archive ZIP。Skill 与业务包共用 portable_zip.py，保留中文原名，使用 Unix 来源和非 ASCII 路径 UTF-8 标志。必须安装 unzip，运行 scripts/check_zip.py 后对实际包用 Python 和系统 unzip 双解压核对路径及字节，失败阻断发布，保留顶层 `tc-gui-web-skills/`。用首次安装包验证一次远端检查。后续使用者通过标签获取新版本。
 
 ## 统一系统提示词同步验收
 

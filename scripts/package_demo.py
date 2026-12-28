@@ -1,5 +1,6 @@
 """Build a single-domain archive and verify exactly the extracted deliverable."""
-import argparse,json,shutil,subprocess,tempfile,zipfile
+import argparse,json,shutil,subprocess,tempfile
+from portable_zip import pack_verified
 from pathlib import Path
 parser=argparse.ArgumentParser()
 parser.add_argument('project',type=Path)
@@ -38,15 +39,11 @@ with tempfile.TemporaryDirectory(dir=project.parent) as tmp:
     stage=Path(tmp)/'build'
     stage.mkdir()
     archive=Path(tmp)/(name+'.zip')
-    with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED) as z:
-        for f in sorted(set(files)):
-            require(Path(f).name==f and not (project/f).is_symlink(),'非法产物路径')
-            shutil.copyfile(project/f,stage/f)
-            z.write(stage/f,f)
+    for f in sorted(set(files)):
+        require(Path(f).name==f and not (project/f).is_symlink(),'非法产物路径')
+        shutil.copyfile(project/f,stage/f)
     unpack=Path(tmp)/'unpacked'
-    with zipfile.ZipFile(archive) as z:
-        require(not z.testzip() and set(z.namelist())==set(files),'ZIP 清单不一致')
-        z.extractall(unpack)
+    pack_verified(archive,{f:(stage/f).read_bytes() for f in files},unpack)
     for f in files:require((unpack/f).read_bytes()==(project/f).read_bytes(),'文件不一致 '+f)
     for spec in plan['pages']:
         if spec.get('type','list')!='list':continue
