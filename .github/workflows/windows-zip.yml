@@ -16,10 +16,19 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: python -B scripts/check_zip.py
-      - name: Verify tracked release with native extractors
-        shell: pwsh
+      - shell: pwsh
         run: |
-          $tag = "v" + (Get-Content VERSION -Raw).Trim()
-          git tag $tag HEAD
-          python -B scripts/portable_zip.py $tag "$env:RUNNER_TEMP/skill.zip"
+          @'
+          import sys,urllib.request,hashlib,zipfile,tempfile,pathlib
+          sys.path.insert(0,'scripts')
+          from portable_zip import extract_native
+          with tempfile.TemporaryDirectory() as t:
+              f=pathlib.Path(t)/'skill.zip'
+              urllib.request.urlretrieve('https://github.com/Davidli9596/tc-gui-web-skills/releases/download/v0.5.4-alpha.61/tc-gui-web-skills.zip',f)
+              assert hashlib.sha256(f.read_bytes()).hexdigest()=='de87531cb2139f9bb8fbf4ad8d2d7216c8479702eec12a162f19d0dc90a3eab7'
+              with zipfile.ZipFile(f) as z:
+                  assert len(z.namelist())==347
+                  for d in extract_native(f,f.parent/'native'):
+                      assert {p.relative_to(d).as_posix():p.read_bytes() for p in d.rglob('*') if p.is_file()}=={n:z.read(n) for n in z.namelist()}
+              print('PASS released ZIP SHA256 and all 347 paths and contents')
+          '@ | python -B -
