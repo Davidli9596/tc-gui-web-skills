@@ -27,32 +27,30 @@ def digest(path):
 
 
 SCENARIOS = {
-    "新建": ("独立 Demo", "角色权限", "复用", "需求覆盖"),
-    "修改": ("增量修改", "保留", "回归关联流程"),
-    "问题修复": ("复现", "同类问题", "复测"),
-    "整体规范升级": ("规范差异", "共享组件", "原 PRD", "逐页回归"),
+    "新建": ("新建独立 Demo", "本次需求"),
+    "修改": ("修改当前 Demo", "保留", "修改需求"),
+    "问题修复": ("当前 Demo", "修复", "保留原有业务功能", "问题描述", "问题截图"),
+    "整体规范升级": ("升级当前 Demo", "保留", "升级范围"),
 }
 
 
-def check_owner(body):
-    for label in ('所属系统（必填）【系统编码 + 系统名称】','所属模块（选填）','关联业务系统（选填）','本次需求（必填）【','暂停并询问','独立复核原始 PRD','关联数据按系统切换','反向验收隔离及默认入口','模拟结果不得代替真实集成验收'):
-        if label not in body:
-            raise ValueError('系统隔离要求缺失 '+label)
+def check_short(name, body, terms):
+    fields = ['所属系统', *terms[-2:]] if name == '问题修复' else ['所属系统', terms[-1]]
+    required = ('同驰 GUI Web Skill 最新版本（含预发布版本）', '全部适用规范',
+                '自行验收通过后再交付', '所属系统【系统编码 + 系统名称】', *terms)
+    if (len(body.strip()) > 210 or body.splitlines().count(RELEASES) != 1
+            or re.search(r'\d+\.\d+\.\d+|/tag/|/releases/latest|mastergo\.com', body, re.I)
+            or re.findall(r'^([^【\n]+)【[^】\n]+】$', body, re.M) != fields
+            or not all(t in body for t in required)):
+        raise ValueError(name + '提示词超长、字段异常或缺少最新版及验收要求')
 
 
 def check_scenarios(text):
-    if re.search(r"\d+\.\d+\.\d+|/tag/|/releases/latest|mastergo\.com", text, re.I):
-        raise ValueError("场景提示词不得固定版本或跳过预发布版本")
     blocks = re.findall(r"^## (.+?)\n\n```text\n([\s\S]*?)\n```$", text, re.M)
     if [name for name, _ in blocks] != list(SCENARIOS):
         raise ValueError("四种场景必须各有一个可复制的提示词")
     for name, body in blocks:
-        check_owner(body)
-        terms = (RELEASES, "自动安装或更新", "最新版", "包含预发布版本",
-                 "SYSTEM-PROMPT.md", "不改现有产品页面", "验收脚本", "浏览器逐页实测",
-                 "实际版本", "未验证项", "交付入口", *SCENARIOS[name])
-        if len(body) > 350 or not re.search("【[^】]+】", body) or not all(t in body for t in terms):
-            raise ValueError(name + "提示词过长或缺少执行要求")
+        check_short(name, body, SCENARIOS[name])
 
 
 def review_snapshot():
@@ -64,15 +62,13 @@ def review_snapshot():
 
     version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
     entry = PROMPT.read_text(encoding="utf-8")
-    check_owner(entry)
-    if len(entry)>600 or re.search(r"\d+\.\d+\.\d+|/tag/|/releases/latest|mastergo\.com",entry,re.I):
-        raise ValueError("统一入口必须精简且不得锁定版本或仅使用稳定版")
-    for term in (RELEASES,"新建、修改、改版或迁移","每次","安装或更新","包含预发布版本","scripts/update.py","VERSION","SKILL.md","EXECUTION-RULES.md","原始需求","复用","现有产品页面","验收脚本","浏览器逐页实测","未验证项","交付入口","本次需求"):
-        if term not in entry:
-            raise ValueError("精简入口缺少 "+term)
+    check_short('通用', entry, ('新建、修改、改版或迁移', '本次需求'))
     prompt = (ROOT/"EXECUTION-RULES.md").read_text(encoding="utf-8")
     check_entry(prompt, (ROOT / "SKILL.md").read_text(encoding="utf-8"))
-    required = (RELEASES, "common/patterns/list.md","page-contract.cjs","baseline","rowActions", "workflows/business-delivery.md", "scripts/package_demo.py", "--plan", "ZIP 解压入口", "scripts/update.py", "预发布版本", "需求解析强制前置条件",
+    required = ("自动安装或更新", "未经授权不得修改现有产品页面", "浏览器逐页实测", "验收脚本",
+                "实际版本", "未验证项", "交付入口", "所属系统（编码和名称）", "暂停并询问", "原始 PRD 独立复核", "业务数据隔离",
+                "关联数据动态联动", "跨业务反向验收", "同类问题", "复测", "回归关联流程",
+                "规范差异", "逐页回归", "模拟结果不得代替真实集成验收", RELEASES, "common/patterns/list.md","page-contract.cjs","baseline","rowActions", "workflows/business-delivery.md", "scripts/package_demo.py", "--plan", "ZIP 解压入口", "scripts/update.py", "预发布版本", "需求解析强制前置条件",
                 "页面与组件复用强制前置条件", "交付前强制验收条件",
                 "最终交付条件")
     rules = (ROOT/"common/patterns/list.md").read_text()
