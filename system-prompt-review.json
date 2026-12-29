@@ -1,5 +1,5 @@
 {
-  "version": "0.5.4-alpha.62",
+  "version": "0.5.4-alpha.63",
   "reviewed_files": {
     "EXECUTION-RULES.md": "92d1756e4dc14a03c3048834532bf55aadfe0e2cd440b31ec3260c0a4897da22",
     "PRODUCT-PROMPTS.md": "0467b93723b6bbaf97e5c77c3279742ce65156cd261f9e4d32172f45f95fea6e",
@@ -110,6 +110,6 @@
     "workflows/modify-page.md": "2fdcfd26cfe7cf79b8645bfa7360edfe18361add7d9a0f38be927b3a534a2c02",
     "workflows/new-page.md": "34ec9b2d41e1dfffda6ee5011f435b5ec87d1bc333a76265ae96b3c11fdb32fe",
     "workflows/redesign-page.md": "762e6c68af17f3d7a36948bcaa59a633a057ebbe459bafa513c1a0cc34f6b1ab",
-    "workflows/verify-and-deliver.md": "645960516a9760f55ca01d3e5b7df0a64d4f4f4a7dba16891bfeb174dd3bb387"
+    "workflows/verify-and-deliver.md": "df653ce1f3fcf43d168bbbacc94682d9d3682cf74a686ab72b6bfb9f7251eb07"
   }
 }

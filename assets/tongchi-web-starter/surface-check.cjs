@@ -1,3 +1,4 @@
+const {visibleArea}=require('./visible-area.cjs');
 const assert=require('node:assert/strict');
 async function header(page){
  for(const name of ['待办','消息']){
@@ -21,6 +22,7 @@ async function preview(panel){
   return ['.frame-preview-items','.frame-preview-filters'].map(s=>bottom-el.querySelector(s).getBoundingClientRect().bottom);
  });
  assert(gaps.every(n=>Math.abs(n)<=1),'预览内容未充满 '+gaps);
+ for(const sel of ['.frame-preview-filters','.frame-preview-items'])await visibleArea(panel.locator(sel),sel);
 }
 async function content(page,view,spec={}){
  const workspace=page.locator('.frame-view:visible');
@@ -93,6 +95,8 @@ async function content(page,view,spec={}){
    return failures;
   },standard);
   assert(!issues.length,issues.join(', '));
+  const slots=region.locator(':scope > :is(.shipment-table,.frame-task-table,.inspection-table,.plan-table,.tc-table-region,.ant-table-wrapper):visible');
+  for(const slot of await slots.all())await visibleArea(slot,'表格');
  }
 }
 async function workbench(page){

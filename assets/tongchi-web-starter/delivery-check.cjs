@@ -92,7 +92,10 @@ async function check(browser,root){
   assert.equal(await page.locator('.frame-view:visible').getAttribute('data-tc-route'),plan.route);
  }
  await page.goto(url);await page.locator('.frame-view:visible').waitFor();
+ const assertOverlays=await require('./visible-area.cjs').watch(page);
  const passed=await run(page,plan);
+ assertOverlays();
+ await require('./visible-area.cjs').overlays(page);
  assert.deepEqual(passed,plan.cases,'需求覆盖不完整');
  assert.deepEqual(errors,[]);await page.close();
  console.log('PASS',root,plan.system,version,passed);

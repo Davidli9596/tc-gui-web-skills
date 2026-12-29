@@ -163,6 +163,7 @@ async function assertEditLayout(page, view) {
   const dialog = page.getByRole('dialog', { name: /编辑/ }).last();
   const form = dialog.locator('.ant-form-horizontal').first();
   await assertComponent(form, 'ant-form');
+  await require('./visible-area.cjs').overlays(page);
   const pairs = await form.locator('.ant-form-item').evaluateAll(items => items.flatMap(item => {
     const label = item.querySelector('.ant-form-item-label');
     const field = item.querySelector('.ant-form-item-control');
@@ -277,6 +278,7 @@ async function verify() {
       await detailTrigger.click();
       const drawer = page.locator('.ant-drawer:visible').last();
       await assertComponent(drawer, 'ant-drawer');
+      await require('./visible-area.cjs').overlays(page);
       assert.equal(await drawer.locator('.ant-drawer-footer').count(), 0, 'Read-only detail should have no footer');
       assert.equal(await drawer.locator('.ant-drawer-body').getByRole('button', { name: /^(编辑|保存|提交|关闭)$/ }).count(), 0,
         'Read-only detail should have no business or close button in its body');
@@ -303,6 +305,7 @@ async function verify() {
       const surfaces={modal:'.ant-modal-container:visible',drawer:'.ant-drawer-content-wrapper:visible'};
       const selector=surface==='tab'?'.frame-view:visible':surfaces[surface];
       await page.locator(selector).last().waitFor();
+      if(surface!=='tab')await require('./visible-area.cjs').overlays(page);
       if(surface==='tab')await page.waitForFunction(count=>document.querySelectorAll('.system-tab').length===count+1,before);
       assert.equal(await tabs.count(),before+(surface==='tab'?1:0),'One create action must open exactly its declared surface');
       for(const kind of ['modal','drawer']){
